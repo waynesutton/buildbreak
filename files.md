@@ -1,0 +1,80 @@
+# Project files
+
+## Root
+- `package.json` project scripts, React/Vite dependencies, `convex`, and `@convex-dev/static-hosting`
+- `vite.config.ts` Vite build config with `STATIC_HOSTING_BASE_PATH` support and React/Convex deduplication
+- `tsconfig.json` TypeScript solution references for app and node configs
+- `tsconfig.app.json` strict browser TypeScript compiler options for `src/`
+- `tsconfig.node.json` TypeScript compiler options for `vite.config.ts`
+- `index.html` generated document entry with SEO, AEO, GEO JSON-LD structured data, Open Graph tags, Twitter Card tags, favicons, and machine readable alternate links
+- `.env.example` environment variable reference for local dev and production deploy
+- `.gitignore` excludes dependencies, build artifacts, local env files, and Convex generated output
+- `icon.png` Threadbear square project icon (`BB` monogram)
+- `README.md` setup, environment variables, content updates, and deployment instructions
+- `task.md` project task tracker
+- `changelog.md` user facing release history
+- `files.md` codebase file index
+
+## scripts/
+- `generate-site-artifacts.mjs` build time generator reading `src/data/site-content.json` to emit `index.html`, `public/llms.txt`, `public/llms-full.txt`, `public/index.md`, `public/agent.json`, `public/robots.txt`, and `public/sitemap.xml` on every build and static hosting deploy
+
+## public/
+- `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
+- `favicon.svg` crisp vector SVG `BB` favicon
+- `favicon-32x32.png` 32x32 PNG favicon
+- `apple-touch-icon.png` 180x180 Apple touch icon
+- `icon-192.png` 192x192 web manifest icon
+- `icon-512.png` 512x512 web manifest icon
+- `icon.png` 512x512 square brand icon
+- `site.webmanifest` PWA web app manifest
+- `og-image.png` 1200x630 Open Graph and X social card image
+- `llms.txt` concise LLM discovery summary generated from `src/data/site-content.json`
+- `llms-full.txt` complete LLM readable event dossier generated from `src/data/site-content.json`
+- `index.md` Markdown version of the landing page with YAML frontmatter generated from `src/data/site-content.json`
+- `agent.json` structured JSON feed for AI agents and automated consumers generated from `src/data/site-content.json`
+- `robots.txt` crawler rules allowing search engines and AI bots plus sitemap pointer
+- `sitemap.xml` XML sitemap indexing HTML and machine readable endpoints
+
+## public/logos/
+- `convex.svg` monochrome white Convex logo
+- `workos.svg` monochrome white WorkOS logo
+- `firecrawl.svg` monochrome white Firecrawl logo
+- `daytona.svg` monochrome white Daytona logo
+- `treg.svg` monochrome white Treg logo
+- `photon.svg` monochrome white Photon logo
+- `composio.svg` monochrome white Composio logo
+- `mastra.svg` monochrome white Mastra logo
+
+## prds/
+- `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
+
+## convex/
+- `convex.config.ts` registers `@convex-dev/static-hosting` at root `/` and prefixes app HTTP routes under `/api`
+- `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
+- `schema.ts` defines the `signups` table with the `by_email` index
+- `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
+- `tsconfig.json` TypeScript settings for Convex server functions
+
+## src/
+- `main.tsx` React mount wiring `ConvexProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
+- `App.tsx` above the fold landing page composition and static hosting `UpdateBanner`
+- `vite-env.d.ts` Vite client environment type declarations
+
+## src/lib/
+- `convexApi.ts` typed Convex function references and deployment URL resolver
+
+## src/data/
+- `site-content.json` single source of truth for site copy, launch dates, five week schedule, partners, signup fields, and AEO/GEO FAQs
+- `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
+- `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
+
+## src/styles/
+- `tokens.css` flat midnight terminal color tokens, typography scale, and responsive layout rules
+
+## src/components/
+- `BuildBreakWordmark.tsx` inline SVG layered pixel block `BUILD BREAK` wordmark with stepped wireframe echoes
+- `Countdown.tsx` live ticking countdown to December 14, 2026 at 9:00 AM PT
+- `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
+- `WeekSchedule.tsx` five column weekly challenge strip
+- `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
+- `Starfield.tsx` lightweight deterministic ASCII sky backdrop

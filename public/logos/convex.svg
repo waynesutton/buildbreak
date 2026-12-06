@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="24" viewBox="0 0 112 24" fill="none">
+  <path d="M12.2 2.4C8.4 2.4 5.1 4.6 3.5 8.1C5.9 6.6 8.9 6.1 11.9 6.8C13.7 7.2 15.2 8.2 16.4 9.5L19.4 6.5C17.6 3.9 15.1 2.4 12.2 2.4Z" fill="#FFFFFF"/>
+  <path d="M3.1 9.5C2.1 12.6 2.8 16.2 5.1 18.8C7.1 21 9.9 22 12.6 21.8C10.1 20.4 8.3 18 7.8 15C7.5 13.1 7.8 11.2 8.6 9.6L3.1 9.5Z" fill="#FFFFFF"/>
+  <path d="M19.9 8.1L16.1 11.9C16.3 13.8 15.7 15.7 14.3 17.2C12.9 18.6 11.1 19.3 9.2 19.4C11.9 21.8 16.1 21.7 18.9 18.9C21.5 16.3 22 11.8 19.9 8.1Z" fill="#FFFFFF"/>
+  <text x="28" y="17" fill="#FFFFFF" font-family="IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="15.5" font-weight="600" letter-spacing="0.02em">Convex</text>
+</svg>

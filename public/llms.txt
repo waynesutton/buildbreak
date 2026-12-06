@@ -1,0 +1,33 @@
+# Build Break
+
+> Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information.
+
+Event window: December 14 - January 15 (Starts Dec 14 · 9:00 AM PT)
+Canonical URL: https://buildbreak.sh/
+Organizer: Convex (https://www.convex.dev)
+
+## Machine readable versions
+
+- [Full event context](https://buildbreak.sh/llms-full.txt): Complete schedule, partners, signup schema, and FAQ
+- [Markdown mirror](https://buildbreak.sh/index.md): Clean markdown rendering of the landing page
+- [JSON agent feed](https://buildbreak.sh/agent.json): Structured JSON payload for autonomous agents and answer engines
+
+## Weekly schedule
+
+- Week 1 (Dec 14-20): New challenge [2026-12-14 to 2026-12-20]
+- Week 2 (Dec 21-27): New challenge [2026-12-21 to 2026-12-27]
+- Week 3 (Dec 28-Jan 3): New challenge [2026-12-28 to 2027-01-03]
+- Week 4 (Jan 4-10): New challenge [2027-01-04 to 2027-01-10]
+- Week 5 (Jan 11-15): Build anything [2027-01-11 to 2027-01-15]
+
+## Partners
+
+- [Convex](https://www.convex.dev)
+- [WorkOS](https://workos.com)
+- [Firecrawl](https://firecrawl.dev)
+- [Daytona](https://daytona.io)
+- [Treg](https://treg.to)
+- [Photon](https://photon.codes)
+- [Composio](https://composio.dev)
+- [Mastra](https://mastra.ai)
+- Partner inquiries: [@waynesutton](https://x.com/waynesutton)

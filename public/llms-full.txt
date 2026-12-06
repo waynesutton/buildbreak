@@ -1,0 +1,56 @@
+# Build Break: Complete Event Reference
+
+Updated: 2026-12-06
+Canonical URL: https://buildbreak.sh/
+Launch timestamp: 2026-12-14T09:00:00-08:00
+End timestamp: 2027-01-15T23:59:59-08:00
+
+## Overview
+
+Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information.
+
+## Five week schedule
+
+| Week | Dates | Start ISO | End ISO | Theme |
+| --- | --- | --- | --- | --- |
+| Week 1 | Dec 14-20 | 2026-12-14 | 2026-12-20 | New challenge |
+| Week 2 | Dec 21-27 | 2026-12-21 | 2026-12-27 | New challenge |
+| Week 3 | Dec 28-Jan 3 | 2026-12-28 | 2027-01-03 | New challenge |
+| Week 4 | Jan 4-10 | 2027-01-04 | 2027-01-10 | New challenge |
+| Week 5 | Jan 11-15 | 2027-01-11 | 2027-01-15 | Build anything |
+
+## Partners
+
+- Convex: https://www.convex.dev
+- WorkOS: https://workos.com
+- Firecrawl: https://firecrawl.dev
+- Daytona: https://daytona.io
+- Treg: https://treg.to
+- Photon: https://photon.codes
+- Composio: https://composio.dev
+- Mastra: https://mastra.ai
+- Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
+
+## Sign up for updates
+
+Builders can register for launch and weekly challenge notifications at https://buildbreak.sh/ using name, email, and X handle.
+
+Fields collected: name (string, required), email (email, required), twitterHandle (string, required), notifyUpdates (boolean, required), partnerOptIn (boolean, optional).
+
+## Frequently asked questions
+
+### What is Build Break?
+
+Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information.
+
+### When does Build Break start and end?
+
+Build Break starts Monday, December 14, 2026 at 9:00 AM PT and runs through January 15, 2027 across five weekly rounds.
+
+### What is the five week Build Break schedule?
+
+Week 1 runs Dec 14-20 (New challenge), Week 2 runs Dec 21-27 (New challenge), Week 3 runs Dec 28-Jan 3 (New challenge), Week 4 runs Jan 4-10 (New challenge), and Week 5 runs Jan 11-15 (Build anything).
+
+### How do I get notified or partner with Build Break?
+
+Sign up on buildbreak.sh with your name, email, and X handle to receive launch and weekly challenge updates. Prospective partners can ping @waynesutton on X.

@@ -1,0 +1,31 @@
+{
+  "name": "buildbreak",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/generate-site-artifacts.mjs && vite",
+    "generate:artifacts": "node scripts/generate-site-artifacts.mjs",
+    "build": "node scripts/generate-site-artifacts.mjs && tsc -b && vite build",
+    "typecheck": "tsc -b --noEmit",
+    "preview": "vite preview",
+    "convex:dev": "convex dev",
+    "deploy": "npx convex deploy --yes && npx @convex-dev/static-hosting upload --build --prod",
+    "deploy:static": "npx @convex-dev/static-hosting upload --build --prod"
+  },
+  "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
+    "convex": "^1.31.0",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

@@ -1,0 +1,29 @@
+# Changelog
+
+All notable changes to Build Break are documented here.
+
+## [Unreleased]
+
+### Added
+
+- Multi-size favicon suite (`favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest`) and a flat 1200x630 Open Graph social preview card (`public/og-image.png`).
+- Single source of truth site content file (`src/data/site-content.json`) paired with `scripts/generate-site-artifacts.mjs` so every `npm run build` and Convex static hosting deploy automatically regenerates `index.html` (SEO, Open Graph, Twitter Card, JSON-LD `WebSite`, `Event` with `sponsor` entries, and `FAQPage` structured data), `llms.txt`, `llms-full.txt`, `index.md`, `agent.json`, `robots.txt`, and `sitemap.xml`.
+- `npm run deploy:static` shortcut for re-generating artifacts and uploading `dist/` to production Convex static hosting.
+- Monochrome white partner logos (`public/logos/*.svg`) for all 8 confirmed Build Break partners (`Convex`, `WorkOS`, `Firecrawl`, `Daytona`, `Treg`, `Photon`, `Composio`, `Mastra`) across two balanced four column rows with three open partner slots plus `Join us: Ping @waynesutton`.
+- Borderless right aligned footer linking directly to `/llms.txt` and `/index.md` (`View Markdown`).
+- Live custom domain `https://buildbreak.sh` connected through Cloudflare DNS to Convex production (`incredible-lyrebird-592`).
+
+### Changed
+
+- Updated landing page description copy to match the official five week Build Break announcement.
+- Wired `src/App.tsx`, `src/data/schedule.ts`, and `src/data/partners.ts` to read directly from `src/data/site-content.json` so visual page content and machine readable feeds never drift.
+
+## [0.1.0] - 2026-12-06
+
+### Added
+
+- Above the fold Build Break landing page in flat midnight terminal styling matching the event banner, with an inline pixel block `BUILD BREAK` SVG wordmark and ASCII starfield.
+- Live countdown timer targeting Monday, December 14, 2026 at 9:00 AM PT (`2026-12-14T09:00:00-08:00`).
+- Builder update signup form on the right column collecting name, email, X handle, launch notification consent, and optional partner outreach consent, showing `Thanks. Get your tokens ready.` after submission.
+- Five week Build Break schedule band (Dec 14 through Jan 15) and stacked four column rows for monochrome white partner logos starting with Convex plus a `Join us: Ping @waynesutton` link.
+- Convex backend schema (`signups` table indexed by `email`), idempotent `signups:submitSignup` mutation, aggregate `signups:getSignupCount` query, and `@convex-dev/static-hosting` component registration in `convex/convex.config.ts` and `convex/staticHosting.ts`.
