@@ -94,8 +94,9 @@
       "id": "convex",
       "name": "Convex",
       "href": "https://www.convex.dev",
-      "kind": "convex",
-      "logoPath": "/logos/convex.svg"
+      "kind": "svg",
+      "logoPath": "/logos/convex.svg",
+      "logoHeight": 17
     },
     {
       "id": "workos",

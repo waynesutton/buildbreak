@@ -17,8 +17,10 @@
 
 ## scripts/
 - `generate-site-artifacts.mjs` build time generator reading `src/data/site-content.json` to emit `index.html`, `public/llms.txt`, `public/llms-full.txt`, `public/index.md`, `public/agent.json`, `public/robots.txt`, and `public/sitemap.xml` on every build and static hosting deploy
+- `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
+- `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`)
 - `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
 - `favicon.svg` crisp vector SVG `BB` favicon
 - `favicon-32x32.png` 32x32 PNG favicon
@@ -65,6 +67,7 @@
 
 ## src/data/
 - `site-content.json` single source of truth for site copy, launch dates, five week schedule, partners, signup fields, and AEO/GEO FAQs
+- `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
 

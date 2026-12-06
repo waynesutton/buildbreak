@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-06T06:41:12.209Z",
+  "generatedAt": "2026-12-06T07:08:57.006Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -84,8 +84,9 @@
       "id": "convex",
       "name": "Convex",
       "href": "https://www.convex.dev",
-      "kind": "convex",
-      "logoPath": "/logos/convex.svg"
+      "kind": "svg",
+      "logoPath": "/logos/convex.svg",
+      "logoHeight": 17
     },
     {
       "id": "workos",
@@ -93,7 +94,7 @@
       "href": "https://workos.com",
       "kind": "svg",
       "logoPath": "/logos/workos.svg",
-      "logoHeight": 20
+      "logoHeight": 19
     },
     {
       "id": "firecrawl",
@@ -139,7 +140,7 @@
       "href": "https://mastra.ai",
       "kind": "svg",
       "logoPath": "/logos/mastra.svg",
-      "logoHeight": 24
+      "logoHeight": 26
     }
   ],
   "signup": {

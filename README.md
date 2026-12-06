@@ -1,6 +1,6 @@
 # Build Break
 
-Build Break is a five-week virtual build event from Convex. It runs over winter break, December 14 to January 15. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
+Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
 
 ## How the event works
 
