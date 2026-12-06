@@ -74,11 +74,17 @@ export function PartnerLogos() {
           </a>
         ))}
 
-        {Array.from({ length: openSlotCount }).map((_, idx) => (
-          <div key={`slot-${idx}`} className="partner-tile open-slot" aria-hidden="true">
-            <span className="partner-slot-mark">+</span>
-          </div>
-        ))}
+        {Array.from({ length: openSlotCount }).map((_, idx) =>
+          idx === 0 ? (
+            <div key={`slot-${idx}`} className="partner-tile open-slot">
+              <span className="partner-slot-tba">More to be announced</span>
+            </div>
+          ) : (
+            <div key={`slot-${idx}`} className="partner-tile open-slot" aria-hidden="true">
+              <span className="partner-slot-mark">+</span>
+            </div>
+          ),
+        )}
 
         <a
           href="https://x.com/waynesutton"

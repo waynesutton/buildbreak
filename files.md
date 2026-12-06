@@ -20,7 +20,7 @@
 - `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
-- `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`)
+- `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`, `assemblyai.svg`)
 - `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
 - `favicon.svg` crisp vector SVG `BB` favicon
 - `favicon-32x32.png` 32x32 PNG favicon
@@ -46,6 +46,7 @@
 - `photon.svg` monochrome white Photon logo
 - `composio.svg` monochrome white Composio logo
 - `mastra.svg` monochrome white Mastra logo
+- `assemblyai.svg` monochrome white AssemblyAI logo
 
 ## prds/
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan

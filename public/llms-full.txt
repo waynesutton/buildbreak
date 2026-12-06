@@ -29,6 +29,7 @@ Build Break is a five-week virtual build event, open to builders everywhere. Eac
 - Photon: https://photon.codes
 - Composio: https://composio.dev
 - Mastra: https://mastra.ai
+- AssemblyAI: https://www.assemblyai.com
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
 
 ## Sign up for updates

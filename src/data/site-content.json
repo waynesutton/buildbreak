@@ -151,6 +151,14 @@
       "kind": "svg",
       "logoPath": "/logos/mastra.svg",
       "logoHeight": 26
+    },
+    {
+      "id": "assemblyai",
+      "name": "AssemblyAI",
+      "href": "https://www.assemblyai.com",
+      "kind": "svg",
+      "logoPath": "/logos/assemblyai.svg",
+      "logoHeight": 22
     }
   ],
   "totalPartnerSlots": 11,

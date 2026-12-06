@@ -34,6 +34,7 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Photon](https://photon.codes)
 - [Composio](https://composio.dev)
 - [Mastra](https://mastra.ai)
+- [AssemblyAI](https://www.assemblyai.com)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 

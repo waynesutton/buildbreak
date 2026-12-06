@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Official monochrome white AssemblyAI SVG logo (`public/logos/assemblyai.svg`) wired into `src/data/site-content.json`, `src/data/partner-tracker.json`, `pg_build_break_partners`, and regenerated SEO/AEO/GEO feeds (9 live logos, 2 open slots).
 - Monochrome white confirmed partner SVG logos in `public/logos/` (Convex, WorkOS, Firecrawl, Daytona, Treg, Photon, Composio, Mastra) wired into `src/data/site-content.json`, `src/components/PartnerLogos.tsx`, and regenerated SEO/AEO/GEO feeds.
 - Partner pipeline tracker source file (`src/data/partner-tracker.json`) and Threadbear Print generator (`scripts/build-partner-print.mjs`) tracking confirmed, not confirmed (Omnigraph, Resend), and maybe (Exa, AgentMail) companies.
 - Multi-size favicon suite (`favicon.ico`, `favicon.svg`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest`) and a flat 1200x630 Open Graph social preview card (`public/og-image.png`).
@@ -17,6 +18,7 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- Added white `More to be announced` label in the first open partner slot on the third row of `src/components/PartnerLogos.tsx`.
 - Replaced the Convex partner tile SVG (`public/logos/convex.svg`) with the official monochrome white geometric `convex` wordmark and switched it to render through the shared SVG partner path in `src/components/PartnerLogos.tsx`.
 - Expanded landing page partner grid from 7 to 11 slots (3 balanced four column rows: 8 confirmed white partner logos, 3 open slots, and the `@waynesutton` partner CTA) while keeping desktop layout above the fold at 1440x900.
 - Updated landing page description copy to match the official five week Build Break announcement.
