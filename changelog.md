@@ -14,7 +14,7 @@ All notable changes to Build Break are documented here.
 
 - Public `/stats` real time analytics page (Option B: Cobe dotted globe plus split command deck) with mini laptop SVG visitor nodes, Visitors/Pageviews/Bounce rate/Avg. visit tiles, 14 slot stepped bar chart, nine time range filters (`Today` through `All time`), and Top pages, Referrers, AI referrals, and Countries breakdowns (no Revenue, no Devices, no login, no cookies, no PII).
 - Conflict free Convex analytics backend (`convex/analytics.ts`, `convex/crons.ts`, `convex/http.ts`, `convex/schema.ts`) using append only `pageViews` inserts, per tab `activeSessions` presence rows, and a single writer minute rollup cron into `hourlyStats` and `dailyStats` ready for Convex S3 Iceberg export.
-- Automatic lightweight `PageTracker` (`src/lib/usePageTracker.tsx`, `src/lib/geo.ts`) wired across Build Break routes and a right aligned `Stats` footer link.
+- Automatic lightweight `PageTracker` (`src/lib/usePageTracker.tsx`, `src/lib/geo.ts`) wired across Build Break routes.
 
 - Navigation above the weekly schedule and FAQ, Rules, and Terms footer links, each with a terminal loading page.
 

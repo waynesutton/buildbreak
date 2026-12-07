@@ -97,9 +97,6 @@ export function App({ convexConnected }: AppProps) {
             ))}
           </nav>
           */}
-          <a href="/stats" className="footer-link">
-            Stats
-          </a>
           <a href="/llms.txt" className="footer-link">
             llms.txt
           </a>
