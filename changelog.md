@@ -18,6 +18,7 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- Audited HTML metadata and structured data: removed unrendered `FAQPage` JSON-LD from `index.html` (kept FAQs in `llms-full.txt` and `agent.json`), removed duplicate Convex entry from `Event.sponsor` since Convex is already `Event.organizer`, and added `og:image:type` (`image/png`).
 - Added white `More to be announced` label in the first open partner slot on the third row of `src/components/PartnerLogos.tsx`.
 - Replaced the Convex partner tile SVG (`public/logos/convex.svg`) with the official monochrome white geometric `convex` wordmark and switched it to render through the shared SVG partner path in `src/components/PartnerLogos.tsx`.
 - Expanded landing page partner grid from 7 to 11 slots (3 balanced four column rows: 8 confirmed white partner logos, 3 open slots, and the `@waynesutton` partner CTA) while keeping desktop layout above the fold at 1440x900.

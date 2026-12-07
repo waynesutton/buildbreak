@@ -211,7 +211,9 @@ const sitemapXml = [
   "",
 ].join("\n");
 
-// 7. JSON-LD structured data graph (WebSite + Event + FAQPage) synced into index.html
+// 7. JSON-LD structured data graph (WebSite + Event) synced into index.html
+// Only emit types that map directly to visibly rendered page content (no hidden FAQPage).
+const eventSponsors = site.partners.filter((p) => p.name !== site.organizer.name);
 const jsonLdGraph = {
   "@context": "https://schema.org",
   "@graph": [
@@ -246,24 +248,12 @@ const jsonLdGraph = {
         name: site.organizer.name,
         url: site.organizer.url,
       },
-      sponsor: site.partners.map((p) => ({
+      sponsor: eventSponsors.map((p) => ({
         "@type": "Organization",
         name: p.name,
         url: p.href,
       })),
       url: `${baseUrl}/`,
-    },
-    {
-      "@type": "FAQPage",
-      "@id": `${baseUrl}/#faq`,
-      mainEntity: site.faq.map((item) => ({
-        "@type": "Question",
-        name: item.question,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: item.answer,
-        },
-      })),
     },
   ],
 };
@@ -308,6 +298,7 @@ const indexHtml = `<!doctype html>
     <meta property="og:description" content="${escapedDesc}" />
     <meta property="og:url" content="${baseUrl}/" />
     <meta property="og:image" content="${ogImageUrl}" />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="${site.ogImage.width}" />
     <meta property="og:image:height" content="${site.ogImage.height}" />
     <meta property="og:image:alt" content="${escapedOgAlt}" />
