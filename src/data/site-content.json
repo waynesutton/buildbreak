@@ -166,9 +166,17 @@
       "href": "https://revyl.com",
       "kind": "revyl",
       "logoPath": "/logos/revyl.svg"
+    },
+    {
+      "id": "supermemory",
+      "name": "Supermemory",
+      "href": "https://supermemory.ai",
+      "kind": "svg",
+      "logoPath": "/logos/supermemory.svg",
+      "logoHeight": 20
     }
   ],
-  "totalPartnerSlots": 11,
+  "totalPartnerSlots": 15,
   "faq": [
     {
       "question": "What is Build Break?",

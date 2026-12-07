@@ -31,6 +31,7 @@ Build Break is a five-week virtual build event, open to builders everywhere. Eac
 - Mastra: https://mastra.ai
 - AssemblyAI: https://www.assemblyai.com
 - Revyl: https://revyl.com
+- Supermemory: https://supermemory.ai
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
 
 ## Sign up for updates

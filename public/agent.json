@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-07T06:09:53.650Z",
+  "generatedAt": "2026-12-07T22:08:36.629Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -156,6 +156,14 @@
       "href": "https://revyl.com",
       "kind": "revyl",
       "logoPath": "/logos/revyl.svg"
+    },
+    {
+      "id": "supermemory",
+      "name": "Supermemory",
+      "href": "https://supermemory.ai",
+      "kind": "svg",
+      "logoPath": "/logos/supermemory.svg",
+      "logoHeight": 20
     }
   ],
   "signup": {

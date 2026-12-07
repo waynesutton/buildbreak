@@ -36,6 +36,7 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Mastra](https://mastra.ai)
 - [AssemblyAI](https://www.assemblyai.com)
 - [Revyl](https://revyl.com)
+- [Supermemory](https://supermemory.ai)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 
