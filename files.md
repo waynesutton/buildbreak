@@ -20,7 +20,7 @@
 - `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
-- `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`, `assemblyai.svg`)
+- `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`, `assemblyai.svg`, `revyl.svg`)
 - `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
 - `favicon.svg` crisp vector SVG `BB` favicon
 - `favicon-32x32.png` 32x32 PNG favicon
@@ -47,6 +47,7 @@
 - `composio.svg` monochrome white Composio logo
 - `mastra.svg` monochrome white Mastra logo
 - `assemblyai.svg` monochrome white AssemblyAI logo
+- `revyl.svg` monochrome white Revyl logo
 
 ## prds/
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
@@ -54,17 +55,22 @@
 ## convex/
 - `convex.config.ts` registers `@convex-dev/static-hosting` at root `/` and prefixes app HTTP routes under `/api`
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
-- `schema.ts` defines the `signups` table with the `by_email` index
+- `schema.ts` defines `signups` plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
+- `analytics.ts` conflict free `trackPageView`, `heartbeat`, public `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
+- `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
+- `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs
 - `tsconfig.json` TypeScript settings for Convex server functions
 
 ## src/
 - `main.tsx` React mount wiring `ConvexProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
-- `App.tsx` above the fold landing page composition and static hosting `UpdateBanner`
+- `App.tsx` above the fold landing page, `/stats` route, automatic `PageTracker`, and static hosting `UpdateBanner`
 - `vite-env.d.ts` Vite client environment type declarations
 
 ## src/lib/
-- `convexApi.ts` typed Convex function references and deployment URL resolver
+- `convexApi.ts` typed Convex function references (signups and analytics) and deployment URL resolver
+- `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
+- `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
 - `site-content.json` single source of truth for site copy, launch dates, five week schedule, partners, signup fields, and AEO/GEO FAQs
@@ -82,5 +88,7 @@
 - `WeekSchedule.tsx` five column weekly challenge strip
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
 - `Starfield.tsx` lightweight deterministic ASCII sky backdrop
+- `CobeGlobe.tsx` flat midnight terminal Fibonacci dotted globe canvas with live mini laptop SVG visitor nodes, drag rotation, and label/spin toggles
+- `StatsPage.tsx` public `/stats` split command deck with live visitor globe, four KPI tiles, 14 slot traffic pulse chart, nine time range filters, and four breakdown columns
 
 - `prds/site-navigation.md` scope for site navigation and loading pages

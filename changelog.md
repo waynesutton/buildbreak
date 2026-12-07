@@ -6,12 +6,19 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- Hid the homepage links to the seven loading pages until their content is ready.
+
 - Temporarily hid the builder count on the signup form.
 
 ### Added
 
+- Public `/stats` real time analytics page (Option B: Cobe dotted globe plus split command deck) with mini laptop SVG visitor nodes, Visitors/Pageviews/Bounce rate/Avg. visit tiles, 14 slot stepped bar chart, nine time range filters (`Today` through `All time`), and Top pages, Referrers, AI referrals, and Countries breakdowns (no Revenue, no Devices, no login, no cookies, no PII).
+- Conflict free Convex analytics backend (`convex/analytics.ts`, `convex/crons.ts`, `convex/http.ts`, `convex/schema.ts`) using append only `pageViews` inserts, per tab `activeSessions` presence rows, and a single writer minute rollup cron into `hourlyStats` and `dailyStats` ready for Convex S3 Iceberg export.
+- Automatic lightweight `PageTracker` (`src/lib/usePageTracker.tsx`, `src/lib/geo.ts`) wired across Build Break routes and a right aligned `Stats` footer link.
+
 - Navigation above the weekly schedule and FAQ, Rules, and Terms footer links, each with a terminal loading page.
 
+- Official monochrome white Revyl SVG logo (`public/logos/revyl.svg`) and `RevylWhiteLogo` lockup wired into `src/data/site-content.json`, `src/data/partner-tracker.json`, `pg_build_break_partners`, and regenerated SEO/AEO/GEO feeds (10 live logos, 1 `More to be announced` slot, 0 open `+` slots).
 - Official monochrome white AssemblyAI SVG logo (`public/logos/assemblyai.svg`) wired into `src/data/site-content.json`, `src/data/partner-tracker.json`, `pg_build_break_partners`, and regenerated SEO/AEO/GEO feeds (9 live logos, 2 open slots).
 - Monochrome white confirmed partner SVG logos in `public/logos/` (Convex, WorkOS, Firecrawl, Daytona, Treg, Photon, Composio, Mastra) wired into `src/data/site-content.json`, `src/components/PartnerLogos.tsx`, and regenerated SEO/AEO/GEO feeds.
 - Partner pipeline tracker source file (`src/data/partner-tracker.json`) and Threadbear Print generator (`scripts/build-partner-print.mjs`) tracking confirmed, not confirmed (Omnigraph, Resend), and maybe (Exa, AgentMail) companies.

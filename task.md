@@ -16,3 +16,6 @@
 - [x] 2026-12-07 03:45 UTC Add navigation pills, footer links and seven terminal loading pages. Verified the production build, typecheck and all seven destinations in headless Chrome.
 
 - [x] 2026-12-07 03:49 UTC Hide the builder count on the signup form and skip its live query.
+
+- [x] 2026-12-07 04:26 UTC Comment out the navigation and footer links to loading pages.
+- [x] 2026-12-07 06:05 UTC Build public `/stats` analytics page (Option B: Cobe dotted globe with mini laptop visitor icons and split command deck) backed by conflict free Convex append log, per tab presence, single writer rollup crons, and `/api/geo`. convex/schema.ts, convex/analytics.ts, convex/crons.ts, convex/http.ts, src/lib/convexApi.ts, src/lib/geo.ts, src/lib/usePageTracker.tsx, src/components/CobeGlobe.tsx, src/components/StatsPage.tsx, src/App.tsx, src/styles/tokens.css. Verified: `npx convex dev --once --typecheck=enable`, `npm run typecheck`, `npm run build`, live Convex `trackPageView`/`getStats`/`rollupAnalytics` smoke test, `npx convex insights` (0 issues), and headless Chrome desktop (1440) and mobile (390) checks (0 console errors, 0 horizontal overflow).

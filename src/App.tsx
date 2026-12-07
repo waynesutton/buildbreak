@@ -4,8 +4,10 @@ import { Countdown } from "./components/Countdown";
 import { PartnerLogos } from "./components/PartnerLogos";
 import { SignupForm } from "./components/SignupForm";
 import { Starfield } from "./components/Starfield";
+import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
 import { HERO_COPY } from "./data/schedule";
+import { PageTracker } from "./lib/usePageTracker";
 
 const primaryPages = [
   { href: "/about", label: "About" },
@@ -25,12 +27,24 @@ interface AppProps {
 }
 
 export function App({ convexConnected }: AppProps) {
-  const path = window.location.pathname.replace(/\/$/, "");
+  const rawPath = window.location.pathname.replace(/\/$/, "");
+  const path = rawPath || "/";
+
+  if (path === "/stats") {
+    return (
+      <>
+        <PageTracker convexConnected={convexConnected} path={path} />
+        <StatsPage convexConnected={convexConnected} />
+      </>
+    );
+  }
+
   const page = [...primaryPages, ...footerPages].find(({ href }) => href === path);
 
   if (page) {
     return (
       <div className="page-shell">
+        <PageTracker convexConnected={convexConnected} path={path} />
         <title>{page.label + " | Build Break"}</title>
         <Starfield />
         <main className="page-container loading-page">
@@ -44,6 +58,7 @@ export function App({ convexConnected }: AppProps) {
 
   return (
     <div className="page-shell">
+      <PageTracker convexConnected={convexConnected} path={path} />
       <Starfield />
 
       {convexConnected ? (
@@ -64,20 +79,27 @@ export function App({ convexConnected }: AppProps) {
           <SignupForm convexConnected={convexConnected} />
         </section>
 
+        {/*
         <nav className="page-nav" aria-label="Main navigation">
           {primaryPages.map(({ href, label }) => (
             <a key={href} href={href}>{label}</a>
           ))}
         </nav>
+        */}
         <WeekSchedule />
         <PartnerLogos />
 
         <footer className="site-footer" aria-label="Site links">
+          {/*
           <nav className="footer-nav" aria-label="Event information">
             {footerPages.map(({ href, label }) => (
               <a key={href} href={href} className="footer-link">{label}</a>
             ))}
           </nav>
+          */}
+          <a href="/stats" className="footer-link">
+            Stats
+          </a>
           <a href="/llms.txt" className="footer-link">
             llms.txt
           </a>
