@@ -37,7 +37,8 @@ export function SignupForm({ convexConnected }: SignupFormProps) {
 
 function ConnectedSignupForm() {
   const submitSignup = useMutation(submitSignupRef);
-  const signupCount = useQuery(getSignupCountRef, {});
+  // Skip the count subscription while the builder badge is hidden.
+  const signupCount = useQuery(getSignupCountRef, "skip");
 
   return (
     <SignupFormView
@@ -89,7 +90,7 @@ interface SignupFormViewProps {
   }) => Promise<SubmittedRecord>;
 }
 
-function SignupFormView({ signupCount, isPreviewMode, onSubmit }: SignupFormViewProps) {
+function SignupFormView({ isPreviewMode, onSubmit }: SignupFormViewProps) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [twitterHandle, setTwitterHandle] = useState("");
@@ -146,9 +147,9 @@ function SignupFormView({ signupCount, isPreviewMode, onSubmit }: SignupFormView
     <aside className="signup-card" aria-label="Sign up for Build Break updates">
       <div className="signup-header">
         <h2 className="signup-title">Sign up for updates</h2>
-        {signupCount !== null && signupCount > 0 ? (
+        {/* {signupCount !== null && signupCount > 0 ? (
           <span className="signup-count">{signupCount} builders in</span>
-        ) : null}
+        ) : null} */}
       </div>
 
       {submitted ? (

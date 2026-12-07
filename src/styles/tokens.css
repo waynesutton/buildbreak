@@ -713,8 +713,59 @@ a.partner-tile:focus-visible {
   font-weight: 600;
 }
 
-/* Borderless right-aligned footer for machine-readable links */
+/* Event links sit above the schedule and at the left edge of the footer. */
+.page-nav, .footer-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.page-nav a {
+  padding: 8px 14px;
+  border: 1px solid var(--border-default);
+  border-radius: 999px;
+  background: var(--sky-surface);
+  color: var(--ink-secondary);
+  font: 13px var(--font-mono);
+}
+
+.page-nav a:hover, .page-nav a:focus-visible {
+  color: var(--terminal-green);
+  border-color: currentColor;
+}
+
+.footer-nav {
+  margin-right: auto;
+  gap: 14px;
+}
+
+.loading-page {
+  align-items: flex-start;
+  font-family: var(--font-mono);
+}
+
+.loading-page h1 { margin: 0; }
+.loading-page code { color: var(--terminal-green); }
+
+.cli-cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1em;
+  margin-left: 0.2em;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cli-cursor { animation: cursor-blink 1.2s step-end infinite; }
+}
+
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+
 .site-footer {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   justify-content: flex-end;
@@ -725,7 +776,7 @@ a.partner-tile:focus-visible {
 .footer-link {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: var(--ink-muted);
+  color: var(--ink-tertiary);
   letter-spacing: 0.02em;
   transition: color 120ms ease;
 }

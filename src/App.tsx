@@ -7,11 +7,41 @@ import { Starfield } from "./components/Starfield";
 import { WeekSchedule } from "./components/WeekSchedule";
 import { HERO_COPY } from "./data/schedule";
 
+const primaryPages = [
+  { href: "/about", label: "About" },
+  { href: "/getting-started", label: "Getting Started" },
+  { href: "/gallery", label: "Gallery" },
+  { href: "/login", label: "Login" },
+];
+
+const footerPages = [
+  { href: "/faq", label: "FAQ" },
+  { href: "/rules", label: "Rules" },
+  { href: "/terms", label: "Terms" },
+];
+
 interface AppProps {
   convexConnected: boolean;
 }
 
 export function App({ convexConnected }: AppProps) {
+  const path = window.location.pathname.replace(/\/$/, "");
+  const page = [...primaryPages, ...footerPages].find(({ href }) => href === path);
+
+  if (page) {
+    return (
+      <div className="page-shell">
+        <title>{page.label + " | Build Break"}</title>
+        <Starfield />
+        <main className="page-container loading-page">
+          <a href="/" className="footer-link">← Build Break</a>
+          <h1>{page.label}</h1>
+          <code>loading...<span className="cli-cursor" aria-hidden="true" /></code>
+        </main>
+      </div>
+    );
+  }
+
   return (
     <div className="page-shell">
       <Starfield />
@@ -34,10 +64,20 @@ export function App({ convexConnected }: AppProps) {
           <SignupForm convexConnected={convexConnected} />
         </section>
 
+        <nav className="page-nav" aria-label="Main navigation">
+          {primaryPages.map(({ href, label }) => (
+            <a key={href} href={href}>{label}</a>
+          ))}
+        </nav>
         <WeekSchedule />
         <PartnerLogos />
 
-        <footer className="site-footer" aria-label="Machine readable site links">
+        <footer className="site-footer" aria-label="Site links">
+          <nav className="footer-nav" aria-label="Event information">
+            {footerPages.map(({ href, label }) => (
+              <a key={href} href={href} className="footer-link">{label}</a>
+            ))}
+          </nav>
           <a href="/llms.txt" className="footer-link">
             llms.txt
           </a>

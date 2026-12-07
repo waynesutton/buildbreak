@@ -4,7 +4,13 @@ All notable changes to Build Break are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- Temporarily hid the builder count on the signup form.
+
 ### Added
+
+- Navigation above the weekly schedule and FAQ, Rules, and Terms footer links, each with a terminal loading page.
 
 - Official monochrome white AssemblyAI SVG logo (`public/logos/assemblyai.svg`) wired into `src/data/site-content.json`, `src/data/partner-tracker.json`, `pg_build_break_partners`, and regenerated SEO/AEO/GEO feeds (9 live logos, 2 open slots).
 - Monochrome white confirmed partner SVG logos in `public/logos/` (Convex, WorkOS, Firecrawl, Daytona, Treg, Photon, Composio, Mastra) wired into `src/data/site-content.json`, `src/components/PartnerLogos.tsx`, and regenerated SEO/AEO/GEO feeds.

@@ -82,3 +82,5 @@
 - `WeekSchedule.tsx` five column weekly challenge strip
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
 - `Starfield.tsx` lightweight deterministic ASCII sky backdrop
+
+- `prds/site-navigation.md` scope for site navigation and loading pages
