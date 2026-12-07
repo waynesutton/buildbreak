@@ -4,7 +4,7 @@ export interface PartnerEntry {
   id: string;
   name: string;
   href: string;
-  kind: "treg" | "photon" | "svg";
+  kind: "treg" | "photon" | "revyl" | "svg";
   logoPath?: string;
   logoHeight?: number;
 }

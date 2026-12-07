@@ -28,12 +28,38 @@ function PhotonWhiteLogo() {
   );
 }
 
+// Official Revyl white mark paired with loaded geometric sans wordmark.
+function RevylWhiteLogo() {
+  return (
+    <span className="partner-lockup partner-lockup-tight" aria-hidden="true">
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M8.92995 16.001L15.9994 23.0422L13.4303 25.601L3.79167 16.001L13.4303 6.40104L15.9994 8.95984L8.92995 16.001Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M28.2086 16.001L18.57 25.601L16.0009 23.0422L23.0704 16.001L15.9974 8.95984L18.5665 6.40104L28.2052 16.001H28.2086Z"
+          fill="#FFFFFF"
+        />
+        <path
+          d="M11.5 15.9996L15.9969 11.5208L20.4938 15.9996L15.9969 20.4784L11.5 15.9996Z"
+          fill="#FFFFFF"
+        />
+      </svg>
+      <span className="partner-lockup-wordmark partner-lockup-revyl">Revyl</span>
+    </span>
+  );
+}
+
 function renderPartnerMark(partner: PartnerEntry) {
   if (partner.kind === "treg") {
     return <TregWhiteLogo />;
   }
   if (partner.kind === "photon") {
     return <PhotonWhiteLogo />;
+  }
+  if (partner.kind === "revyl") {
+    return <RevylWhiteLogo />;
   }
   if (partner.logoPath) {
     return (

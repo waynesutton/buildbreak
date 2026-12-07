@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="90" height="24" viewBox="0 0 90 24" fill="none">
+  <g transform="translate(0, 0.5) scale(0.72)">
+    <path d="M8.92995 16.001L15.9994 23.0422L13.4303 25.601L3.79167 16.001L13.4303 6.40104L15.9994 8.95984L8.92995 16.001Z" fill="#FFFFFF"/>
+    <path d="M28.2086 16.001L18.57 25.601L16.0009 23.0422L23.0704 16.001L15.9974 8.95984L18.5665 6.40104L28.2052 16.001H28.2086Z" fill="#FFFFFF"/>
+    <path d="M11.5 15.9996L15.9969 11.5208L20.4938 15.9996L15.9969 20.4784L11.5 15.9996Z" fill="#FFFFFF"/>
+  </g>
+  <text x="27" y="17.5" fill="#FFFFFF" font-family="IBM Plex Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="16.5" font-weight="600" letter-spacing="-0.01em">Revyl</text>
+</svg>
