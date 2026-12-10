@@ -1,28 +1,28 @@
 ---
 title: "Build Break | December 14 to January 15"
-description: "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information."
+description: "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-07"
+updated: "2026-12-10"
 ---
 
 # Build Break
 
 **December 14 - January 15** (Starts Dec 14 · 9:00 AM PT)
 
-Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information.
+Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information.
 
 ## Schedule
 
-- **Week 1** (Dec 14-20): New challenge
-- **Week 2** (Dec 21-27): New challenge
-- **Week 3** (Dec 28-Jan 3): New challenge
-- **Week 4** (Jan 4-10): New challenge
-- **Week 5** (Jan 11-15): Build anything
+- **Week 1** (Dec 14-20): New prize announced
+- **Week 2** (Dec 21-27): New prize announced
+- **Week 3** (Dec 28-Jan 3): New prize announced
+- **Week 4** (Jan 4-10): New prize announced
+- **Week 5** (Jan 11-15): New prize announced
 
 ## Sign up for updates
 
-Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, email, and X handle to receive launch and weekly challenge alerts.
+Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, email, and X handle to receive launch and weekly prize alerts.
 
 ## Partners
 
@@ -37,6 +37,7 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [AssemblyAI](https://www.assemblyai.com)
 - [Revyl](https://revyl.com)
 - [Supermemory](https://supermemory.ai)
+- [Entire](https://entire.com)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 

@@ -2,7 +2,7 @@ import { SCHEDULE_WEEKS } from "../data/schedule";
 
 export function WeekSchedule() {
   return (
-    <section className="schedule-band" aria-label="Five week challenge schedule">
+    <section className="schedule-band" aria-label="Five week prize schedule">
       {SCHEDULE_WEEKS.map((week) => (
         <div key={week.id} className="week-item">
           <span className="week-stars" aria-hidden="true">

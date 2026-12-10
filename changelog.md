@@ -4,7 +4,13 @@ All notable changes to Build Break are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- Added Entire’s white logo to the partner list.
+
 ### Changed
+
+- Event copy now leads with prizes instead of challenges: the hero, week cards ("New prize announced"), signup checkbox, FAQ, README, and the SEO, `llms.txt`, Markdown and JSON feeds say a new prize unlocks each Monday.
 
 - Hid the homepage links to the seven loading pages until their content is ready.
 

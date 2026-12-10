@@ -243,7 +243,7 @@ function SignupFormView({ isPreviewMode, onSubmit }: SignupFormViewProps) {
                 {notifyUpdates ? <Check size={12} strokeWidth={3} /> : null}
               </span>
               <span className="checkbox-text">
-                Notify me when Build Break and weekly challenges unlock
+                Notify me when Build Break and weekly prizes unlock
               </span>
             </label>
 

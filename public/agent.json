@@ -1,10 +1,10 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-07T22:08:36.629Z",
+  "generatedAt": "2026-12-10T02:19:23.320Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
-    "description": "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information.",
+    "description": "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information.",
     "canonicalUrl": "https://buildbreak.sh/",
     "themeColor": "#0F0F23",
     "ogImageUrl": "https://buildbreak.sh/og-image.png",
@@ -34,7 +34,7 @@
         "dates": "Dec 14-20",
         "startDate": "2026-12-14",
         "endDate": "2026-12-20",
-        "subtitle": "New challenge",
+        "subtitle": "New prize announced",
         "highlight": false
       },
       {
@@ -44,7 +44,7 @@
         "dates": "Dec 21-27",
         "startDate": "2026-12-21",
         "endDate": "2026-12-27",
-        "subtitle": "New challenge",
+        "subtitle": "New prize announced",
         "highlight": false
       },
       {
@@ -54,7 +54,7 @@
         "dates": "Dec 28-Jan 3",
         "startDate": "2026-12-28",
         "endDate": "2027-01-03",
-        "subtitle": "New challenge",
+        "subtitle": "New prize announced",
         "highlight": false
       },
       {
@@ -64,7 +64,7 @@
         "dates": "Jan 4-10",
         "startDate": "2027-01-04",
         "endDate": "2027-01-10",
-        "subtitle": "New challenge",
+        "subtitle": "New prize announced",
         "highlight": false
       },
       {
@@ -74,8 +74,8 @@
         "dates": "Jan 11-15",
         "startDate": "2027-01-11",
         "endDate": "2027-01-15",
-        "subtitle": "Build anything",
-        "highlight": true
+        "subtitle": "New prize announced",
+        "highlight": false
       }
     ]
   },
@@ -164,6 +164,14 @@
       "kind": "svg",
       "logoPath": "/logos/supermemory.svg",
       "logoHeight": 20
+    },
+    {
+      "id": "entire",
+      "name": "Entire",
+      "href": "https://entire.com",
+      "kind": "svg",
+      "logoPath": "/logos/entire.svg",
+      "logoHeight": 22
     }
   ],
   "signup": {
@@ -194,7 +202,7 @@
         "name": "notifyUpdates",
         "type": "boolean",
         "required": true,
-        "label": "Notify me when Build Break and weekly challenges unlock"
+        "label": "Notify me when Build Break and weekly prizes unlock"
       },
       {
         "name": "partnerOptIn",
@@ -207,7 +215,7 @@
   "faq": [
     {
       "question": "What is Build Break?",
-      "answer": "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information."
+      "answer": "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information."
     },
     {
       "question": "When does Build Break start and end?",
@@ -215,11 +223,11 @@
     },
     {
       "question": "What is the five week Build Break schedule?",
-      "answer": "Week 1 runs Dec 14-20 (New challenge), Week 2 runs Dec 21-27 (New challenge), Week 3 runs Dec 28-Jan 3 (New challenge), Week 4 runs Jan 4-10 (New challenge), and Week 5 runs Jan 11-15 (Build anything)."
+      "answer": "Week 1 runs Dec 14-20 (New prize announced), Week 2 runs Dec 21-27 (New prize announced), Week 3 runs Dec 28-Jan 3 (New prize announced), Week 4 runs Jan 4-10 (New prize announced), and Week 5 runs Jan 11-15 (New prize announced)."
     },
     {
       "question": "How do I get notified or partner with Build Break?",
-      "answer": "Sign up on buildbreak.sh with your name, email, and X handle to receive launch and weekly challenge updates. Prospective partners can ping @waynesutton on X."
+      "answer": "Sign up on buildbreak.sh with your name, email, and X handle to receive launch and weekly prize updates. Prospective partners can ping @waynesutton on X."
     }
   ],
   "alternates": {

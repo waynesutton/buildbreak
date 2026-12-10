@@ -1,22 +1,22 @@
 # Build Break
 
-Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new challenge unlocks, built with our partners. Stay tuned for more information. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
+Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
 
 ## How the event works
 
-Each Monday a new challenge unlocks. You have until Sunday night to ship something real with Convex.
+A new prize unlocks every Monday at 9:00 AM PT. Build anything you like with Convex and the Build Break partner stack, solo or in a team of two.
 
-There are no daily puzzles or streaks. You ship one app for each week you join, and you can enter every week or just the ones that grab you. Build solo or in a team of up to four. The last week is open: build anything, as long as Convex is doing real work.
+You submit one app per week, with a live URL and a public GitHub repo, and you can edit it until that week closes. Enter every week or just the ones that grab you. Each week has one winner, and there's a Grand Prize at the end. A weekly winner can still win it.
 
-| Week | Dates | Challenge |
+| Week | Dates | Closes |
 | --- | --- | --- |
-| 1 | Dec 14 to 20 | New challenge |
-| 2 | Dec 21 to 27 | New challenge |
-| 3 | Dec 28 to Jan 3 | New challenge |
-| 4 | Jan 4 to 10 | New challenge |
-| 5 | Jan 11 to 15 | Build anything |
+| 1 | Dec 14 to 20 | Sunday, 11:59 PM PT |
+| 2 | Dec 21 to 27 | Sunday, 11:59 PM PT |
+| 3 | Dec 28 to Jan 3 | Sunday, 11:59 PM PT |
+| 4 | Jan 4 to 10 | Sunday, 11:59 PM PT |
+| 5 | Jan 11 to 15 | Friday, 5:00 PM PT |
 
-The first challenge unlocks Monday, December 14 at 9:00 AM PT.
+The first prize unlocks Monday, December 14 at 9:00 AM PT. Winners are announced Friday, January 22, 2027.
 
 ## What's in this repo
 

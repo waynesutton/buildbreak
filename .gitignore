@@ -21,3 +21,6 @@ convex/_generated/
 # Internal partner pipeline, not for the public repo
 src/data/partner-tracker.json
 scripts/build-partner-print.mjs
+
+# Private runbooks that name accounts (repo is public)
+prds/private/
