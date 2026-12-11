@@ -1531,3 +1531,210 @@ a.partner-tile:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* Week strip figure cards (Inkworks 1). The white grid-paper tile sits on the navy strip on purpose. */
+.week-art {
+  margin: 8px 0 6px;
+}
+
+.ink-figure {
+  display: block;
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+}
+
+.week-subtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.week-subtitle.live {
+  color: var(--ink-primary);
+}
+
+.week-lock {
+  width: 10px;
+  height: 12px;
+  flex: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ink-figure[data-state="live"] .ink-lid {
+    animation: ink-lid-bob 2.6s ease-in-out infinite;
+  }
+
+  .ink-figure[data-state="live"] .ink-spark {
+    animation: ink-spark-pulse 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes ink-lid-bob {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-2deg); }
+}
+
+@keyframes ink-spark-pulse {
+  0%, 100% { transform: scale(0.9); }
+  50% { transform: scale(1.12); }
+}
+
+@media (max-width: 520px) {
+  .ink-figure {
+    width: 150px;
+  }
+}
+
+/* Week 1 card opens the prize sheet. Reset button chrome so it matches the other cards. */
+.week-item-open {
+  appearance: none;
+  background: none;
+  border: 0;
+  border-right: 1px solid var(--border-subtle);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 6px;
+}
+
+.week-item-open:focus-visible {
+  outline: 2px solid var(--terminal-green);
+  outline-offset: 4px;
+}
+
+.week-item-open .ink-figure {
+  transition: transform 0.2s ease;
+}
+
+.week-item-open:hover .ink-figure {
+  transform: translateY(-2px);
+}
+
+/* Match the stacked card dividers from the 960px breakpoint above. */
+@media (max-width: 960px) {
+  .week-item-open {
+    border-right: 0;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+}
+
+.week-open-cta {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--terminal-green);
+}
+
+/* Inline prize panel: slides open between the week strip and Partners. Blueprint grid is
+   an SVG tile, not a gradient. */
+/* The wrapper cancels the page-container's 15px gap and the panel re-adds it inside the
+   clip, so the closed panel leaves the page spacing exactly as it was. */
+.prize-panel-wrap {
+  margin-top: -15px;
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.45s ease;
+}
+
+.prize-panel-wrap.open {
+  grid-template-rows: 1fr;
+}
+
+.prize-panel-clip {
+  overflow: hidden;
+  min-height: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .prize-panel-wrap {
+    transition: none;
+  }
+}
+
+.prize-panel {
+  margin-top: 15px;
+  display: grid;
+  grid-template-columns: minmax(220px, 260px) 1fr;
+  gap: 28px;
+  padding: 18px 20px;
+  background-color: var(--sky-surface);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Cpath d='M20 0V20M0 20H20' stroke='rgba(120,140,230,0.07)' fill='none'/%3E%3C/svg%3E");
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  font-family: var(--font-mono);
+}
+
+.prize-panel-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.prize-panel-meta {
+  margin: 4px 0 12px;
+  font-size: 12px;
+  color: var(--ink-tertiary);
+}
+
+.prize-panel-meta b {
+  color: var(--terminal-green);
+  font-weight: 600;
+}
+
+.prize-panel-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.prize-panel-rule {
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.prize-panel-soon {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+.prize-panel-balloon {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1.2px solid var(--ink-secondary);
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--ink-primary);
+}
+
+.prize-panel-soon-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.prize-panel-soon-body {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-tertiary);
+}
+
+@media (max-width: 640px) {
+  .prize-panel {
+    grid-template-columns: 1fr;
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .prize-panel-art {
+    max-width: 220px;
+  }
+}
