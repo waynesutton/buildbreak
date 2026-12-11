@@ -182,6 +182,14 @@
       "kind": "svg",
       "logoPath": "/logos/entire.svg",
       "logoHeight": 22
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "href": "https://sentry.io",
+      "kind": "svg",
+      "logoPath": "/logos/sentry.svg",
+      "logoHeight": 32
     }
   ],
   "totalPartnerSlots": 15,

@@ -3,7 +3,7 @@ title: "Build Break | December 14 to January 15"
 description: "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-10"
+updated: "2026-12-11"
 ---
 
 # Build Break
@@ -38,6 +38,7 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Revyl](https://revyl.com)
 - [Supermemory](https://supermemory.ai)
 - [Entire](https://entire.com)
+- [Sentry](https://sentry.io)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 

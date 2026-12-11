@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-10T02:19:23.320Z",
+  "generatedAt": "2026-12-11T09:34:00.044Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -172,6 +172,14 @@
       "kind": "svg",
       "logoPath": "/logos/entire.svg",
       "logoHeight": 22
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "href": "https://sentry.io",
+      "kind": "svg",
+      "logoPath": "/logos/sentry.svg",
+      "logoHeight": 32
     }
   ],
   "signup": {

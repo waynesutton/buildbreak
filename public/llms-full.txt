@@ -1,6 +1,6 @@
 # Build Break: Complete Event Reference
 
-Updated: 2026-12-10
+Updated: 2026-12-11
 Canonical URL: https://buildbreak.sh/
 Launch timestamp: 2026-12-14T09:00:00-08:00
 End timestamp: 2027-01-15T23:59:59-08:00
@@ -33,6 +33,7 @@ Build Break is a five-week virtual build event, open to builders everywhere. Eac
 - Revyl: https://revyl.com
 - Supermemory: https://supermemory.ai
 - Entire: https://entire.com
+- Sentry: https://sentry.io
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
 
 ## Sign up for updates
