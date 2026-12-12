@@ -193,6 +193,21 @@
     }
   ],
   "totalPartnerSlots": 15,
+  "judges": [
+    { "name": "Amanda Martin", "company": "WorkOS", "xHandle": "hey_amandam", "photo": "/judges/workos-amanda-martin.webp" },
+    { "name": "Max Kelly", "company": "Firecrawl", "xHandle": "max_kelly", "photo": "/judges/firecrawl-max-kelly.webp" },
+    { "name": "Marijan Cipcic", "company": "Daytona", "xHandle": "CipcicMarijan", "photo": "/judges/daytona-marijan-cipcic.webp" },
+    { "name": "Tom Osman", "company": "Treg", "xHandle": "tomosman", "photo": "/judges/treg-tom-osman.webp" },
+    { "name": "Julie Chen", "company": "Photon", "xHandle": "0xJuliechen", "photo": "/judges/photon-julie-chen.webp" },
+    { "name": "Brendan O'Leary", "company": "Composio", "xHandle": "olearycrew", "photo": "/judges/composio-brendan-oleary.webp" },
+    { "name": "Ashwin Mudaliar", "company": "Mastra", "xHandle": "TheAshwinEffect", "photo": "/judges/mastra-ashwin-mudaliar.webp" },
+    { "name": "Harnoor Singh", "company": "AssemblyAI", "xHandle": "iHarnoorSingh", "photo": "/judges/assemblyai-harnoor-singh.webp" },
+    { "name": "Landseer Enga", "company": "Revyl", "xHandle": "LandseerEnga", "photo": "/judges/revyl-landseer-enga.webp" },
+    { "name": "Dhravya Shah", "company": "Supermemory", "xHandle": "DhravyaShah", "photo": "/judges/supermemory-dhravya-shah.webp" },
+    { "name": "Lizzie Siegle", "company": "Entire", "xHandle": "lizziepika", "photo": "/judges/entire-lizzie-siegle.webp" },
+    { "name": "Rahul Chhabria", "company": "Sentry", "xHandle": "rchhabs", "photo": "/judges/sentry-rahul-chhabria.webp" },
+    { "name": "Sara Natour", "company": "Convex", "xHandle": "_sarant", "photo": "/judges/convex-sara-natour.webp" }
+  ],
   "faq": [
     {
       "question": "What is Build Break?",

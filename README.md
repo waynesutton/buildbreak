@@ -74,6 +74,10 @@ npm run dev
 
 All copy, dates, the schedule and FAQs live in `src/data/site-content.json`. Change it there and the page and every machine-readable file stay in sync.
 
+Add approved entries to `judges` in that file. Each entry has a `name` and `company`. Set `xHandle` to the judge’s personal X username without `@` to link their profile below their name. For `photo`, put approved portraits in `public/judges/` and use paths starting with `/judges/`. A missing photo shows a pixel character. Use `null` for `name` only for an announced seat awaiting a name.
+
+An empty roster hides Judges in production. For local review, put a draft array in `src/data/judges-preview/roster.json` with photos in the same folder. Use paths starting with `/src/data/judges-preview/`. Vite shows the draft in development only when the approved list is empty. Git ignores this folder.
+
 Each `dev`, `build` and deploy runs `scripts/generate-site-artifacts.mjs`, which rewrites:
 
 - `index.html` meta tags, Open Graph, and JSON-LD (`WebSite`, `Event`, `FAQPage`)

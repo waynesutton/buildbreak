@@ -20,6 +20,7 @@
 - `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
+- `judges/*.webp` square portraits for the homepage judge roster
 - `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`, `assemblyai.svg`, `revyl.svg`, `supermemory.svg`, `entire.svg`)
 - `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
 - `favicon.svg` crisp vector SVG `BB` favicon
@@ -51,6 +52,7 @@
 
 ## prds/
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
+- `pixel-crew-judges.md` judge roster placement, visibility and layout checks
 
 ## convex/
 - `convex.config.ts` registers `@convex-dev/static-hosting` at root `/` and prefixes app HTTP routes under `/api`
@@ -73,7 +75,7 @@
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
-- `site-content.json` single source of truth for site copy, launch dates, five week schedule, partners, signup fields, and AEO/GEO FAQs
+- `site-content.json` site copy, launch dates, five week schedule, partners, judges, signup fields, and AEO/GEO FAQs
 - `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
@@ -87,6 +89,7 @@
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
 - `WeekSchedule.tsx` five column weekly challenge strip
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
+- `Judges.tsx` responsive roster below Partners with portraits, personal X links, pixel fallbacks and a local preview
 - `Starfield.tsx` lightweight deterministic ASCII sky backdrop
 - `CobeGlobe.tsx` flat midnight terminal Fibonacci dotted globe canvas with live mini laptop SVG visitor nodes, drag rotation, and label/spin toggles
 - `StatsPage.tsx` public `/stats` split command deck with live visitor globe, four KPI tiles, 14 slot traffic pulse chart, nine time range filters, and four breakdown columns

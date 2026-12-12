@@ -13,6 +13,19 @@ const nowIso = new Date().toISOString();
 const lastmodDate = nowIso.slice(0, 10);
 const baseUrl = site.canonicalUrl.replace(/\/+$/, "");
 
+// Only the approved roster belongs in the public feeds.
+const judgeSection = site.judges.length
+  ? [
+      "## Judges",
+      "",
+      ...site.judges.map(({ name, company, xHandle }) => {
+        const profile = name && xHandle ? ` [@${xHandle}](https://x.com/${xHandle})` : "";
+        return `- ${name ?? "To be announced"}${profile} (${company})`;
+      }),
+      "",
+    ]
+  : [];
+
 fs.mkdirSync(publicDir, { recursive: true });
 
 // 1. /llms.txt (concise discovery file per llms.txt convention)
@@ -42,6 +55,7 @@ const llmsTxt = [
   ...site.partners.map((p) => `- [${p.name}](${p.href})`),
   `- Partner inquiries: [${site.contact.handle}](${site.contact.url})`,
   "",
+  ...judgeSection,
 ].join("\n");
 
 // 2. /llms-full.txt (complete AEO / GEO / LLM reference document)
@@ -70,6 +84,7 @@ const llmsFullTxt = [
   ...site.partners.map((p) => `- ${p.name}: ${p.href}`),
   `- Interested in partnering? Ping ${site.contact.handle} (${site.contact.url}).`,
   "",
+  ...judgeSection,
   "## Sign up for updates",
   "",
   `Builders can register for launch and weekly prize notifications at ${baseUrl}/ using name, email, and X handle.`,
@@ -111,6 +126,7 @@ const indexMd = [
   "",
   `${site.contact.label} (${site.contact.url})`,
   "",
+  ...judgeSection,
   "## Agent endpoints",
   "",
   `- JSON feed: ${baseUrl}/agent.json`,
@@ -144,6 +160,7 @@ const agentJson = {
     weeks: site.weeks,
   },
   partners: site.partners,
+  judges: site.judges,
   signup: {
     url: `${baseUrl}/`,
     backend: "convex",

@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
 
 ### Changed

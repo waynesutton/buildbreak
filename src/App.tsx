@@ -1,12 +1,14 @@
 import { UpdateBanner } from "@convex-dev/static-hosting/react";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
 import { Countdown } from "./components/Countdown";
+import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
 import { SignupForm } from "./components/SignupForm";
 import { Starfield } from "./components/Starfield";
 import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
 import { HERO_COPY } from "./data/schedule";
+import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
 
 const primaryPages = [
@@ -88,6 +90,7 @@ export function App({ convexConnected }: AppProps) {
         */}
         <WeekSchedule />
         <PartnerLogos />
+        <Judges judges={siteContent.judges} />
 
         <footer className="site-footer" aria-label="Site links">
           {/*

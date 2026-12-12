@@ -6,6 +6,16 @@
 
 ## Completed
 
+- [x] 2026-12-12 10:18 UTC Add spacing above Judges and link 13 personal X handles. `prds/pixel-crew-judges.md`, `src/components/Judges.tsx`, `src/data/site-content.json`, `src/styles/tokens.css`, `scripts/generate-site-artifacts.mjs` and feeds. Verified: `npm run build`, all 13 destinations, four feeds and Chrome layouts from 320 to 1280 pixels.
+
+- [x] 2026-12-12 10:14 UTC Add the final judge portrait in `public/judges/` and `src/data/site-content.json`. Verified: `npm run build` and all 13 images loaded in Chrome at 390 and 1280 pixels.
+
+- [x] 2026-12-12 10:04 UTC Add 13 approved judges and 12 portraits. `prds/pixel-crew-judges.md`, `src/data/site-content.json`, `public/judges/`, `scripts/generate-site-artifacts.mjs` and generated feeds. Verified: `npm run typecheck`, `npm run build`, all photos, one pixel character, 11 browser widths and four matching feeds.
+
+- [x] 2026-12-12 09:56 UTC Add judge portraits and a local draft preview. `prds/pixel-crew-judges.md`, `src/components/Judges.tsx`, `src/styles/tokens.css`, `.gitignore`. Verified: `npm run typecheck`, Vite build, 12 photos across 11 browser widths, missing photo fallback and no draft names or photos in the build.
+
+- [x] 2026-12-12 00:58 UTC Add Pixel crew below Partners. `prds/pixel-crew-judges.md`, `src/App.tsx`, `src/components/Judges.tsx`, `src/data/site-content.json`, `src/styles/tokens.css`. Verified: `npm run typecheck`, Vite build, empty roster and 12 and 20 seats across eight browser widths.
+
 - [x] 2026-12-10 02:13 UTC Switch event copy from weekly challenges to weekly prizes, matching the Build Break planning doc. src/data/site-content.json, src/components/SignupForm.tsx, src/components/WeekSchedule.tsx, scripts/generate-site-artifacts.mjs, public/site.webmanifest, README.md, plus regenerated index.html and public feeds. Verified: `npm run typecheck`, `npm run build`, no "challenge" copy left in built output, headless Chrome screenshot at 1440x900.
 - [x] 2026-12-10 02:06 UTC Add Entire’s official white lockup to the local partner strip and list.
 

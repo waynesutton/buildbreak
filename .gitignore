@@ -22,5 +22,8 @@ convex/_generated/
 src/data/partner-tracker.json
 scripts/build-partner-print.mjs
 
+# Local photo drafts are not approved judge announcements.
+src/data/judges-preview/
+
 # Private runbooks that name accounts (repo is public)
 prds/private/

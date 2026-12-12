@@ -719,6 +719,114 @@ a.partner-tile:focus-visible {
   font-weight: 600;
 }
 
+.judges-section {
+  margin-top: var(--space-6);
+}
+
+.judges-section .partners-header {
+  margin-bottom: 10px;
+}
+
+.judges-section h2 {
+  margin: 0;
+  font-weight: 500;
+  color: #9999be;
+}
+
+.judges-preview {
+  color: var(--star-gold);
+  font: 11px var(--font-mono);
+  text-align: right;
+}
+
+.judges-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.judge {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 14px 12px;
+  border-top: 1px solid var(--border-default);
+  font: 600 15px/1.4 var(--font-sans);
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.judge svg,
+.judge-photo {
+  flex: none;
+  width: 44px;
+  height: 44px;
+}
+
+.judge-photo {
+  border-radius: 50%;
+  object-fit: cover;
+  background: var(--sky-surface);
+  outline: 1px solid var(--border-default);
+  outline-offset: -1px;
+}
+
+.judge-handle,
+.judge-company {
+  display: block;
+  font: 12px/1.45 var(--font-mono);
+  letter-spacing: normal;
+  color: var(--ink-secondary);
+}
+
+.judge-handle {
+  width: fit-content;
+  line-height: 24px;
+  color: var(--star-gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--star-gold-dim);
+}
+
+.judge-handle:hover,
+.judge-handle:focus-visible {
+  color: var(--terminal-green-hover);
+  text-decoration-color: currentColor;
+}
+
+.judge-handle:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.judge-pending {
+  color: var(--ink-secondary);
+  font-weight: 400;
+}
+
+@media (max-width: 960px) {
+  .judges-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .judges-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 520px) {
+  .judge { gap: 8px; padding: 11px 0; font-size: 14px; }
+  .judge svg, .judge-photo { width: 36px; height: 36px; }
+  .judge-handle, .judge-company { font-size: 11px; }
+}
+
+@media (max-width: 374px) {
+  .judge { gap: 6px; font-size: 13px; }
+  .judge svg, .judge-photo { width: 32px; height: 32px; }
+  .judge-handle { letter-spacing: -0.055em; }
+}
+
 /* Event links sit above the schedule and at the left edge of the footer. */
 .page-nav, .footer-nav {
   display: flex;

@@ -1,6 +1,6 @@
 # Build Break: Complete Event Reference
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 Canonical URL: https://buildbreak.sh/
 Launch timestamp: 2026-12-14T09:00:00-08:00
 End timestamp: 2027-01-15T23:59:59-08:00
@@ -35,6 +35,22 @@ Build Break is a five-week virtual build event, open to builders everywhere. Eac
 - Entire: https://entire.com
 - Sentry: https://sentry.io
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
+
+## Judges
+
+- Amanda Martin [@hey_amandam](https://x.com/hey_amandam) (WorkOS)
+- Max Kelly [@max_kelly](https://x.com/max_kelly) (Firecrawl)
+- Marijan Cipcic [@CipcicMarijan](https://x.com/CipcicMarijan) (Daytona)
+- Tom Osman [@tomosman](https://x.com/tomosman) (Treg)
+- Julie Chen [@0xJuliechen](https://x.com/0xJuliechen) (Photon)
+- Brendan O'Leary [@olearycrew](https://x.com/olearycrew) (Composio)
+- Ashwin Mudaliar [@TheAshwinEffect](https://x.com/TheAshwinEffect) (Mastra)
+- Harnoor Singh [@iHarnoorSingh](https://x.com/iHarnoorSingh) (AssemblyAI)
+- Landseer Enga [@LandseerEnga](https://x.com/LandseerEnga) (Revyl)
+- Dhravya Shah [@DhravyaShah](https://x.com/DhravyaShah) (Supermemory)
+- Lizzie Siegle [@lizziepika](https://x.com/lizziepika) (Entire)
+- Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
+- Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
 
 ## Sign up for updates
 

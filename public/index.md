@@ -3,7 +3,7 @@ title: "Build Break | December 14 to January 15"
 description: "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-11"
+updated: "2026-12-12"
 ---
 
 # Build Break
@@ -41,6 +41,22 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Sentry](https://sentry.io)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
+
+## Judges
+
+- Amanda Martin [@hey_amandam](https://x.com/hey_amandam) (WorkOS)
+- Max Kelly [@max_kelly](https://x.com/max_kelly) (Firecrawl)
+- Marijan Cipcic [@CipcicMarijan](https://x.com/CipcicMarijan) (Daytona)
+- Tom Osman [@tomosman](https://x.com/tomosman) (Treg)
+- Julie Chen [@0xJuliechen](https://x.com/0xJuliechen) (Photon)
+- Brendan O'Leary [@olearycrew](https://x.com/olearycrew) (Composio)
+- Ashwin Mudaliar [@TheAshwinEffect](https://x.com/TheAshwinEffect) (Mastra)
+- Harnoor Singh [@iHarnoorSingh](https://x.com/iHarnoorSingh) (AssemblyAI)
+- Landseer Enga [@LandseerEnga](https://x.com/LandseerEnga) (Revyl)
+- Dhravya Shah [@DhravyaShah](https://x.com/DhravyaShah) (Supermemory)
+- Lizzie Siegle [@lizziepika](https://x.com/lizziepika) (Entire)
+- Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
+- Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
 
 ## Agent endpoints
 
