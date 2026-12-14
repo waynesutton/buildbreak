@@ -7,6 +7,9 @@ export interface PartnerEntry {
   kind: "treg" | "photon" | "revyl" | "svg";
   logoPath?: string;
   logoHeight?: number;
+  // Every partner ships two links: docs for people, a prompt or skill file for coding agents.
+  docsUrl: string;
+  agentUrl: string;
 }
 
 // Add newly announced partners in src/data/site-content.json so both UI and agent/SEO feeds stay in sync.

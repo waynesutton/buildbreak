@@ -1895,6 +1895,123 @@ a.partner-tile:focus-visible {
   color: var(--terminal-green);
 }
 
+/* Partner docs: one terminal row per partner, docs for people and a prompt for agents */
+.docs-section {
+  margin-top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.docs-section h2 {
+  margin: 0;
+  font-weight: 500;
+  color: #9999be;
+}
+
+.docs-sub {
+  margin: 0 0 2px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--ink-tertiary);
+}
+
+.docs-prompt {
+  color: var(--terminal-green);
+}
+
+.docs-table {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--sky-surface);
+  overflow: hidden;
+}
+
+.docs-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: var(--space-4);
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  transition: background-color 120ms ease;
+}
+
+.docs-row:first-child {
+  border-top: none;
+}
+
+.docs-row:hover {
+  background-color: var(--sky-surface-hover);
+}
+
+.docs-logo {
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+}
+
+.docs-logo .partner-logo-img {
+  max-width: 120px;
+}
+
+.docs-link {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 0;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.docs-key {
+  flex: none;
+  color: var(--ink-muted);
+  transition: color 120ms ease;
+}
+
+.docs-url {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.docs-link:hover,
+.docs-link:focus-visible {
+  color: var(--terminal-green);
+}
+
+.docs-link:hover .docs-key,
+.docs-link:focus-visible .docs-key {
+  color: var(--star-gold);
+}
+
+.docs-link:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
+/* Phones: logo on its own line, both links stacked under it */
+@media (max-width: 620px) {
+  .docs-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .docs-logo {
+    margin-bottom: var(--space-1);
+  }
+}
+
 /* Homepage Rules and FAQ toggle, closed by default */
 .faq-section {
   margin-top: var(--space-6);

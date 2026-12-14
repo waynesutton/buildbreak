@@ -16,6 +16,13 @@ const lastmodDate = nowIso.slice(0, 10);
 const baseUrl = site.canonicalUrl.replace(/\/+$/, "");
 
 // Only the approved roster belongs in the public feeds.
+const docsSection = [
+  "## Partner docs",
+  "",
+  ...site.partners.map((p) => `- ${p.name}: [Docs](${p.docsUrl}) · [Agent prompt](${p.agentUrl})`),
+  "",
+];
+
 const judgeSection = site.judges.length
   ? [
       "## Judges",
@@ -58,6 +65,7 @@ const llmsTxt = [
   `- Partner inquiries: [${site.contact.handle}](${site.contact.url})`,
   "",
   ...judgeSection,
+  ...docsSection,
 ].join("\n");
 
 // 2. /llms-full.txt (complete AEO / GEO / LLM reference document)
@@ -87,6 +95,7 @@ const llmsFullTxt = [
   `- Interested in partnering? Ping ${site.contact.handle} (${site.contact.url}).`,
   "",
   ...judgeSection,
+  ...docsSection,
   "## Sign up for updates",
   "",
   `Builders can register for launch and weekly prize notifications at ${baseUrl}/ using name, email, and X handle.`,
@@ -129,6 +138,7 @@ const indexMd = [
   `${site.contact.label} (${site.contact.url})`,
   "",
   ...judgeSection,
+  ...docsSection,
   "## Agent endpoints",
   "",
   `- JSON feed: ${baseUrl}/agent.json`,

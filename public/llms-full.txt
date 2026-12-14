@@ -52,6 +52,22 @@ Build Break is a five-week virtual build event, open to builders everywhere duri
 - Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
 - Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
 
+## Partner docs
+
+- Convex: [Docs](https://docs.convex.dev) · [Agent prompt](https://docs.convex.dev/ai/overview)
+- WorkOS: [Docs](https://workos.com/docs) · [Agent prompt](https://workos.com/docs/agent.txt)
+- Firecrawl: [Docs](https://docs.firecrawl.dev) · [Agent prompt](https://docs.firecrawl.dev/ai-onboarding)
+- Daytona: [Docs](https://www.daytona.io/docs) · [Agent prompt](https://www.daytona.io/docs/en/agent-skills)
+- Treg: [Docs](https://treg.to/docs) · [Agent prompt](https://treg.to/skill.md)
+- Photon: [Docs](https://photon.codes/docs) · [Agent prompt](https://photon.codes/docs/skill.md)
+- Composio: [Docs](https://docs.composio.dev) · [Agent prompt](https://docs.composio.dev/docs/agent-setup)
+- Mastra: [Docs](https://mastra.ai/docs) · [Agent prompt](https://mastra.ai/docs/develop)
+- AssemblyAI: [Docs](https://www.assemblyai.com/docs) · [Agent prompt](https://www.assemblyai.com/docs/coding-agent-prompts)
+- Revyl: [Docs](https://docs.revyl.com) · [Agent prompt](https://docs.revyl.com/agents/skills)
+- Supermemory: [Docs](https://supermemory.ai/docs) · [Agent prompt](https://supermemory.ai/docs/agents-and-mcp)
+- Entire: [Docs](https://docs.entire.com) · [Agent prompt](https://docs.entire.com/learn/skills-overview)
+- Sentry: [Docs](https://docs.sentry.io) · [Agent prompt](https://docs.sentry.io/ai/agent-setup/get-started)
+
 ## Sign up for updates
 
 Builders can register for launch and weekly prize notifications at https://buildbreak.sh/ using name, email, and X handle.

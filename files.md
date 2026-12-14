@@ -89,6 +89,7 @@
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
 - `WeekSchedule.tsx` five column weekly challenge strip
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
+- `PartnerDocs.tsx` Docs section: one terminal row per partner with docs and agent prompt links from `site-content.json`
 - `Judges.tsx` responsive roster below Partners with portraits, personal X links, pixel fallbacks and a local preview
 - `Starfield.tsx` lightweight deterministic ASCII sky backdrop
 - `CobeGlobe.tsx` flat midnight terminal Fibonacci dotted globe canvas with live mini laptop SVG visitor nodes, drag rotation, and label/spin toggles

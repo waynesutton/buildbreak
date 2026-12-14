@@ -2,6 +2,7 @@ import { UpdateBanner } from "@convex-dev/static-hosting/react";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
 import { Countdown } from "./components/Countdown";
 import { FaqPage, FaqToggle } from "./components/FaqPage";
+import { PartnerDocs } from "./components/PartnerDocs";
 import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
 import { SignupForm } from "./components/SignupForm";
@@ -105,6 +106,7 @@ export function App({ convexConnected }: AppProps) {
         <WeekSchedule />
         <PartnerLogos />
         <Judges judges={siteContent.judges} />
+        <PartnerDocs />
         <FaqToggle />
 
         <footer className="site-footer" aria-label="Site links">
