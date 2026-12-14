@@ -1,6 +1,8 @@
 # Build Break
 
-Build Break is a five-week virtual build event from Convex and partners, open to builders everywhere during Shipmas season. It runs December 14, 2026 to January 15, 2027. Each Monday a new prize unlocks. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
+Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners. Build with their stack, and they'll reward what you ship.
+
+It runs December 14, 2026 to January 15, 2027. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
 
 ## How the event works
 

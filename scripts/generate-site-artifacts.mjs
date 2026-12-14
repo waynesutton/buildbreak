@@ -9,6 +9,8 @@ const publicDir = path.join(rootDir, "public");
 const indexHtmlPath = path.join(rootDir, "index.html");
 
 const site = JSON.parse(fs.readFileSync(contentPath, "utf8"));
+// heroCopy keeps line breaks for the homepage; every meta tag and feed gets one line.
+site.heroCopy = site.heroCopy.replace(/\s*\n\s*/g, " ");
 const nowIso = new Date().toISOString();
 const lastmodDate = nowIso.slice(0, 10);
 const baseUrl = site.canonicalUrl.replace(/\/+$/, "");

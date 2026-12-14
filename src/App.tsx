@@ -8,7 +8,7 @@ import { SignupForm } from "./components/SignupForm";
 import { Starfield } from "./components/Starfield";
 import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
-import { HERO_COPY } from "./data/schedule";
+import { HERO_LINES } from "./data/schedule";
 import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
 
@@ -85,7 +85,11 @@ export function App({ convexConnected }: AppProps) {
           <div className="hero-left">
             <BuildBreakWordmark />
             <Countdown />
-            <p className="hero-copy">{HERO_COPY}</p>
+            <p className="hero-copy">
+              {HERO_LINES.map((line) => (
+                <span key={line} className="hero-line">{line}</span>
+              ))}
+            </p>
           </div>
 
           <SignupForm convexConnected={convexConnected} />

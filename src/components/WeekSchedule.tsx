@@ -96,16 +96,19 @@ export function WeekSchedule() {
   const now = useScheduleNow();
   const states = weekStates(SCHEDULE_WEEKS, now);
   const openableIndex = SCHEDULE_WEEKS.findIndex((w) => OPENABLE_WEEK_IDS.has(w.id));
-  const [open, setOpen] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
   const openableState = openableIndex >= 0 ? states[openableIndex] : "locked";
+  // Once the week is live its prizes start expanded. A locked week stays closed.
+  const [open, setOpen] = useState(openableState !== "locked");
+  const toggled = useRef(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const lidAngle = useLidAngle(open, LID_ANGLE[openableState]);
   const panelId = "week-prizes";
 
   // On phones the cards stack, so the panel opens below Week 5 and off screen. Once it has
   // expanded, bring it into view if it isn't already.
+  // Skip the first render so an already open panel doesn't scroll the page on load.
   useEffect(() => {
-    if (!open) return;
+    if (!open || !toggled.current) return;
     const timer = window.setTimeout(() => {
       const panel = document.getElementById(panelId);
       if (!panel) return;
@@ -162,7 +165,10 @@ export function WeekSchedule() {
               data-state={state}
               aria-expanded={open}
               aria-controls={panelId}
-              onClick={() => setOpen((v) => !v)}
+              onClick={() => {
+                toggled.current = true;
+                setOpen((v) => !v);
+              }}
             >
               {content}
               <span className="week-open-cta">{open ? "Close the box" : "Open the box"}</span>

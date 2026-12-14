@@ -1,5 +1,5 @@
 // An orthographic turntable. Depth sort the caps, then draw their legends in the top plane.
-function render(kind: 0 | 1, angle: number) {
+function render(kind: 0 | 1 | 2, angle: number) {
   const {sin,cos,PI}=Math, t=angle*PI/180, c=cos(t), s=sin(t);
   const ink='#10112b', green='#29f029', white='#fafbff';
   const q=(n: number)=>Math.round(n*100)/100;
@@ -49,6 +49,46 @@ function render(kind: 0 | 1, angle: number) {
       block(0,0,316,116,-5,5,'#262b50','#a9b6dd','#777fa4',.6)+
       cells.sort((a,b)=>a.depth-b.depth).map(k=>k.html).join('')+'</g>';
   }
+  if(kind===2) {
+    // A round puck turning on its vertical axis: rim band, then whichever face points at us.
+    const R=92, d=26, cx=200, cy=120, rx=Math.max(1.5,R*Math.abs(c)), off=d/2*s;
+    const buttons=[[140,'#f2c230','#a8801a'],[40,'#3d82e8','#22509a'],[222,'#e5483d','#94271f']].map(([deg,fill,dark])=>{
+      const a=(deg as number)*PI/180, x=R*Math.cos(a), y=-R*Math.sin(a);
+      // Buttons foreshorten with the turn: k is how wide each one reads from the front.
+      const sx=cx+x*c, depth=-x*s, k=Math.min(1,Math.max(.35,Math.abs(Math.sin(a))*Math.abs(c)+Math.abs(Math.cos(a))));
+      const html=`<g transform="translate(${q(sx)} ${q(cy+y)}) rotate(${q(-(deg as number)+90)})">`+
+        `<rect x="${q(-15*k)}" y="-9" width="${q(30*k)}" height="16" rx="6" fill="${dark}" stroke="${ink}" stroke-width="1.2"/>`+
+        `<rect x="${q(-12*k)}" y="-8" width="${q(24*k)}" height="7" rx="3.5" fill="${fill}"/></g>`;
+      return {html,depth};
+    });
+    const behind=buttons.filter(b=>b.depth<0).map(b=>b.html).join(''), front=buttons.filter(b=>b.depth>=0).map(b=>b.html).join('');
+    // Silhouette of the cylinder: both end caps plus the band between them.
+    let body=ellipse(cx-off,cy,rx,R,'#454f78','stroke="#8995be" stroke-width="1.6"')+
+      `<rect x="${q(cx-Math.abs(off))}" y="${cy-R}" width="${q(Math.abs(off)*2)}" height="${R*2}" fill="#454f78"/>`+
+      path(`M${q(cx-Math.abs(off))},${cy-R} L${q(cx+Math.abs(off))},${cy-R} M${q(cx-Math.abs(off))},${cy+R} L${q(cx+Math.abs(off))},${cy+R}`,'none','#8995be',1.6);
+    const faceX=cx+(c>=0?off:-off);
+    let face=ellipse(faceX,cy,rx,R,'#262b50','stroke="#a9b6dd" stroke-width="1.6"');
+    const m=`matrix(${q(Math.abs(c))} 0 0 1 ${q(faceX)} ${cy})`;
+    if(c>=0) {
+      face+=`<g transform="${m}">`+
+        `<circle r="${R-7}" fill="#05060f"/><circle r="${R-13}" fill="#2b2f40"/>`+
+        `<circle r="${R-13}" fill="none" stroke="#3a3f55" stroke-width="1"/>`+
+        `<text y="-52" font-size="15" text-anchor="middle" font-family="ui-monospace,monospace" font-weight="700" fill="${white}" letter-spacing="1">12:34</text>`+
+        path('M0,-30 L9,-26 L19,-25 L21,-15 L28,-6 L23,3 L24,13 L15,18 L9,27 L0,24 L-9,27 L-15,18 L-24,13 L-23,3 L-28,-6 L-21,-15 L-19,-25 L-9,-26Z','#4d6bf0','#7f97ff',1.4)+
+        `<text y="5" font-size="17" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" fill="${white}">M5</text>`+
+        `<text y="49" font-size="12" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" fill="${white}">Badge</text>`+
+        [-18,-12,-6,0,6,12,18].map(x=>`<circle cx="${x}" cy="62" r="${x===-6?2.4:1.4}" fill="${x===-6?white:'#8a90a8'}"/>`).join('')+
+        path('M-62,-8 L-70,0 L-62,8','none',white,2.2)+path('M62,-8 L70,0 L62,8','none',white,2.2)+
+        '</g>';
+    } else {
+      face+=`<g transform="${m}">`+
+        `<circle r="${R-16}" fill="none" stroke="#454f78" stroke-width="2"/>`+
+        [45,135,225,315].map(deg=>`<circle cx="${q(58*Math.cos(deg*PI/180))}" cy="${q(58*Math.sin(deg*PI/180))}" r="3.4" fill="#535d82" stroke="#10112b"/>`).join('')+
+        `<text y="5" font-size="16" text-anchor="middle" font-family="ui-sans-serif,system-ui,sans-serif" font-weight="700" fill="#7481ad">M5Stack</text>`+
+        '</g>';
+    }
+    return behind+body+face+front;
+  }
   // Each earbud has an outer vent and an acoustic port on the opposite side.
   function bud(side: number) {
     const a=t+side*0.47, u=sin(a), v=cos(a);
@@ -80,7 +120,7 @@ function render(kind: 0 | 1, angle: number) {
   }
   return [bud(-1),bud(1)].sort((a,b)=>a.depth-b.depth).map(x=>x.html).join('');
 }
-export function draw(kind: 0 | 1, angle: number) {
+export function draw(kind: 0 | 1 | 2, angle: number) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">' + render(kind, angle) + '</svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }

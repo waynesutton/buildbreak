@@ -237,10 +237,18 @@ a {
 /* Hero description */
 .hero-copy {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 1.55;
-  color: var(--ink-secondary);
-  max-width: 560px;
+  font-size: 18px;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  max-width: 600px;
+}
+
+.hero-line {
+  display: block;
+}
+
+.hero-line + .hero-line {
+  margin-top: 6px;
 }
 
 .hero-copy strong {

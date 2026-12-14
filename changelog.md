@@ -6,12 +6,14 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Added WorkOS’s M5Stack Stopwatch as a third spinning prize, linked to the WorkOS shop. The prize box now opens on its own once a week is live, and big prizes share one row.
 - Week 1 prizes show in the homepage prize box once Week 1 unlocks: a keyboard and AirPods you can spin, plus linked partner cards for Mastra, AssemblyAI, Treg, Supermemory, Composio, Daytona and Entire that wrap into new rows.
 - Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
 
 ### Changed
 
+- New homepage intro, white and larger, one sentence per line: Shipmas into the new year, a new prize every Monday, over $18,000 in prizes. The README, page description, link previews and AI feeds use the same text.
 - Event copy now leads with prizes instead of challenges: the hero, week cards ("New prize announced"), signup checkbox, FAQ, README, and the SEO, `llms.txt`, Markdown and JSON feeds say a new prize unlocks each Monday.
 
 - Hid the homepage links to the seven loading pages until their content is ready.

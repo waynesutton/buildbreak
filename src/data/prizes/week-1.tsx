@@ -5,6 +5,12 @@ import { draw } from "./art";
 const featured = [
   { partner: "sentry", name: "Keychron keyboard", href: "https://sentry.io/", draw: (angle: number) => draw(0, angle - 23) },
   { partner: "convex", name: "Apple AirPods", href: "https://www.convex.dev/", draw: (angle: number) => draw(1, angle - 10) },
+  {
+    partner: "workos",
+    name: "M5Stack Stopwatch",
+    href: "https://shop.workos.com/product/m5stack-stopwatch",
+    draw: (angle: number) => draw(2, angle - 18),
+  },
 ];
 
 // Prize names only, no dollar values, per the planning doc's Week 1 list.

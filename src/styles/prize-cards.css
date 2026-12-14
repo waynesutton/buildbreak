@@ -45,7 +45,12 @@
 .prize-offers {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* One column per featured prize, so a third or fourth item shares the row. */
+.prize-featured {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
 }
 
 /* Cap the row at five. A sixth offer starts a new row at the same width. */
@@ -63,11 +68,16 @@
 .prize-feature {
   display: grid;
   align-items: center;
-  grid-template-columns: 44% 56%;
+  grid-template-columns: minmax(0, 1fr);
   background-color: var(--sky-void);
   background-image: inherit;
-  padding: 4px 0 4px 18px;
+  padding: 8px 12px 14px;
+  text-align: center;
   font-size: 15px;
+}
+
+.prize-feature a > span {
+  justify-content: center;
 }
 
 .prize-featured {
@@ -80,8 +90,9 @@
 }
 
 .prize-spin {
+  grid-row: 1;
   width: 100%;
-  height: 160px;
+  height: 150px;
   touch-action: pan-y;
   cursor: grab;
   user-select: none;
@@ -102,8 +113,11 @@
   .open .prize-spin:not(:hover, :focus-visible) img {
     animation: prize-float 4.5s ease-in-out infinite;
   }
-  .prize-feature:nth-child(even) .prize-spin img {
+  .prize-feature:nth-child(2) .prize-spin img {
     animation-delay: -1.6s;
+  }
+  .prize-feature:nth-child(3) .prize-spin img {
+    animation-delay: -3s;
   }
 }
 
@@ -168,13 +182,10 @@
 
 @container (max-width: 790px) {
   .prize-feature {
-    grid-template-columns: minmax(0, 1fr);
     padding: 4px 6px 12px;
-    text-align: center;
     font-size: clamp(11px, 3.3cqw, 14px);
   }
   .prize-feature a > span {
-    justify-content: center;
     margin-bottom: 2px;
     gap: 4px;
   }
@@ -182,8 +193,7 @@
     max-width: min(100px, 80%);
   }
   .prize-spin {
-    grid-row: 1;
-    height: clamp(84px, 28cqw, 144px);
+    height: clamp(76px, 24cqw, 140px);
   }
 }
 
