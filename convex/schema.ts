@@ -2,6 +2,62 @@ import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
+  // One row per signed-in builder, created by Convex Auth on first sign-in. No email here:
+  // the verified email stays inside the auth components.
+  users: defineTable({
+    name: v.string(),
+    avatarUrl: v.optional(v.string()),
+    githubLogin: v.optional(v.string()),
+    provider: v.union(v.literal("github"), v.literal("google")),
+    // Admins review submissions, pick winners and manage other admins.
+    isAdmin: v.optional(v.boolean()),
+    createdAt: v.number(),
+  }),
+
+  // Private contact details, kept apart from users so a public query that joins users
+  // can never return an email. Only admin functions read this table.
+  userContacts: defineTable({
+    userId: v.id("users"),
+    email: v.string(),
+    emailVerified: v.boolean(),
+  }).index("by_userId", ["userId"]),
+
+  // Gallery entries: one per builder per week. Only "approved" rows are public.
+  submissions: defineTable({
+    userId: v.id("users"),
+    weekId: v.string(),
+    title: v.string(),
+    summary: v.string(),
+    demoUrl: v.string(),
+    repoUrl: v.string(),
+    screenshotId: v.optional(v.id("_storage")),
+    // Builder's own links. X is public on the gallery card, LinkedIn is admin-only.
+    xHandle: v.optional(v.string()),
+    linkedinUrl: v.optional(v.string()),
+    // Teams are two people max, so one optional teammate. `teammate` is their X handle.
+    teammateName: v.optional(v.string()),
+    teammate: v.optional(v.string()),
+    teammateLinkedinUrl: v.optional(v.string()),
+    // Admin-only, so judges can reach both people on a winning team.
+    teammateEmail: v.optional(v.string()),
+    // Partner ids the builder says the app uses, from the homepage partner list.
+    stack: v.optional(v.array(v.string())),
+    status: v.union(
+      v.literal("pending"),
+      v.literal("approved"),
+      v.literal("rejected"),
+    ),
+    // Judges' picks. Admin-only until winners are announced: no public query returns them.
+    weeklyWinner: v.optional(v.boolean()),
+    grandWinner: v.optional(v.boolean()),
+    createdAt: v.number(),
+    updatedAt: v.number(),
+  })
+    .index("by_userId_and_weekId", ["userId", "weekId"])
+    .index("by_weekId", ["weekId"])
+    .index("by_weekId_and_status", ["weekId", "status"])
+    .index("by_status", ["status"]),
+
   // Builder signups for Build Break launch alerts and optional partner updates.
   signups: defineTable({
     name: v.string(),

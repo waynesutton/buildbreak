@@ -1,12 +1,15 @@
 import { UpdateBanner } from "@convex-dev/static-hosting/react";
+import { AdminPage } from "./components/AdminPage";
+import { AuthBar } from "./components/AuthBar";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
 import { Countdown } from "./components/Countdown";
 import { FaqPage, FaqToggle } from "./components/FaqPage";
 import { PartnerDocs } from "./components/PartnerDocs";
+import { GalleryPage, ProfilePage, SubmitPage } from "./components/GalleryPages";
 import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
-import { SignupForm } from "./components/SignupForm";
 import { Starfield } from "./components/Starfield";
+import { StarterPrompt } from "./components/StarterPrompt";
 import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
 import { HERO_LINES } from "./data/schedule";
@@ -43,6 +46,16 @@ export function App({ convexConnected }: AppProps) {
     );
   }
 
+  if (path === "/gallery" || path === "/profile" || path === "/submit") {
+    const Page = path === "/gallery" ? GalleryPage : path === "/profile" ? ProfilePage : SubmitPage;
+    return (
+      <>
+        <PageTracker convexConnected={convexConnected} path={path} />
+        <Page convexConnected={convexConnected} />
+      </>
+    );
+  }
+
   if (path === "/faq") {
     return (
       <>
@@ -51,6 +64,17 @@ export function App({ convexConnected }: AppProps) {
       </>
     );
   }
+
+  if (path === "/admin") {
+    return <AdminPage convexConnected={convexConnected} />;
+  }
+
+  // /login has no page of its own: it opens the sign-in chooser on the homepage.
+  if (path === "/login") {
+    window.location.replace("/?login=1");
+    return null;
+  }
+  const openChooser = new URLSearchParams(window.location.search).get("login") === "1";
 
   const page = [...primaryPages, ...footerPages].find(({ href }) => href === path);
 
@@ -82,7 +106,13 @@ export function App({ convexConnected }: AppProps) {
       ) : null}
 
       <main className="page-container">
-        <section className="hero-grid" aria-label="Build Break overview and signup">
+        {convexConnected ? (
+          <header className="home-auth">
+            <a href="/gallery" className="footer-link">Gallery</a>
+            <AuthBar openChooser={openChooser} />
+          </header>
+        ) : null}
+        <section className="hero-grid" aria-label="Build Break overview and how to enter">
           <div className="hero-left">
             <BuildBreakWordmark />
             <Countdown />
@@ -93,7 +123,8 @@ export function App({ convexConnected }: AppProps) {
             </p>
           </div>
 
-          <SignupForm convexConnected={convexConnected} />
+          {/* The signup form came off the homepage once Week 1 went live. SignupForm.tsx stays for later. */}
+          <StarterPrompt />
         </section>
 
         {/*

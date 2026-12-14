@@ -45,7 +45,7 @@ export function Countdown() {
           December 14 - January 15
           <span className="terminal-cursor" aria-hidden="true" />
         </span>
-        <span className="launch-meta">Starts Dec 14 · 9:00 AM PT</span>
+        <span className="launch-meta">Started Dec 14 · 9:00 AM PT</span>
       </div>
 
       {remaining.isLive ? (

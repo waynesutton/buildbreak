@@ -8,14 +8,20 @@ All notable changes to Build Break are documented here.
 
 - AssemblyAI’s ESP32-S3 voice board is a fourth spinning prize, linked to Waveshare, and AssemblyAI’s $100 credit card now links to its sign-up page. On phones the big prizes wrap two by two.
 - Added a Docs section above Rules and FAQ. Each partner gets a row with its logo, docs link and agent prompt link. The `llms.txt`, Markdown and JSON feeds list the same links.
+- A How to enter panel in the homepage hero, in place of the Sign up for updates form now that Week 1 is live. Three steps: copy one setup prompt for a coding agent, build with Convex and at least one partner, submit by Sunday night. The prompt installs the new Build Break skill from `/skills/buildbreak/`. The skill keeps a public `hackathon.md` build log in the builder's repo and records which partners the app uses, with the files that prove it. It never picks partners for the builder. The partner list in the skill is generated from the homepage partners on each build, and the prompt also appears in `llms.txt`, `llms-full.txt` and `index.md`. The date box now says Started Dec 14.
+- The submit form asks which stack the app uses: a checklist of Convex and every partner, with Convex plus at least one partner required. Judges see it in the admin review list, and approved gallery cards show a Built with line. The list follows the homepage partners, so new partners appear without a code change.
+- A closed Rules and FAQ toggle below Judges on the homepage, also at `/faq`, with the event rules: who can join, teams of two, how to submit, when weeks unlock and close, prizes, judging and the January 22 winners date. The same questions feed `llms-full.txt` and `agent.json`.
 - Added WorkOS’s M5Stack Stopwatch as a third spinning prize, linked to the WorkOS shop. The prize box now opens on its own once a week is live, and big prizes share one row.
 - Week 1 prizes show in the homepage prize box once Week 1 unlocks: a keyboard and AirPods you can spin, plus linked partner cards for Mastra, AssemblyAI, Treg, Supermemory, Composio, Daytona and Entire that wrap into new rows.
+- Documented the site’s design tokens, component states and event artwork rules in `DESIGN.md`.
+- Combined the design guide and component canvas at `/brand`. The guide appears above the event artwork, wordmark, icons and interactive samples. Old `/design` links still work. Removed the standalone HTML canvas.
 - Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
 
 ### Changed
 
-- New homepage intro, white and larger, one sentence per line: Shipmas into the new year, a new prize every Monday, over $18,000 in prizes. The README, page description, link previews and AI feeds use the same text.
+- New homepage intro in larger white text, one sentence per line: open during Shipmas and into the new year, a new prize every Monday, over $18,000 in prizes from Convex and partners. The README, page description, social previews and AI feeds use the same text.
+- Updated the Open Graph image to match the prize artwork. All four event images use the Build Break wordmark without the Convex logo.
 - Event copy now leads with prizes instead of challenges: the hero, week cards ("New prize announced"), signup checkbox, FAQ, README, and the SEO, `llms.txt`, Markdown and JSON feeds say a new prize unlocks each Monday.
 
 - Hid the homepage links to the seven loading pages until their content is ready.

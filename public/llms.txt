@@ -1,6 +1,6 @@
 # Build Break
 
-> Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners. Build with their stack, and they'll reward what you ship.
+> Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners.
 
 Event window: December 14 - January 15 (Starts Dec 14 · 9:00 AM PT)
 Canonical URL: https://buildbreak.sh/
@@ -11,6 +11,7 @@ Organizer: Convex (https://www.convex.dev)
 - [Full event context](https://buildbreak.sh/llms-full.txt): Complete schedule, partners, signup schema, and FAQ
 - [Markdown mirror](https://buildbreak.sh/index.md): Clean markdown rendering of the landing page
 - [JSON agent feed](https://buildbreak.sh/agent.json): Structured JSON payload for autonomous agents and answer engines
+- [Build Break skill](https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/SKILL.md): Agent skill (https://github.com/waynesutton/buildbreak/tree/main/skills/buildbreak) that keeps a hackathon.md build log and records partner stack evidence
 
 ## Weekly schedule
 

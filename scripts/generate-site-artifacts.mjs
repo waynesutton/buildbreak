@@ -37,6 +37,68 @@ const judgeSection = site.judges.length
 
 fs.mkdirSync(publicDir, { recursive: true });
 
+// The Build Break skill: hand-written files live in skills/buildbreak, the partner list is
+// generated here so a partner added to site-content.json reaches the skill on the next deploy.
+const skillDir = path.join(rootDir, "skills", "buildbreak");
+const skillRepoUrl = "https://github.com/waynesutton/buildbreak/tree/main/skills/buildbreak";
+const skillRawUrl = "https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak";
+const signals = JSON.parse(
+  fs.readFileSync(path.join(rootDir, "src", "data", "partner-signals.json"), "utf8"),
+);
+const code = (items) => (items ?? []).map((item) => `\`${item}\``).join(", ");
+const partnersMd = [
+  "# Build Break partner stack",
+  "",
+  `Generated from ${baseUrl}/. Reinstall the skill or download this file again to pick up new partners:`,
+  `${skillRawUrl}/references/partners.md`,
+  "",
+  "Use the id in the `Partner stack` field of `hackathon.md` and the name in the",
+  "`Partner evidence` section. The ids match the choices on the Build Break submit form.",
+  "",
+  "| id | Partner | Site |",
+  "|---|---|---|",
+  ...site.partners.map((p) => `| ${p.id} | ${p.name} | ${p.href} |`),
+  "",
+  "## Known signals",
+  "",
+  "These are starting points, not the full list. A package or variable name shows",
+  "where to look. Source or config that uses it is the proof.",
+  "",
+  ...site.partners.flatMap((p) => {
+    const s = signals[p.id];
+    if (!s) return [];
+    return [
+      `### ${p.name}`,
+      "",
+      ...(s.packages ? [`- Packages: ${code(s.packages)}`] : []),
+      ...(s.env ? [`- Environment variable names: ${code(s.env)}`] : []),
+      ...(s.files ? [`- Files: ${code(s.files)}`] : []),
+      "",
+    ];
+  }),
+  "## Partners without known signals",
+  "",
+  "A partner with no entry above still counts. Look for its site's domain, or its",
+  "name as a whole word, in dependencies, imports, checked-in config files, CI",
+  "workflows, MCP server entries, and API hosts called from source. Search source",
+  "and config only. Docs and blog posts that mention a partner are not proof.",
+  "",
+].join("\n");
+
+const starterSection = [
+  "## Get started",
+  "",
+  "Paste this prompt into a coding agent inside your project. It installs the Build Break skill, three Markdown files with no scripts, which keeps a public hackathon.md build log and records which partners the app uses.",
+  "",
+  "```text",
+  site.starterPrompt,
+  "```",
+  "",
+  `Skill repo: ${skillRepoUrl}`,
+  `Raw files: ${skillRawUrl}/SKILL.md, ${skillRawUrl}/references/log-format.md, ${skillRawUrl}/references/partners.md`,
+  "",
+];
+
 // 1. /llms.txt (concise discovery file per llms.txt convention)
 const llmsTxt = [
   `# ${site.siteName}`,
@@ -52,6 +114,7 @@ const llmsTxt = [
   `- [Full event context](${baseUrl}/llms-full.txt): Complete schedule, partners, signup schema, and FAQ`,
   `- [Markdown mirror](${baseUrl}/index.md): Clean markdown rendering of the landing page`,
   `- [JSON agent feed](${baseUrl}/agent.json): Structured JSON payload for autonomous agents and answer engines`,
+  `- [Build Break skill](${skillRawUrl}/SKILL.md): Agent skill (${skillRepoUrl}) that keeps a hackathon.md build log and records partner stack evidence`,
   "",
   "## Weekly schedule",
   "",
@@ -94,6 +157,7 @@ const llmsFullTxt = [
   ...site.partners.map((p) => `- ${p.name}: ${p.href}`),
   `- Interested in partnering? Ping ${site.contact.handle} (${site.contact.url}).`,
   "",
+  ...starterSection,
   ...judgeSection,
   ...docsSection,
   "## Sign up for updates",
@@ -137,6 +201,7 @@ const indexMd = [
   "",
   `${site.contact.label} (${site.contact.url})`,
   "",
+  ...starterSection,
   ...judgeSection,
   ...docsSection,
   "## Agent endpoints",
@@ -195,6 +260,9 @@ const agentJson = {
 const robotsTxt = [
   "User-agent: *",
   "Allow: /",
+  "Disallow: /profile",
+  "Disallow: /submit",
+  "Disallow: /admin",
   "",
   "# AI search and answer engines",
   "User-agent: OAI-SearchBot",
@@ -223,6 +291,7 @@ const robotsTxt = [
 // 6. /sitemap.xml
 const sitemapUrls = [
   { loc: `${baseUrl}/`, priority: "1.0", changefreq: "daily" },
+  { loc: `${baseUrl}/gallery`, priority: "0.8", changefreq: "daily" },
   { loc: `${baseUrl}/llms.txt`, priority: "0.7", changefreq: "daily" },
   { loc: `${baseUrl}/llms-full.txt`, priority: "0.7", changefreq: "daily" },
   { loc: `${baseUrl}/index.md`, priority: "0.7", changefreq: "daily" },
@@ -373,6 +442,10 @@ fs.writeFileSync(path.join(publicDir, "agent.json"), JSON.stringify(agentJson, n
 fs.writeFileSync(path.join(publicDir, "robots.txt"), robotsTxt);
 fs.writeFileSync(path.join(publicDir, "sitemap.xml"), sitemapXml);
 fs.writeFileSync(indexHtmlPath, indexHtml);
+
+// Sync generated partner list into skills/buildbreak and keep a static mirror in public/skills/buildbreak.
+fs.writeFileSync(path.join(skillDir, "references", "partners.md"), partnersMd);
+fs.cpSync(skillDir, path.join(publicDir, "skills", "buildbreak"), { recursive: true });
 
 console.log(
   `Generated SEO/AEO/GEO/agent artifacts from src/data/site-content.json (${lastmodDate}): index.html, llms.txt, llms-full.txt, index.md, agent.json, robots.txt, sitemap.xml`,

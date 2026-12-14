@@ -1,4 +1,6 @@
 import { makeFunctionReference } from "convex/server";
+import type { ConvexAuthApi } from "@convex-dev/auth/react";
+import type { OauthProviderApi } from "@convex-dev/auth/methods/oauth/react";
 
 // Typed function references work cleanly both before and after `npx convex dev` codegen.
 export type SubmitSignupArgs = {
@@ -128,3 +130,203 @@ export function resolveConvexUrl(): string | null {
   }
   return null;
 }
+
+// Sign-in and gallery references. Function names mirror convex/auth.ts, convex/users.ts
+// and convex/submissions.ts.
+export const authApi: ConvexAuthApi = {
+  refreshSession: makeFunctionReference("auth:refreshSession") as ConvexAuthApi["refreshSession"],
+  signOut: makeFunctionReference("auth:signOut") as ConvexAuthApi["signOut"],
+  isAuthenticated: makeFunctionReference("auth:isAuthenticated") as ConvexAuthApi["isAuthenticated"],
+};
+
+export const githubSignInApi = {
+  startSignInWithGithub: makeFunctionReference(
+    "auth:startSignInWithGithub",
+  ) as OauthProviderApi["startSignIn"],
+  completeSignInWithGithub: makeFunctionReference(
+    "auth:completeSignInWithGithub",
+  ) as OauthProviderApi["completeSignIn"],
+};
+
+export const googleSignInApi = {
+  startSignInWithGoogle: makeFunctionReference(
+    "auth:startSignInWithGoogle",
+  ) as OauthProviderApi["startSignIn"],
+  completeSignInWithGoogle: makeFunctionReference(
+    "auth:completeSignInWithGoogle",
+  ) as OauthProviderApi["completeSignIn"],
+};
+
+export type Me = {
+  name: string;
+  avatarUrl: string | null;
+  githubLogin: string | null;
+  provider: "github" | "google";
+  isAdmin: boolean;
+};
+
+export type SubmissionStatus = "pending" | "approved" | "rejected";
+
+export type MySubmission = {
+  weekId: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  xHandle: string | null;
+  linkedinUrl: string | null;
+  teammateName: string | null;
+  teammate: string | null;
+  teammateLinkedinUrl: string | null;
+  teammateEmail: string | null;
+  stack: Array<string>;
+  screenshotId: string | null;
+  screenshotUrl: string | null;
+  status: SubmissionStatus;
+  updatedAt: number;
+};
+
+export type GalleryCard = {
+  id: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  xHandle: string | null;
+  teammateName: string | null;
+  teammate: string | null;
+  stack: Array<string>;
+  screenshotUrl: string | null;
+  builderName: string;
+  builderAvatarUrl: string | null;
+  builderGithubLogin: string | null;
+};
+
+export type WeekWindows = {
+  weeks: Array<{ weekId: string; opensAt: number; closesAt: number }>;
+  testOpenWeek: string | null;
+};
+
+export type UpsertSubmissionArgs = {
+  weekId: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  xHandle?: string;
+  linkedinUrl?: string;
+  teammateName?: string;
+  teammate?: string;
+  teammateLinkedinUrl?: string;
+  teammateEmail?: string;
+  stack?: Array<string>;
+  screenshotId?: string;
+};
+
+export type UpsertSubmissionResult =
+  | { status: "saved" }
+  | { status: "error"; message: string };
+
+export const meRef = makeFunctionReference<"query", Record<string, never>, Me | null>("users:me");
+
+export const weekWindowsRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  WeekWindows
+>("submissions:weekWindows");
+
+export const listByWeekRef = makeFunctionReference<
+  "query",
+  { weekId: string },
+  Array<GalleryCard>
+>("submissions:listByWeek");
+
+export const mySubmissionsRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<MySubmission>
+>("submissions:mySubmissions");
+
+export const generateUploadUrlRef = makeFunctionReference<
+  "mutation",
+  Record<string, never>,
+  string
+>("submissions:generateUploadUrl");
+
+export const upsertMySubmissionRef = makeFunctionReference<
+  "mutation",
+  UpsertSubmissionArgs,
+  UpsertSubmissionResult
+>("submissions:upsertMySubmission");
+
+export const deleteMySubmissionRef = makeFunctionReference<
+  "mutation",
+  { weekId: string },
+  null
+>("submissions:deleteMySubmission");
+
+// Admin references. Every function behind these checks the caller is an admin on the server.
+export type AdminUser = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  githubLogin: string | null;
+  provider: "github" | "google";
+  email: string | null;
+  isAdmin: boolean;
+  isYou: boolean;
+  createdAt: number;
+};
+
+export type AdminSubmission = {
+  id: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  xHandle: string | null;
+  linkedinUrl: string | null;
+  teammateName: string | null;
+  teammate: string | null;
+  teammateLinkedinUrl: string | null;
+  teammateEmail: string | null;
+  stack: Array<string>;
+  screenshotUrl: string | null;
+  status: SubmissionStatus;
+  weeklyWinner: boolean;
+  grandWinner: boolean;
+  builderName: string;
+  builderEmail: string | null;
+  builderGithubLogin: string | null;
+  updatedAt: number;
+};
+
+export const adminListUsersRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<AdminUser>
+>("admin:listUsers");
+
+export const adminSetAdminRef = makeFunctionReference<
+  "mutation",
+  { userId: string; isAdmin: boolean },
+  null
+>("admin:setAdmin");
+
+export const adminListSubmissionsRef = makeFunctionReference<
+  "query",
+  { weekId: string },
+  Array<AdminSubmission>
+>("admin:listSubmissions");
+
+export const adminSetSubmissionStatusRef = makeFunctionReference<
+  "mutation",
+  { id: string; status: SubmissionStatus },
+  null
+>("admin:setSubmissionStatus");
+
+export const adminSetWinnerRef = makeFunctionReference<
+  "mutation",
+  { id: string; kind: "weekly" | "grand"; value: boolean },
+  null
+>("admin:setWinner");

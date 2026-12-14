@@ -11,6 +11,7 @@
 - `.gitignore` excludes dependencies, build artifacts, local env files, and Convex generated output
 - `icon.png` Threadbear square project icon (`BB` monogram)
 - `README.md` setup, environment variables, content updates, and deployment instructions
+- `DESIGN.md` shared design tokens, interface patterns and artwork guidelines
 - `task.md` project task tracker
 - `changelog.md` user facing release history
 - `files.md` codebase file index
@@ -20,6 +21,7 @@
 - `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
+- `brand/` SVG wordmark and PNG artwork for Luma, social posts, widescreen slides and Open Graph
 - `judges/*.webp` square portraits for the homepage judge roster
 - `logos/*.svg` monochrome white SVG logos for confirmed Build Break partners (`convex.svg`, `workos.svg`, `firecrawl.svg`, `daytona.svg`, `treg.svg`, `photon.svg`, `composio.svg`, `mastra.svg`, `assemblyai.svg`, `revyl.svg`, `supermemory.svg`, `entire.svg`)
 - `favicon.ico` multi-size 16x16, 32x32, and 48x48 browser favicon
@@ -62,7 +64,8 @@
 - `analytics.ts` conflict free `trackPageView`, `heartbeat`, public `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
 - `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs
-- `tsconfig.json` TypeScript settings for Convex server functions
+- `partnerStack.ts` partner ids builders can pick in the submit form's Built with checklist, read from `src/data/site-content.json`, plus `cleanStack` to drop unknown ids and repeats
+- `tsconfig.json` TypeScript settings for Convex server functions, with `resolveJsonModule` so `partnerStack.ts` can read the partner list
 
 ## src/
 - `main.tsx` React mount wiring `ConvexProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
@@ -79,15 +82,25 @@
 - `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
+- `prizes-preview/` local prize drafts and artwork excluded from Git and production builds
 
 ## src/styles/
+- `prize-cards.css` featured items and partner cards that wrap into extra rows
+- `component-canvas.css` responsive sample grid, zoom viewport and canvas controls
+- `design-guide.css` responsive artwork previews, download controls, swatches and component examples
 - `tokens.css` flat midnight terminal color tokens, typography scale, and responsive layout rules
 
 ## src/components/
+- `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
+- `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
+- `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview
 - `BuildBreakWordmark.tsx` inline SVG layered pixel block `BUILD BREAK` wordmark with stepped wireframe echoes
 - `Countdown.tsx` live ticking countdown to December 14, 2026 at 9:00 AM PT
+- `StarterPrompt.tsx` hero How to enter panel: three steps, a button that copies the starter prompt from `site-content.json`, a link to the skill and a Submit your app link. Replaced `SignupForm.tsx` on the homepage
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
-- `WeekSchedule.tsx` five column weekly challenge strip
+- `WeekSchedule.tsx` weekly prize schedule and manual box toggle
+- `PrizePanel.tsx` public prize notice and optional local preview
+- `PrizeCards.tsx` interactive prize illustrations and linked partner offers
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
 - `PartnerDocs.tsx` Docs section: one terminal row per partner with docs and agent prompt links from `site-content.json`
 - `Judges.tsx` responsive roster below Partners with portraits, personal X links, pixel fallbacks and a local preview
@@ -96,3 +109,11 @@
 - `StatsPage.tsx` public `/stats` split command deck with live visitor globe, four KPI tiles, 14 slot traffic pulse chart, nine time range filters, and four breakdown columns
 
 - `prds/site-navigation.md` scope for site navigation and loading pages
+
+## skills/buildbreak/
+
+- `SKILL.md` the Build Break agent skill builders install in their repos: keeps `hackathon.md` current, detects partner use from repository evidence, and runs a submission check on request
+- `references/log-format.md` the `hackathon.md` format, based on the Convex hackathon skill with a Partner stack field and a Partner evidence section
+- `references/partners.md` generated partner list and detection signals, do not edit by hand
+
+`scripts/generate-site-artifacts.mjs` copies this folder to `public/skills/buildbreak/` and builds `partners.md` from `src/data/site-content.json` and `src/data/partner-signals.json` (package and env var names per partner id).

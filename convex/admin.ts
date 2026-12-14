@@ -1,0 +1,214 @@
+import { getAuthUserId } from "@convex-dev/auth/server";
+import { v } from "convex/values";
+import type { Id } from "./_generated/dataModel";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+
+const USER_LIST_LIMIT = 500;
+const SUBMISSION_LIST_LIMIT = 300;
+
+const statusValidator = v.union(
+  v.literal("pending"),
+  v.literal("approved"),
+  v.literal("rejected"),
+);
+
+// Every function in this file calls this first. Identity comes from the session only.
+async function requireAdmin(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
+  const userId = await getAuthUserId(ctx);
+  if (userId === null) throw new Error("Sign in first.");
+  const user = await ctx.db.get("users", userId);
+  if (user === null || user.isAdmin !== true) throw new Error("Admins only.");
+  return userId;
+}
+
+async function emailFor(ctx: QueryCtx, userId: Id<"users">): Promise<string | null> {
+  const contact = await ctx.db
+    .query("userContacts")
+    .withIndex("by_userId", (q) => q.eq("userId", userId))
+    .unique();
+  return contact?.email ?? null;
+}
+
+/** Everyone who has signed in, newest first, with the email admins need to tell people apart. */
+export const listUsers = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      id: v.id("users"),
+      name: v.string(),
+      avatarUrl: v.union(v.string(), v.null()),
+      githubLogin: v.union(v.string(), v.null()),
+      provider: v.union(v.literal("github"), v.literal("google")),
+      email: v.union(v.string(), v.null()),
+      isAdmin: v.boolean(),
+      isYou: v.boolean(),
+      createdAt: v.number(),
+    }),
+  ),
+  handler: async (ctx) => {
+    const adminId = await requireAdmin(ctx);
+    const users = await ctx.db.query("users").order("desc").take(USER_LIST_LIMIT);
+    return await Promise.all(
+      users.map(async (user) => ({
+        id: user._id,
+        name: user.name,
+        avatarUrl: user.avatarUrl ?? null,
+        githubLogin: user.githubLogin ?? null,
+        provider: user.provider,
+        email: await emailFor(ctx, user._id),
+        isAdmin: user.isAdmin === true,
+        isYou: user._id === adminId,
+        createdAt: user.createdAt,
+      })),
+    );
+  },
+});
+
+/** Makes a signed-in user an admin (a judge), or takes it away. */
+export const setAdmin = mutation({
+  args: { userId: v.id("users"), isAdmin: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const adminId = await requireAdmin(ctx);
+    // Stops the last person in the room from locking everyone out by accident.
+    if (args.userId === adminId && !args.isAdmin) {
+      throw new Error("You can't remove your own admin access.");
+    }
+    const target = await ctx.db.get("users", args.userId);
+    if (target === null) throw new Error("That user no longer exists.");
+    await ctx.db.patch("users", args.userId, { isAdmin: args.isAdmin });
+    return null;
+  },
+});
+
+/** Every submission for a week, any status, for review and judging. */
+export const listSubmissions = query({
+  args: { weekId: v.string() },
+  returns: v.array(
+    v.object({
+      id: v.id("submissions"),
+      title: v.string(),
+      summary: v.string(),
+      demoUrl: v.string(),
+      repoUrl: v.string(),
+      xHandle: v.union(v.string(), v.null()),
+      linkedinUrl: v.union(v.string(), v.null()),
+      teammateName: v.union(v.string(), v.null()),
+      teammate: v.union(v.string(), v.null()),
+      teammateLinkedinUrl: v.union(v.string(), v.null()),
+      teammateEmail: v.union(v.string(), v.null()),
+      stack: v.array(v.string()),
+      screenshotUrl: v.union(v.string(), v.null()),
+      status: statusValidator,
+      weeklyWinner: v.boolean(),
+      grandWinner: v.boolean(),
+      builderName: v.string(),
+      builderEmail: v.union(v.string(), v.null()),
+      builderGithubLogin: v.union(v.string(), v.null()),
+      updatedAt: v.number(),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const rows = await ctx.db
+      .query("submissions")
+      .withIndex("by_weekId", (q) => q.eq("weekId", args.weekId))
+      .order("desc")
+      .take(SUBMISSION_LIST_LIMIT);
+    return await Promise.all(
+      rows.map(async (row) => {
+        const builder = await ctx.db.get("users", row.userId);
+        return {
+          id: row._id,
+          title: row.title,
+          summary: row.summary,
+          demoUrl: row.demoUrl,
+          repoUrl: row.repoUrl,
+          xHandle: row.xHandle ?? null,
+          linkedinUrl: row.linkedinUrl ?? null,
+          teammateName: row.teammateName ?? null,
+          teammate: row.teammate ?? null,
+          teammateLinkedinUrl: row.teammateLinkedinUrl ?? null,
+          teammateEmail: row.teammateEmail ?? null,
+          stack: row.stack ?? [],
+          screenshotUrl:
+            row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+          status: row.status,
+          weeklyWinner: row.weeklyWinner === true,
+          grandWinner: row.grandWinner === true,
+          builderName: builder?.name ?? "Builder",
+          builderEmail: await emailFor(ctx, row.userId),
+          builderGithubLogin: builder?.githubLogin ?? null,
+          updatedAt: row.updatedAt,
+        };
+      }),
+    );
+  },
+});
+
+/** Approves or rejects a submission. Approved ones show in the public gallery. */
+export const setSubmissionStatus = mutation({
+  args: { id: v.id("submissions"), status: statusValidator },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const row = await ctx.db.get("submissions", args.id);
+    if (row === null) throw new Error("That submission no longer exists.");
+    await ctx.db.patch("submissions", args.id, { status: args.status });
+    return null;
+  },
+});
+
+/**
+ * Picks or clears a winner. One weekly winner per week and one grand prize winner
+ * overall, so picking a new one clears the old one in the same transaction.
+ */
+export const setWinner = mutation({
+  args: {
+    id: v.id("submissions"),
+    kind: v.union(v.literal("weekly"), v.literal("grand")),
+    value: v.boolean(),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireAdmin(ctx);
+    const row = await ctx.db.get("submissions", args.id);
+    if (row === null) throw new Error("That submission no longer exists.");
+    if (args.value && row.status !== "approved") {
+      throw new Error("Approve the submission before picking it as a winner.");
+    }
+
+    if (args.kind === "weekly") {
+      if (args.value) {
+        const sameWeek = await ctx.db
+          .query("submissions")
+          .withIndex("by_weekId", (q) => q.eq("weekId", row.weekId))
+          .take(SUBMISSION_LIST_LIMIT);
+        for (const other of sameWeek) {
+          if (other._id !== row._id && other.weeklyWinner === true) {
+            await ctx.db.patch("submissions", other._id, { weeklyWinner: false });
+          }
+        }
+      }
+      await ctx.db.patch("submissions", args.id, { weeklyWinner: args.value });
+      return null;
+    }
+
+    if (args.value) {
+      // The event has five weeks, so scanning by week keeps every read on an index.
+      for (const weekId of ["week-1", "week-2", "week-3", "week-4", "week-5"]) {
+        const rows = await ctx.db
+          .query("submissions")
+          .withIndex("by_weekId", (q) => q.eq("weekId", weekId))
+          .take(SUBMISSION_LIST_LIMIT);
+        for (const other of rows) {
+          if (other._id !== row._id && other.grandWinner === true) {
+            await ctx.db.patch("submissions", other._id, { grandWinner: false });
+          }
+        }
+      }
+    }
+    await ctx.db.patch("submissions", args.id, { grandWinner: args.value });
+    return null;
+  },
+});

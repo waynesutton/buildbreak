@@ -1,11 +1,25 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
-import { ConvexProvider, ConvexReactClient } from "convex/react";
+import { ConvexReactClient } from "convex/react";
+import { ConvexAuthProvider } from "@convex-dev/auth/react";
 import { App } from "./App";
-import { resolveConvexUrl } from "./lib/convexApi";
+import { authApi, resolveConvexUrl } from "./lib/convexApi";
 import "./styles/tokens.css";
 
-const convexUrl = resolveConvexUrl();
+// Preserve old bookmarks without reloading the app or matching /brand/* downloads.
+const path = window.location.pathname.replace(/\/$/, "");
+if (path === "/design" || path === "/taste/build-break" || path === "/taste/build-break/index.html") {
+  history.replaceState(history.state, "", `/brand${location.search}${location.hash}`);
+}
+const isDesignGuide = /^\/brand\/?$/.test(window.location.pathname);
+const DesignGuide = lazy(() => import("./components/DesignGuide"));
+if (isDesignGuide) {
+  document.title = "Build Break | Brand and design guide";
+  document.querySelector('meta[name="robots"]')?.setAttribute("content", "noindex, nofollow");
+  document.querySelector('link[rel="canonical"]')?.remove();
+}
+
+const convexUrl = isDesignGuide ? null : resolveConvexUrl();
 const convexClient = convexUrl ? new ConvexReactClient(convexUrl) : null;
 
 const rootElement = document.getElementById("root");
@@ -15,10 +29,14 @@ if (!rootElement) {
 
 createRoot(rootElement).render(
   <StrictMode>
-    {convexClient ? (
-      <ConvexProvider client={convexClient}>
+    {isDesignGuide ? (
+      <Suspense fallback={<p role="status">Loading design guide…</p>}>
+        <DesignGuide />
+      </Suspense>
+    ) : convexClient ? (
+      <ConvexAuthProvider client={convexClient} api={authApi}>
         <App convexConnected={true} />
-      </ConvexProvider>
+      </ConvexAuthProvider>
     ) : (
       <App convexConnected={false} />
     )}

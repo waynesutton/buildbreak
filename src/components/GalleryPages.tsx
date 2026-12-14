@@ -1,0 +1,703 @@
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { useConvexAuth, useMutation, useQuery } from "convex/react";
+import { Check } from "lucide-react";
+import { AuthBar } from "./AuthBar";
+import { Starfield } from "./Starfield";
+import { PARTNERS } from "../data/partners";
+import { SCHEDULE_WEEKS } from "../data/schedule";
+import {
+  deleteMySubmissionRef,
+  generateUploadUrlRef,
+  listByWeekRef,
+  meRef,
+  mySubmissionsRef,
+  upsertMySubmissionRef,
+  weekWindowsRef,
+  type MySubmission,
+  type SubmissionStatus,
+  type WeekWindows,
+} from "../lib/convexApi";
+
+const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Partner names for stored stack ids, in homepage order. Unknown ids are skipped. */
+export function stackNames(ids: ReadonlyArray<string>): Array<string> {
+  return PARTNERS.filter((p) => ids.includes(p.id)).map((p) => p.name);
+}
+
+export const STATUS_LABEL: Record<SubmissionStatus, string> = {
+  pending: "in review",
+  approved: "in the gallery",
+  rejected: "not approved",
+};
+
+export function weekLabel(weekId: string): string {
+  return SCHEDULE_WEEKS.find((w) => w.id === weekId)?.label ?? weekId;
+}
+
+// The week a builder can submit to right now, or null between weeks.
+function openWeekId(windows: WeekWindows, nowMs: number): string | null {
+  if (windows.testOpenWeek !== null) return windows.testOpenWeek;
+  return windows.weeks.find((w) => nowMs >= w.opensAt && nowMs < w.closesAt)?.weekId ?? null;
+}
+
+// The latest week that has opened, so the gallery starts on the newest entries.
+export function latestStartedWeekId(windows: WeekWindows, nowMs: number): string {
+  if (windows.testOpenWeek !== null) return windows.testOpenWeek;
+  const started = windows.weeks.filter((w) => nowMs >= w.opensAt);
+  return (started[started.length - 1] ?? windows.weeks[0]).weekId;
+}
+
+function formatPt(ms: number): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles",
+    weekday: "long",
+    month: "long",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(ms)) + " PT";
+}
+
+interface SubPageProps {
+  title: string;
+  convexConnected: boolean;
+  children: ReactNode;
+}
+
+export function SubPage({ title, convexConnected, children }: SubPageProps) {
+  return (
+    <div className="page-shell sub-shell">
+      <title>{title + " | Build Break"}</title>
+      <Starfield />
+      <main className="page-container sub-page">
+        <header className="sub-header">
+          <a href="/" className="footer-link">← Build Break</a>
+          <nav className="sub-nav" aria-label="Gallery navigation">
+            <a href="/gallery" className="footer-link">Gallery</a>
+          </nav>
+          {convexConnected ? <AuthBar /> : null}
+        </header>
+        <h1 className="sub-title">{title}</h1>
+        {convexConnected ? (
+          children
+        ) : (
+          <p className="auth-muted">Connect Convex with npx convex dev to load this page.</p>
+        )}
+      </main>
+    </div>
+  );
+}
+
+export function LoadingLine({ text = "loading..." }: { text?: string }) {
+  return (
+    <code className="sub-loading">
+      {text}
+      <span className="cli-cursor" aria-hidden="true" />
+    </code>
+  );
+}
+
+export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
+  return (
+    <SubPage title="Gallery" convexConnected={convexConnected}>
+      <GalleryBody />
+    </SubPage>
+  );
+}
+
+function GalleryBody() {
+  const windows = useQuery(weekWindowsRef, {});
+  const [picked, setPicked] = useState<string | null>(null);
+  const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
+  const cards = useQuery(listByWeekRef, weekId ? { weekId } : "skip");
+
+  if (!windows || weekId === null) return <LoadingLine />;
+
+  return (
+    <>
+      <div className="week-tabs" role="tablist" aria-label="Weeks">
+        {SCHEDULE_WEEKS.map((week) => (
+          <button
+            key={week.id}
+            type="button"
+            role="tab"
+            aria-selected={week.id === weekId}
+            className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
+            onClick={() => setPicked(week.id)}
+          >
+            {week.label}
+          </button>
+        ))}
+      </div>
+
+      {cards === undefined ? (
+        <LoadingLine />
+      ) : cards.length === 0 ? (
+        <GalleryEmpty
+          weekId={weekId}
+          opensAt={windows.weeks.find((w) => w.weekId === weekId)?.opensAt ?? null}
+          testOpen={windows.testOpenWeek === weekId}
+        />
+      ) : (
+        <ul className="gallery-grid">
+          {cards.map((card) => (
+            <li key={card.id} className="gallery-card">
+              {card.screenshotUrl ? (
+                <img className="gallery-shot" src={card.screenshotUrl} alt="" loading="lazy" />
+              ) : null}
+              <h2 className="gallery-card-title">{card.title}</h2>
+              <p className="gallery-card-summary">{card.summary}</p>
+              <p className="gallery-card-by">
+                <img
+                  className="auth-avatar"
+                  src={card.builderAvatarUrl ?? "/favicon.svg"}
+                  alt=""
+                  width={18}
+                  height={18}
+                  referrerPolicy="no-referrer"
+                />
+                <span>
+                  {card.builderName}
+                  {card.xHandle ? <> <XLink handle={card.xHandle} /></> : null}
+                  {card.teammateName ? " + " + card.teammateName : ""}
+                  {card.teammate ? <> <XLink handle={card.teammate} /></> : null}
+                </span>
+              </p>
+              {card.stack.length > 0 ? (
+                <p className="gallery-card-stack">Built with {stackNames(card.stack).join(", ")}</p>
+              ) : null}
+              <p className="gallery-card-links">
+                <a href={card.demoUrl} target="_blank" rel="noreferrer">Live app</a>
+                <a href={card.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  );
+}
+
+/** X profile link. The handle is validated on the server to letters, numbers and underscores. */
+export function XLink({ handle }: { handle: string }) {
+  return (
+    <a className="handle-link" href={"https://x.com/" + handle} target="_blank" rel="noreferrer">
+      @{handle}
+    </a>
+  );
+}
+
+interface GalleryEmptyProps {
+  weekId: string;
+  opensAt: number | null;
+  testOpen: boolean;
+}
+
+// Shown until an admin approves the first project for a week.
+function GalleryEmpty({ weekId, opensAt, testOpen }: GalleryEmptyProps) {
+  const notOpenYet = !testOpen && opensAt !== null && Date.now() < opensAt;
+  if (notOpenYet && opensAt !== null) {
+    return (
+      <div className="gallery-empty">
+        <p className="gallery-empty-title">{weekLabel(weekId)} hasn't started</p>
+        <p className="gallery-empty-copy">It opens {formatPt(opensAt)}.</p>
+      </div>
+    );
+  }
+  return (
+    <div className="gallery-empty">
+      <p className="gallery-empty-title">{weekLabel(weekId)} projects are in review</p>
+      <p className="gallery-empty-copy">
+        Every submission is checked before it goes in the gallery. Approved projects show
+        up here.
+      </p>
+      <a className="auth-button auth-button-primary" href="/submit">
+        Submit your app
+      </a>
+    </div>
+  );
+}
+
+export function ProfilePage({ convexConnected }: { convexConnected: boolean }) {
+  return (
+    <SubPage title="Profile" convexConnected={convexConnected}>
+      <ProfileBody />
+    </SubPage>
+  );
+}
+
+function ProfileBody() {
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const me = useQuery(meRef, isAuthenticated ? {} : "skip");
+  const mine = useQuery(mySubmissionsRef, isAuthenticated ? {} : "skip");
+
+  if (isLoading) return <LoadingLine />;
+  if (!isAuthenticated) {
+    return <p className="sub-empty">Log in to see your submissions.</p>;
+  }
+  if (me === undefined || mine === undefined) return <LoadingLine />;
+
+  return (
+    <>
+      <p className="profile-who">
+        <img
+          className="auth-avatar"
+          src={me?.avatarUrl ?? "/favicon.svg"}
+          alt=""
+          width={28}
+          height={28}
+          referrerPolicy="no-referrer"
+        />
+        <span>{me?.name}</span>
+        <span className="auth-muted">
+          signed in with {me?.provider === "github" ? "GitHub" : "Google"}
+        </span>
+        {me?.isAdmin ? (
+          <a className="status-chip status-admin" href="/admin">admin</a>
+        ) : null}
+      </p>
+      <ul className="profile-weeks">
+        {SCHEDULE_WEEKS.map((week) => {
+          const row = mine.find((s) => s.weekId === week.id);
+          return (
+            <li key={week.id} className="profile-week">
+              <span className="profile-week-label">
+                {week.label} <span className="auth-muted">{week.dates}</span>
+              </span>
+              {row ? (
+                <span className="profile-week-entry">
+                  <a href={row.demoUrl} target="_blank" rel="noreferrer">{row.title}</a>
+                  <span className={"status-chip status-" + row.status}>
+                    {STATUS_LABEL[row.status]}
+                  </span>
+                </span>
+              ) : (
+                <span className="auth-muted">No submission yet</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      <a className="auth-button auth-button-primary profile-submit" href="/submit">
+        Submit or edit this week's app
+      </a>
+    </>
+  );
+}
+
+export function SubmitPage({ convexConnected }: { convexConnected: boolean }) {
+  return (
+    <SubPage title="Submit" convexConnected={convexConnected}>
+      <SubmitBody />
+    </SubPage>
+  );
+}
+
+function SubmitBody() {
+  const { isLoading, isAuthenticated } = useConvexAuth();
+  const windows = useQuery(weekWindowsRef, {});
+  const mine = useQuery(mySubmissionsRef, isAuthenticated ? {} : "skip");
+
+  if (isLoading || !windows) return <LoadingLine />;
+  if (!isAuthenticated) {
+    return (
+      <p className="sub-empty">
+        Log in or sign up to submit your app. Use the buttons at the top of this page.
+      </p>
+    );
+  }
+  if (mine === undefined) return <LoadingLine />;
+
+  const now = Date.now();
+  const weekId = openWeekId(windows, now);
+  if (weekId === null) {
+    const next = windows.weeks.find((w) => w.opensAt > now);
+    return (
+      <p className="sub-empty">
+        {next
+          ? `Submissions are closed right now. ${weekLabel(next.weekId)} opens ${formatPt(next.opensAt)}.`
+          : "Build Break submissions are closed. Thanks for building."}
+      </p>
+    );
+  }
+
+  const closesAt = windows.weeks.find((w) => w.weekId === weekId)?.closesAt ?? null;
+  const existing = mine.find((s) => s.weekId === weekId) ?? null;
+  // Keyed by week only: remounting on each save would wipe the "Saved" confirmation.
+  return (
+    <SubmitForm
+      key={weekId}
+      weekId={weekId}
+      closesAt={closesAt}
+      existing={existing}
+      previous={[...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null}
+    />
+  );
+}
+
+interface SubmitFormProps {
+  weekId: string;
+  closesAt: number | null;
+  existing: MySubmission | null;
+  // The builder's latest submission from any week, to prefill their own links.
+  previous: MySubmission | null;
+}
+
+function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
+  const generateUploadUrl = useMutation(generateUploadUrlRef);
+  const upsert = useMutation(upsertMySubmissionRef);
+  const remove = useMutation(deleteMySubmissionRef);
+
+  const [title, setTitle] = useState(existing?.title ?? "");
+  const [summary, setSummary] = useState(existing?.summary ?? "");
+  const [demoUrl, setDemoUrl] = useState(existing?.demoUrl ?? "");
+  const [repoUrl, setRepoUrl] = useState(existing?.repoUrl ?? "");
+  const [xHandle, setXHandle] = useState(existing?.xHandle ?? previous?.xHandle ?? "");
+  const [linkedinUrl, setLinkedinUrl] = useState(
+    existing?.linkedinUrl ?? previous?.linkedinUrl ?? "",
+  );
+  const [teammateName, setTeammateName] = useState(existing?.teammateName ?? "");
+  const [teammate, setTeammate] = useState(existing?.teammate ?? "");
+  const [teammateLinkedinUrl, setTeammateLinkedinUrl] = useState(
+    existing?.teammateLinkedinUrl ?? "",
+  );
+  const [teammateEmail, setTeammateEmail] = useState(existing?.teammateEmail ?? "");
+  // Convex is the one required piece, so a new or older submission starts with it ticked.
+  const [stack, setStack] = useState<Array<string>>(
+    existing && existing.stack.length > 0 ? existing.stack : ["convex"],
+  );
+  const [file, setFile] = useState<File | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    setSaved(false);
+  }, [
+    title,
+    summary,
+    demoUrl,
+    repoUrl,
+    xHandle,
+    linkedinUrl,
+    teammateName,
+    teammate,
+    teammateLinkedinUrl,
+    teammateEmail,
+    stack,
+    file,
+  ]);
+
+  function toggleStack(id: string, on: boolean) {
+    setStack((current) => (on ? [...current, id] : current.filter((x) => x !== id)));
+  }
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError(null);
+    if (file && (!file.type.startsWith("image/") || file.size > SCREENSHOT_MAX_BYTES)) {
+      setError("The screenshot has to be an image under 5 MB.");
+      return;
+    }
+    setSaving(true);
+    try {
+      let screenshotId = existing?.screenshotId ?? undefined;
+      if (file) {
+        const uploadUrl = await generateUploadUrl({});
+        const response = await fetch(uploadUrl, {
+          method: "POST",
+          headers: { "Content-Type": file.type },
+          body: file,
+        });
+        if (!response.ok) throw new Error("upload failed");
+        const body: unknown = await response.json();
+        if (
+          typeof body !== "object" ||
+          body === null ||
+          !("storageId" in body) ||
+          typeof body.storageId !== "string"
+        ) {
+          throw new Error("upload failed");
+        }
+        screenshotId = body.storageId;
+      }
+      const result = await upsert({
+        weekId,
+        title,
+        summary,
+        demoUrl,
+        repoUrl,
+        xHandle: xHandle.trim() || undefined,
+        linkedinUrl: linkedinUrl.trim() || undefined,
+        teammateName: teammateName.trim() || undefined,
+        teammate: teammate.trim() || undefined,
+        teammateLinkedinUrl: teammateLinkedinUrl.trim() || undefined,
+        teammateEmail: teammateEmail.trim() || undefined,
+        stack,
+        screenshotId,
+      });
+      if (result.status === "error") {
+        setError(result.message);
+      } else {
+        setFile(null);
+        setSaved(true);
+      }
+    } catch (cause) {
+      console.error("Submission failed:", cause);
+      setError("Couldn't save your submission. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function handleDelete() {
+    if (!window.confirm("Remove your submission for " + weekLabel(weekId) + "?")) return;
+    setError(null);
+    try {
+      await remove({ weekId });
+    } catch (cause) {
+      console.error("Delete failed:", cause);
+      setError("Couldn't remove your submission. Try again.");
+    }
+  }
+
+  return (
+    <form className="signup-card submit-card" onSubmit={handleSubmit} noValidate>
+      <div className="signup-header">
+        <h2 className="signup-title">
+          {existing ? "Edit your " : "Submit to "}
+          {weekLabel(weekId)}
+          {existing ? " app" : ""}
+        </h2>
+        {existing ? (
+          <span className={"status-chip status-" + existing.status}>
+            {STATUS_LABEL[existing.status]}
+          </span>
+        ) : null}
+      </div>
+      <p className="submit-note">
+        One app per week, solo or a team of two. Add a build log to your repo.
+        {closesAt !== null ? " You can edit until " + formatPt(closesAt) + "." : ""} Saving
+        an edit sends it back to review.
+      </p>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-title">App name</label>
+        <input
+          id="sub-title"
+          className="field-input"
+          type="text"
+          maxLength={80}
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-summary">One-line summary</label>
+        <textarea
+          id="sub-summary"
+          className="field-input field-textarea"
+          maxLength={280}
+          rows={3}
+          value={summary}
+          onChange={(e) => setSummary(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-demo">Live URL</label>
+        <input
+          id="sub-demo"
+          className="field-input"
+          type="url"
+          inputMode="url"
+          placeholder="https://yourapp.com"
+          value={demoUrl}
+          onChange={(e) => setDemoUrl(e.target.value)}
+          required
+        />
+      </div>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-repo">Public GitHub repo</label>
+        <input
+          id="sub-repo"
+          className="field-input"
+          type="url"
+          inputMode="url"
+          placeholder="https://github.com/you/app"
+          value={repoUrl}
+          onChange={(e) => setRepoUrl(e.target.value)}
+          required
+        />
+      </div>
+
+      <fieldset className="field-group stack-field">
+        <legend className="field-label">Built with: Convex plus at least one partner</legend>
+        <div className="stack-grid">
+          {PARTNERS.map((partner) => {
+            const on = stack.includes(partner.id);
+            return (
+              <label className="checkbox-row stack-row" key={partner.id}>
+                <input
+                  className="checkbox-native"
+                  type="checkbox"
+                  checked={on}
+                  onChange={(e) => toggleStack(partner.id, e.target.checked)}
+                />
+                <span className={`checkbox-box ${on ? "checked" : ""}`} aria-hidden="true">
+                  {on ? <Check size={12} strokeWidth={3} /> : null}
+                </span>
+                <span className="checkbox-text">{partner.name}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-x">Your X handle (optional)</label>
+        <div className="field-input-wrap">
+          <span className="field-prefix" aria-hidden="true">@</span>
+          <input
+            id="sub-x"
+            className="field-input has-prefix"
+            type="text"
+            maxLength={60}
+            autoComplete="off"
+            value={xHandle}
+            onChange={(e) => setXHandle(e.target.value.replace(/^@+/, ""))}
+          />
+        </div>
+      </div>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-linkedin">
+          Your LinkedIn profile (optional)
+        </label>
+        <input
+          id="sub-linkedin"
+          className="field-input"
+          type="url"
+          inputMode="url"
+          maxLength={200}
+          placeholder="https://www.linkedin.com/in/you"
+          value={linkedinUrl}
+          onChange={(e) => setLinkedinUrl(e.target.value)}
+        />
+      </div>
+
+      {/* Closed by default so solo builders see a short form. Open when a teammate is saved. */}
+      <details className="submit-team" open={existing?.teammateName ? true : undefined}>
+        <summary className="submit-team-summary">Teammate (optional)</summary>
+        <p className="submit-note">
+          Teams are two people max: you and one teammate. Leave this empty if you built solo.
+        </p>
+        <div className="field-group">
+          <label className="field-label" htmlFor="sub-team-name">Teammate name</label>
+          <input
+            id="sub-team-name"
+            className="field-input"
+            type="text"
+            maxLength={80}
+            value={teammateName}
+            onChange={(e) => setTeammateName(e.target.value)}
+          />
+        </div>
+        <div className="field-group">
+          <label className="field-label" htmlFor="sub-team-email">Teammate email</label>
+          <input
+            id="sub-team-email"
+            className="field-input"
+            type="email"
+            inputMode="email"
+            maxLength={200}
+            autoComplete="off"
+            value={teammateEmail}
+            onChange={(e) => setTeammateEmail(e.target.value)}
+          />
+          <p className="submit-note">Only the Build Break judges see this.</p>
+        </div>
+        <div className="field-group">
+          <label className="field-label" htmlFor="sub-teammate">Teammate X handle</label>
+          <div className="field-input-wrap">
+            <span className="field-prefix" aria-hidden="true">@</span>
+            <input
+              id="sub-teammate"
+              className="field-input has-prefix"
+              type="text"
+              maxLength={60}
+              autoComplete="off"
+              value={teammate}
+              onChange={(e) => setTeammate(e.target.value.replace(/^@+/, ""))}
+            />
+          </div>
+        </div>
+        <div className="field-group">
+          <label className="field-label" htmlFor="sub-team-linkedin">
+            Teammate LinkedIn profile
+          </label>
+          <input
+            id="sub-team-linkedin"
+            className="field-input"
+            type="url"
+            inputMode="url"
+            maxLength={200}
+            placeholder="https://www.linkedin.com/in/them"
+            value={teammateLinkedinUrl}
+            onChange={(e) => setTeammateLinkedinUrl(e.target.value)}
+          />
+        </div>
+      </details>
+
+      <div className="field-group">
+        <span className="field-label" id="sub-shot-label">
+          Screenshot (optional, image under 5 MB)
+        </span>
+        {/* The native picker stays in the DOM for keyboard and screen readers; the
+            label is the visible button so it matches the rest of the site. */}
+        <div className="file-pick">
+          <input
+            id="sub-shot"
+            className="file-pick-input"
+            type="file"
+            accept="image/*"
+            aria-labelledby="sub-shot-label"
+            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+          />
+          <label className="auth-button file-pick-button" htmlFor="sub-shot">
+            {file || existing?.screenshotUrl ? "Replace image" : "Choose image"}
+          </label>
+          <span className="file-pick-name">
+            {file ? file.name : existing?.screenshotUrl ? "Current screenshot below" : "No image chosen"}
+          </span>
+        </div>
+        {existing?.screenshotUrl && !file ? (
+          <img className="submit-shot-preview" src={existing.screenshotUrl} alt="Current screenshot" />
+        ) : null}
+      </div>
+
+      {error ? (
+        <p className="form-error" role="alert">{error}</p>
+      ) : null}
+      {saved ? (
+        <p className="submit-saved" role="status">
+          Saved. It shows in the gallery after review.
+        </p>
+      ) : null}
+
+      <button type="submit" className="submit-button" disabled={saving}>
+        {saving ? "Saving..." : existing ? "Save changes _" : "Submit app _"}
+      </button>
+      {existing ? (
+        <button type="button" className="success-reset" onClick={() => void handleDelete()}>
+          Remove this submission
+        </button>
+      ) : null}
+    </form>
+  );
+}

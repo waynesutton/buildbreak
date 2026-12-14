@@ -14,6 +14,7 @@
     "deploy:static": "npx @convex-dev/static-hosting upload --build --prod"
   },
   "dependencies": {
+    "@convex-dev/auth": "^2.1.0",
     "@convex-dev/static-hosting": "^0.2.2",
     "convex": "^1.31.0",
     "lucide-react": "^0.511.0",

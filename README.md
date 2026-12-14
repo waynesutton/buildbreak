@@ -1,6 +1,6 @@
 # Build Break
 
-Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners. Build with their stack, and they'll reward what you ship.
+Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners.
 
 It runs December 14, 2026 to January 15, 2027. This repo is the site at [buildbreak.sh](https://buildbreak.sh).
 
@@ -41,6 +41,14 @@ Hosted by [Convex](https://www.convex.dev), with:
 - [Supermemory](https://supermemory.ai)
 - [Entire](https://entire.com)
 - [Sentry](https://sentry.io)
+
+## Skill
+
+The Build Break agent skill lives in [`skills/buildbreak`](skills/buildbreak). Install it in your project repo with:
+
+```bash
+npx skills add waynesutton/buildbreak@buildbreak
+```
 
 ## Stack
 

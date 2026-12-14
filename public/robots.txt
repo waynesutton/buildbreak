@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Disallow: /profile
+Disallow: /submit
+Disallow: /admin
 
 # AI search and answer engines
 User-agent: OAI-SearchBot

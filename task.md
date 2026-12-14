@@ -6,6 +6,11 @@
 
 ## Completed
 
+- [x] 2026-12-14 18:59 UTC Add the Build Break skill and replace the hero signup form with a How to enter panel that copies the setup prompt and links to /submit. skills/buildbreak/, src/data/partner-signals.json, src/data/site-content.json, scripts/generate-site-artifacts.mjs, src/components/StarterPrompt.tsx, src/components/Countdown.tsx, src/App.tsx, src/styles/tokens.css, public/skills/buildbreak/ and feeds. Verified: `npm run typecheck`, Chrome screenshot at 1280 wide, copy button confirms, skill files served from the dev server. Not committed or deployed. Phone width not checked in a browser. Skill not yet run on a real repo.
+- [x] 2026-12-14 18:37 UTC Replace the homepage hero copy with the $18,000 prize intro, larger and white, one sentence per line. src/data/site-content.json, src/data/schedule.ts, src/App.tsx, src/styles/tokens.css, scripts/generate-site-artifacts.mjs, README.md. Verified: `npm run build`, headless Chrome screenshot at 1440x900, meta description is one line.
+- [x] 2026-12-14 17:26 UTC Replace the FAQ with the planning doc rules, show it in a closed Rules and FAQ toggle below Judges on the homepage, and on `/faq`. src/data/site-content.json, src/components/FaqPage.tsx, src/App.tsx, src/styles/tokens.css. Verified: `npm run build` (includes tsc), headless Chrome screenshots of /faq and the homepage toggle closed and open at 1440 wide, FAQ present in generated llms-full.txt and agent.json.
+- [x] 2026-12-14 07:25 UTC Add a local preview of weekly prize cards. Verified TypeScript, the Vite production build, 11 viewport widths, partner links, manual opening, keyboard rotation and wrapping with eight offers. No draft prizes or artwork in the build.
+
 - [x] 2026-12-12 10:18 UTC Add spacing above Judges and link 13 personal X handles. `prds/pixel-crew-judges.md`, `src/components/Judges.tsx`, `src/data/site-content.json`, `src/styles/tokens.css`, `scripts/generate-site-artifacts.mjs` and feeds. Verified: `npm run build`, all 13 destinations, four feeds and Chrome layouts from 320 to 1280 pixels.
 
 - [x] 2026-12-12 10:14 UTC Add the final judge portrait in `public/judges/` and `src/data/site-content.json`. Verified: `npm run build` and all 13 images loaded in Chrome at 390 and 1280 pixels.

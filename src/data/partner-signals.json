@@ -1,0 +1,47 @@
+{
+  "convex": {
+    "packages": ["convex", "@convex-dev/*"],
+    "env": ["CONVEX_DEPLOYMENT", "VITE_CONVEX_URL", "NEXT_PUBLIC_CONVEX_URL"],
+    "files": ["convex/"]
+  },
+  "workos": {
+    "packages": [
+      "@workos-inc/node",
+      "@workos-inc/authkit-react",
+      "@workos-inc/authkit-nextjs",
+      "@convex-dev/workos",
+      "@convex-dev/workos-authkit"
+    ],
+    "env": ["WORKOS_API_KEY", "WORKOS_CLIENT_ID"]
+  },
+  "firecrawl": {
+    "packages": ["firecrawl", "@mendable/firecrawl-js"],
+    "env": ["FIRECRAWL_API_KEY"]
+  },
+  "daytona": {
+    "packages": ["@daytona/sdk", "@daytonaio/sdk"],
+    "env": ["DAYTONA_API_KEY"]
+  },
+  "photon": {
+    "packages": ["spectrum-ts", "@photon-ai/imessage-kit", "@photon-ai/advanced-imessage-kit"]
+  },
+  "composio": {
+    "packages": ["@composio/core", "composio-core"],
+    "env": ["COMPOSIO_API_KEY"]
+  },
+  "mastra": {
+    "packages": ["@mastra/core", "mastra", "@convex-dev/mastra"]
+  },
+  "assemblyai": {
+    "packages": ["assemblyai"],
+    "env": ["ASSEMBLYAI_API_KEY"]
+  },
+  "supermemory": {
+    "packages": ["supermemory", "@supermemory/tools"],
+    "env": ["SUPERMEMORY_API_KEY"]
+  },
+  "sentry": {
+    "packages": ["@sentry/*"],
+    "env": ["SENTRY_DSN", "SENTRY_AUTH_TOKEN"]
+  }
+}

@@ -1,6 +1,6 @@
 ---
 title: "Build Break | December 14 to January 15"
-description: "Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners. Build with their stack, and they'll reward what you ship."
+description: "Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
 updated: "2026-12-14"
@@ -10,7 +10,7 @@ updated: "2026-12-14"
 
 **December 14 - January 15** (Starts Dec 14 · 9:00 AM PT)
 
-Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners. Build with their stack, and they'll reward what you ship.
+Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners.
 
 ## Schedule
 
@@ -41,6 +41,28 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Sentry](https://sentry.io)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
+
+## Get started
+
+Paste this prompt into a coding agent inside your project. It installs the Build Break skill, three Markdown files with no scripts, which keeps a public hackathon.md build log and records which partners the app uses.
+
+```text
+Set up this project for Build Break (https://buildbreak.sh).
+
+1. Install the Build Break skill from https://github.com/waynesutton/buildbreak:
+   Run: npx skills add waynesutton/buildbreak@buildbreak -y
+   Or download these three files into .agents/skills/buildbreak/ (or .claude/skills/buildbreak/ for Claude Code):
+   https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/SKILL.md
+   https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/log-format.md
+   https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/partners.md
+2. Follow the installed SKILL.md. If this folder has no app yet, help me
+   start a Convex app. If it has one, create or update hackathon.md at the
+   project root from the evidence in this repository.
+3. Do not commit or push anything. Show me hackathon.md when done.
+```
+
+Skill repo: https://github.com/waynesutton/buildbreak/tree/main/skills/buildbreak
+Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/SKILL.md, https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/log-format.md, https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/partners.md
 
 ## Judges
 
