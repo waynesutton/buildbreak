@@ -3,7 +3,7 @@ import { Check, Copy } from "lucide-react";
 import siteContent from "../data/site-content.json";
 
 const PROMPT = siteContent.starterPrompt;
-const SKILL_URL = "https://github.com/waynesutton/buildbreak/tree/main/skills/buildbreak";
+const SKILL_URL = "https://github.com/waynesutton/buildbreak/blob/main/skills/buildbreak/SKILL.md";
 
 type CopyState = "idle" | "copied" | "manual";
 

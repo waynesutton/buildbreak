@@ -44,10 +44,17 @@ Hosted by [Convex](https://www.convex.dev), with:
 
 ## Skill
 
-The Build Break agent skill lives in [`skills/buildbreak`](skills/buildbreak). Install it in your project repo with:
+The Build Break agent skill lives at [`skills/buildbreak/SKILL.md`](skills/buildbreak/SKILL.md). Paste this prompt into your coding agent to set up your project:
 
-```bash
-npx skills add waynesutton/buildbreak@buildbreak
+```text
+Set up this project for Build Break (https://buildbreak.sh).
+
+1. Read the Build Break skill at https://github.com/waynesutton/buildbreak/blob/main/skills/buildbreak/SKILL.md and save it with its two reference files into .agents/skills/buildbreak/ (or .claude/skills/buildbreak/ for Claude Code):
+   - https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/SKILL.md
+   - https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/log-format.md
+   - https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/references/partners.md
+2. Follow SKILL.md. If this folder has no app yet, help me start a Convex app. If it has one, create or update hackathon.md at the project root from the evidence in this repository.
+3. Do not commit or push anything. Show me hackathon.md when done.
 ```
 
 ## Stack
