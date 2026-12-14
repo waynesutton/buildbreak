@@ -244,16 +244,16 @@ Chronological. Owners: **Wayne**, **BrowserBear**, **Coding agent**. The step-by
 | 8 | Build the frontend: `ConvexAuthProvider`, `AuthBar` on the homepage, `/gallery`, `/profile`, `/login` redirect, sitemap and robots updates. Run typecheck and build. | Coding agent | Done 2026-12-13 |
 | 9 | Prove the routing on dev. The callback path no longer returns the plain `404 Not Found`. Then sign in on localhost with GitHub and with Google in the agents' browser and confirm the session holds after a reload. | Coding agent and BrowserBear | Done 2026-12-13 |
 | 10 | Test the flow on localhost: submit for week 1, edit it, see it `pending` on `/profile`, approve it with `setStatus`, see it in `/gallery`, sign out. | BrowserBear | Done 2026-12-13 |
-| 11 | Look at localhost and say go for prod. | Wayne | To do |
-| 12 | Set the prod `CONVEX_SITE_URL` override to `https://buildbreak.sh` in the Convex dashboard. Confirm with `npx convex env get CONVEX_SITE_URL --prod`, then check the homepage, `/api/geo` and `/stats`. Remove the override if any of them break. | BrowserBear | To do |
-| 13 | Create GitHub OAuth app **Build Break** with homepage `https://buildbreak.sh` and callback `https://buildbreak.sh/oauth/github/callback`. Upload `icon-512.png`. Move its ID and secret into prod. | BrowserBear | To do |
-| 14 | Create Google web client **Build Break web** with origin `https://buildbreak.sh` and both prod redirect URIs. Move its ID and secret into prod. | BrowserBear | To do |
-| 15 | Set `SITE_URL` to `https://buildbreak.sh` and `ADMIN_EMAILS` on prod. Check all five names exist. Delete `~/.buildbreak-secrets/`. | Coding agent | To do |
-| 16 | Run the security checklist above, plus `builder-sec-check` and `convex-authz`. Fix anything they find. | Coding agent | To do |
-| 17 | Move the Google consent screen from Testing to In production. Left in Testing, only listed test users can sign in. If Google asks for verification, stop and tell Wayne what it lists. | BrowserBear | To do |
-| 18 | Run `git status`, then `npm run deploy` (Convex deploy plus static upload). The deploy guard skill announces the target first. Wayne's go in task 11 covers this deploy. | Coding agent | To do |
-| 19 | Sign in on `buildbreak.sh` with both providers. Submit a test entry to week 1, approve it, see it in `/gallery`, then delete it. | BrowserBear, Wayne spot-checks | To do |
-| 20 | Uncomment the Gallery nav link if Wayne wants it visible. Update `task.md`, `changelog.md` and `files.md`. Draft the commit. Commit and push only when Wayne says so. | Coding agent | To do |
+| 11 | Look at localhost and say go for prod. | Wayne | Done 2026-12-14 |
+| 12 | Set the prod `CONVEX_SITE_URL` override to `https://buildbreak.sh` in the Convex dashboard. Confirm with `npx convex env get CONVEX_SITE_URL --prod`, then check the homepage, `/api/geo` and `/stats`. Remove the override if any of them break. | BrowserBear | Done 2026-12-14 |
+| 13 | Create GitHub OAuth app **Build Break** with homepage `https://buildbreak.sh` and callback `https://buildbreak.sh/oauth/github/callback`. Upload `icon-512.png`. Move its ID and secret into prod. | BrowserBear | Done 2026-12-14 |
+| 14 | Create Google web client **Build Break web** with origin `https://buildbreak.sh` and both prod redirect URIs. Move its ID and secret into prod. | BrowserBear | Done 2026-12-14 |
+| 15 | Set `SITE_URL` to `https://buildbreak.sh` and `ADMIN_EMAILS` on prod. Check all five names exist. Delete `~/.buildbreak-secrets/`. | Coding agent | Done 2026-12-14 |
+| 16 | Run the security checklist above, plus `builder-sec-check` and `convex-authz`. Fix anything they find. | Coding agent | Done 2026-12-14 |
+| 17 | Move the Google consent screen from Testing to In production. Left in Testing, only listed test users can sign in. If Google asks for verification, stop and tell Wayne what it lists. | BrowserBear | Done 2026-12-14 |
+| 18 | Run `git status`, then `npm run deploy` (Convex deploy plus static upload). The deploy guard skill announces the target first. Wayne's go in task 11 covers this deploy. | Coding agent | Done 2026-12-14 |
+| 19 | Sign in on `buildbreak.sh` with both providers. Submit a test entry to week 1, approve it, see it in `/gallery`, then delete it. | BrowserBear, Wayne spot-checks | Done 2026-12-14 |
+| 20 | Uncomment the Gallery nav link if Wayne wants it visible. Update `task.md`, `changelog.md` and `files.md`. Draft the commit. Commit and push only when Wayne says so. | Coding agent | Done 2026-12-14 |
 
 ### Notes from the dev run (2026-12-13)
 

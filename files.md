@@ -1,8 +1,8 @@
 # Project files
 
 ## Root
-- `package.json` project scripts, React/Vite dependencies, `convex`, and `@convex-dev/static-hosting`
-- `vite.config.ts` Vite build config with `STATIC_HOSTING_BASE_PATH` support and React/Convex deduplication
+- `package.json` project scripts, React/Vite dependencies, `convex`, `@convex-dev/auth`, and `@convex-dev/static-hosting`
+- `vite.config.ts` Vite build config with pinned port 5173, `STATIC_HOSTING_BASE_PATH` support, and React/Convex deduplication
 - `tsconfig.json` TypeScript solution references for app and node configs
 - `tsconfig.app.json` strict browser TypeScript compiler options for `src/`
 - `tsconfig.node.json` TypeScript compiler options for `vite.config.ts`
@@ -54,12 +54,18 @@
 
 ## prds/
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
+- `convex-auth-gallery-login.md` GitHub and Google sign-in, weekly gallery submissions, builder profile, and admin review plan
 - `pixel-crew-judges.md` judge roster placement, visibility and layout checks
 
 ## convex/
-- `convex.config.ts` registers `@convex-dev/static-hosting` at root `/` and prefixes app HTTP routes under `/api`
+- `convex.config.ts` registers `@convex-dev/static-hosting` at root `/`, `@convex-dev/auth` with GitHub and Google OAuth components at `/oauth/*`, and prefixes app HTTP routes under `/api`
+- `auth.config.ts` Convex Auth JWT provider configuration
+- `auth.ts` GitHub and Google OAuth sign-in, session refresh, and sign-out wiring with exact `SITE_URL` redirect allowlist
+- `users.ts` `createUser` and `onSignIn` internal callbacks, `userContacts` email sync, `ADMIN_EMAILS` bootstrap, and `me` query
+- `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved-only `listByWeek`
+- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and submission review/winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
-- `schema.ts` defines `signups` plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
+- `schema.ts` defines `signups`, auth and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
 - `analytics.ts` conflict free `trackPageView`, `heartbeat`, public `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
@@ -68,12 +74,12 @@
 - `tsconfig.json` TypeScript settings for Convex server functions, with `resolveJsonModule` so `partnerStack.ts` can read the partner list
 
 ## src/
-- `main.tsx` React mount wiring `ConvexProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
-- `App.tsx` above the fold landing page, `/stats` route, automatic `PageTracker`, and static hosting `UpdateBanner`
+- `main.tsx` React mount wiring `ConvexAuthProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
+- `App.tsx` landing page, `/gallery`, `/submit`, `/profile`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
 - `vite-env.d.ts` Vite client environment type declarations
 
 ## src/lib/
-- `convexApi.ts` typed Convex function references (signups and analytics) and deployment URL resolver
+- `convexApi.ts` typed Convex function references (auth, users, submissions, admin, signups, and analytics) and deployment URL resolver
 - `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
@@ -91,6 +97,9 @@
 - `tokens.css` flat midnight terminal color tokens, typography scale, and responsive layout rules
 
 ## src/components/
+- `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
+- `GalleryPages.tsx` public `/gallery`, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, and private `/profile` page
+- `AdminPage.tsx` admin-only `/admin` review queue for approving submissions, picking weekly and grand winners, and granting judge admin access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview
