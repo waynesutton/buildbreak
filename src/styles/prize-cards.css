@@ -1,0 +1,222 @@
+.prize-panel.prize-cards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  container-type: inline-size;
+}
+
+.prize-cards header,
+.prize-cards header button,
+.prize-feature a > span,
+.prize-offers a > span:first-child {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.prize-cards header {
+  color: var(--ink-secondary);
+  font-size: 12px;
+  gap: 18px;
+  margin-bottom: 4px;
+}
+
+.prize-cards header button,
+.prize-spin {
+  border: 0;
+  background: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.prize-cards header button {
+  margin-left: auto;
+  min-height: 32px;
+  color: var(--terminal-green);
+  font-weight: 700;
+}
+
+.prize-cards :is(button, a):focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 2px;
+}
+
+.prize-featured,
+.prize-offers {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Cap the row at five. A sixth offer starts a new row at the same width. */
+.prize-offers {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 174px), 1fr));
+}
+
+.prize-feature,
+.prize-offers a {
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--sky-surface);
+}
+
+.prize-feature {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 44% 56%;
+  background-color: var(--sky-void);
+  background-image: inherit;
+  padding: 4px 0 4px 18px;
+  font-size: 15px;
+}
+
+.prize-featured {
+  background-image: inherit;
+}
+
+.prize-feature a > span {
+  min-height: 32px;
+  margin-bottom: 6px;
+}
+
+.prize-spin {
+  width: 100%;
+  height: 160px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+
+.prize-spin:active {
+  cursor: grabbing;
+}
+
+.prize-spin img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .open .prize-spin:not(:hover, :focus-visible) img {
+    animation: prize-float 4.5s ease-in-out infinite;
+  }
+  .prize-feature:nth-child(even) .prize-spin img {
+    animation-delay: -1.6s;
+  }
+}
+
+@keyframes prize-float {
+  50% { transform: translateY(-5px); }
+}
+
+.prize-offers a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px;
+  align-items: center;
+  gap: 12px 8px;
+  padding: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.prize-offers a > span:first-child {
+  height: 24px;
+}
+
+.prize-cards .partner-logo-img {
+  max-width: min(100%, 132px);
+  object-position: left center;
+}
+
+.prize-offers a > span:nth-child(2) {
+  grid-area: 2 / 1 / 3 / -1;
+  border-top: 1px dashed var(--border-strong);
+  padding-top: 10px;
+}
+
+.prize-offers strong,
+.prize-cards h2 span {
+  color: var(--star-gold);
+  font-size: 20px;
+}
+
+.prize-offers strong {
+  display: block;
+}
+
+.prize-cards a .lucide {
+  flex: none;
+  color: var(--ink-tertiary);
+}
+
+.prize-offers a:hover {
+  background: var(--sky-surface-hover);
+  border-color: var(--terminal-green);
+}
+
+.prize-cards a:hover .lucide {
+  color: var(--terminal-green);
+}
+
+.prize-cards .prize-panel-rule {
+  border-top: 1px solid var(--border-default);
+  padding-top: 12px;
+  margin-top: 6px;
+}
+
+@container (max-width: 790px) {
+  .prize-feature {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 4px 6px 12px;
+    text-align: center;
+    font-size: clamp(11px, 3.3cqw, 14px);
+  }
+  .prize-feature a > span {
+    justify-content: center;
+    margin-bottom: 2px;
+    gap: 4px;
+  }
+  .prize-feature .partner-logo-img {
+    max-width: min(100px, 80%);
+  }
+  .prize-spin {
+    grid-row: 1;
+    height: clamp(84px, 28cqw, 144px);
+  }
+}
+
+@container (max-width: 540px) {
+  .prize-cards header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px;
+    font-size: 11px;
+  }
+  .prize-cards h2 {
+    font-size: 15px;
+  }
+  .prize-cards header button {
+    grid-area: 1 / 2 / 3 / 3;
+    gap: 3px;
+  }
+  .prize-offers {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+  .prize-offers a {
+    grid-template-columns: 35% 1fr 14px;
+    padding: 9px 8px;
+    gap: 10px;
+  }
+  .prize-offers a > span:nth-child(2) {
+    grid-area: auto;
+    border: 0;
+    padding: 0;
+  }
+  .prize-offers strong {
+    display: inline;
+    font-size: inherit;
+  }
+}

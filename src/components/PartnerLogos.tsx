@@ -51,7 +51,7 @@ function RevylWhiteLogo() {
   );
 }
 
-function renderPartnerMark(partner: PartnerEntry) {
+export function renderPartnerMark(partner: PartnerEntry) {
   if (partner.kind === "treg") {
     return <TregWhiteLogo />;
   }

@@ -4,7 +4,7 @@ import { msUntilNextBoundary, weekStates, type WeekState } from "../lib/weekStat
 import { PrizePanel } from "./PrizePanel";
 import { LID_ANGLE, WeekFigureCard } from "./WeekFigureCard";
 
-// Only Week 1 opens for now; its panel shows "Prizes coming soon" until prize listings ship.
+// The schedule changes the artwork, never the expanded state.
 const OPENABLE_WEEK_IDS = new Set(["week-1"]);
 
 // Labels and accessible names never include a prize name, so locked weeks can't leak one.
@@ -97,6 +97,7 @@ export function WeekSchedule() {
   const states = weekStates(SCHEDULE_WEEKS, now);
   const openableIndex = SCHEDULE_WEEKS.findIndex((w) => OPENABLE_WEEK_IDS.has(w.id));
   const [open, setOpen] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   const openableState = openableIndex >= 0 ? states[openableIndex] : "locked";
   const lidAngle = useLidAngle(open, LID_ANGLE[openableState]);
   const panelId = "week-prizes";
@@ -155,6 +156,7 @@ export function WeekSchedule() {
           return (
             <button
               key={week.id}
+              ref={toggle}
               type="button"
               className="week-item week-item-open"
               data-state={state}
@@ -169,7 +171,16 @@ export function WeekSchedule() {
         })}
       </section>
       {openableIndex >= 0 && (
-        <PrizePanel id={panelId} week={SCHEDULE_WEEKS[openableIndex]} state={openableState} open={open} />
+        <PrizePanel
+          id={panelId}
+          week={SCHEDULE_WEEKS[openableIndex]}
+          state={openableState}
+          open={open}
+          onClose={() => {
+            setOpen(false);
+            toggle.current?.focus();
+          }}
+        />
       )}
     </>
   );

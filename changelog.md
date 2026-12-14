@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Week 1 prizes show in the homepage prize box once Week 1 unlocks: a keyboard and AirPods you can spin, plus linked partner cards for Mastra, AssemblyAI, Treg, Supermemory, Composio, Daytona and Entire that wrap into new rows.
 - Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
 

@@ -1,0 +1,23 @@
+import { PrizeCards } from "../../components/PrizeCards";
+import type { PrizePreviewProps } from "../../components/PrizePanel";
+import { draw } from "./art";
+
+const featured = [
+  { partner: "sentry", name: "Keychron keyboard", href: "https://sentry.io/", draw: (angle: number) => draw(0, angle - 23) },
+  { partner: "convex", name: "Apple AirPods", href: "https://www.convex.dev/", draw: (angle: number) => draw(1, angle - 10) },
+];
+
+// Prize names only, no dollar values, per the planning doc's Week 1 list.
+const offers = [
+  { partner: "mastra", amount: "6 months", description: "of the Teams plan", href: "https://mastra.ai/pricing" },
+  { partner: "assemblyai", amount: "$100", description: "in credits", href: "https://www.assemblyai.com/pricing" },
+  { partner: "treg", amount: "$200", description: "in credits", href: "https://treg.to/" },
+  { partner: "supermemory", amount: "3 months", description: "of the Scale plan", href: "https://supermemory.ai/pricing/" },
+  { partner: "composio", amount: "6 months", description: "of Pro", href: "https://composio.dev/pricing/platform" },
+  { partner: "daytona", amount: "$100", description: "in credits for each participant", href: "https://www.daytona.io/pricing" },
+  { partner: "entire", amount: "$100", description: "in credits plus a $75 gift card", href: "https://entire.com/pricing" },
+];
+
+export default function WeekOne(props: PrizePreviewProps) {
+  return <PrizeCards {...props} featured={featured} offers={offers} />;
+}
