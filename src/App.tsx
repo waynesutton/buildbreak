@@ -1,6 +1,7 @@
 import { UpdateBanner } from "@convex-dev/static-hosting/react";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
 import { Countdown } from "./components/Countdown";
+import { FaqPage, FaqToggle } from "./components/FaqPage";
 import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
 import { SignupForm } from "./components/SignupForm";
@@ -37,6 +38,15 @@ export function App({ convexConnected }: AppProps) {
       <>
         <PageTracker convexConnected={convexConnected} path={path} />
         <StatsPage convexConnected={convexConnected} />
+      </>
+    );
+  }
+
+  if (path === "/faq") {
+    return (
+      <>
+        <PageTracker convexConnected={convexConnected} path={path} />
+        <FaqPage />
       </>
     );
   }
@@ -91,6 +101,7 @@ export function App({ convexConnected }: AppProps) {
         <WeekSchedule />
         <PartnerLogos />
         <Judges judges={siteContent.judges} />
+        <FaqToggle />
 
         <footer className="site-footer" aria-label="Site links">
           {/*

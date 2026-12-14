@@ -1846,3 +1846,137 @@ a.partner-tile:focus-visible {
     max-width: 220px;
   }
 }
+
+/* FAQ page: questions in mono like the rest of the terminal UI, answers in sans for reading */
+.faq-list {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.faq-item {
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.faq-question {
+  margin: 0 0 var(--space-2);
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--terminal-green);
+}
+
+.faq-body {
+  margin: 0;
+}
+
+.faq-answer {
+  margin: 0 0 var(--space-2);
+  max-width: 68ch;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-secondary);
+}
+
+.faq-answer:last-child {
+  margin-bottom: 0;
+}
+
+.faq-link {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.faq-link:hover,
+.faq-link:focus-visible {
+  color: var(--terminal-green);
+}
+
+/* Homepage Rules and FAQ toggle, closed by default */
+.faq-section {
+  margin-top: var(--space-6);
+}
+
+.faq-toggle {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--sky-surface);
+}
+
+.faq-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 14px var(--space-4);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.faq-summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-summary:hover,
+.faq-summary:focus-visible {
+  color: var(--terminal-green);
+}
+
+.faq-summary:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--radius-md);
+}
+
+/* Pixel plus that turns into a minus when open */
+.faq-marker {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.faq-marker::before,
+.faq-marker::after {
+  content: "";
+  position: absolute;
+  background-color: currentColor;
+}
+
+.faq-marker::before {
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 2px;
+}
+
+.faq-marker::after {
+  left: 5px;
+  top: 0;
+  width: 2px;
+  height: 12px;
+}
+
+.faq-toggle[open] .faq-marker::after {
+  display: none;
+}
+
+.faq-panel {
+  padding: 0 var(--space-4) var(--space-2);
+}
+
+.faq-panel .faq-list {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.faq-panel .faq-item:last-child {
+  border-bottom: none;
+}

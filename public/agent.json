@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-12T10:18:05.842Z",
+  "generatedAt": "2026-12-14T17:41:30.674Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -303,15 +303,47 @@
   "faq": [
     {
       "question": "What is Build Break?",
-      "answer": "Build Break is a five-week virtual build event, open to builders everywhere. Each Monday a new prize unlocks. Built with our partners. Stay tuned for more information."
+      "answer": "Build Break is a five-week virtual build event from Convex and partners, open to builders everywhere during Shipmas season. Each Monday a new prize unlocks. Build anything you like with Convex and the Build Break partner stack."
     },
     {
-      "question": "When does Build Break start and end?",
-      "answer": "Build Break starts Monday, December 14, 2026 at 9:00 AM PT and runs through January 15, 2027 across five weekly rounds."
+      "question": "Who can join?",
+      "answer": "You have to be 18 or older. Employees of Convex or a participating partner, and their immediate family, can't enter. It's not open in places where US or local law doesn't allow prize events, including Quebec, Russia, Crimea, Cuba, Iran, North Korea, Syria, and other OFAC-listed countries: https://ofac.treasury.gov/"
     },
     {
-      "question": "What is the five week Build Break schedule?",
-      "answer": "Week 1 runs Dec 14-20 (New prize announced), Week 2 runs Dec 21-27 (New prize announced), Week 3 runs Dec 28-Jan 3 (New prize announced), Week 4 runs Jan 4-10 (New prize announced), and Week 5 runs Jan 11-15 (New prize announced)."
+      "question": "Is it global?",
+      "answer": "Yes. It's virtual, and open to builders everywhere, with the limits in Who can join."
+    },
+    {
+      "question": "Solo or teams?",
+      "answer": "Either. Teams are two people max."
+    },
+    {
+      "question": "How do I submit?",
+      "answer": "Sign in on buildbreak.sh and submit your app. Include a live URL and a public GitHub repo. One submission per person or team per week. You can edit it until that week closes."
+    },
+    {
+      "question": "How many projects can I submit?",
+      "answer": "One per week. You can enter every week. You can also enter the same app in a later week."
+    },
+    {
+      "question": "When do weeks unlock and close?",
+      "answer": "Each week unlocks Monday at 9:00 AM PT.\n\nWeeks 1 to 4 close Sunday at 11:59 PM PT.\n\nWeek 5 and the final deadline are Friday, January 15, 2027 at 5:00 PM PT."
+    },
+    {
+      "question": "What are the prizes?",
+      "answer": "Each week has prizes from Convex and the Build Break partners, announced on buildbreak.sh every Monday. One prize per project, not one per person. If we can't ship to you, you get a gift card for the same value.\n\nPartners provide additional prizes, such as credits."
+    },
+    {
+      "question": "Can a weekly winner also win the Grand Prize?",
+      "answer": "Yes."
+    },
+    {
+      "question": "How does judging work?",
+      "answer": "Judges and agents look at each repo and project to confirm the app uses the Build Break partner stack."
+    },
+    {
+      "question": "When are winners announced?",
+      "answer": "Friday, January 22, 2027."
     },
     {
       "question": "How do I get notified or partner with Build Break?",
