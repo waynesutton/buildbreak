@@ -11,12 +11,18 @@ const featured = [
     href: "https://shop.workos.com/product/m5stack-stopwatch",
     draw: (angle: number) => draw(2, angle - 18),
   },
+  {
+    partner: "assemblyai",
+    name: "ESP32-S3 voice board",
+    href: "https://www.waveshare.com/esp32-s3-audio-board.htm",
+    draw: (angle: number) => draw(3, angle + 20),
+  },
 ];
 
 // Prize names only, no dollar values, per the planning doc's Week 1 list.
 const offers = [
   { partner: "mastra", amount: "6 months", description: "of the Teams plan", href: "https://mastra.ai/pricing" },
-  { partner: "assemblyai", amount: "$100", description: "in credits", href: "https://www.assemblyai.com/pricing" },
+  { partner: "assemblyai", amount: "$100", description: "in credits", href: "http://assembly.ai/harnoor" },
   { partner: "treg", amount: "$200", description: "in credits", href: "https://treg.to/" },
   { partner: "supermemory", amount: "3 months", description: "of the Scale plan", href: "https://supermemory.ai/pricing/" },
   { partner: "composio", amount: "6 months", description: "of Pro", href: "https://composio.dev/pricing/platform" },

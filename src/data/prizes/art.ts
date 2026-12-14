@@ -1,5 +1,5 @@
 // An orthographic turntable. Depth sort the caps, then draw their legends in the top plane.
-function render(kind: 0 | 1 | 2, angle: number) {
+function render(kind: 0 | 1 | 2 | 3, angle: number) {
   const {sin,cos,PI}=Math, t=angle*PI/180, c=cos(t), s=sin(t);
   const ink='#10112b', green='#29f029', white='#fafbff';
   const q=(n: number)=>Math.round(n*100)/100;
@@ -48,6 +48,42 @@ function render(kind: 0 | 1 | 2, angle: number) {
       block(0,0,316,116,-17,12,'#7481ad','#454f78','#333859',0)+
       block(0,0,316,116,-5,5,'#262b50','#a9b6dd','#777fa4',.6)+
       cells.sort((a,b)=>a.depth-b.depth).map(k=>k.html).join('')+'</g>';
+  }
+  if(kind===3) {
+    // An upright puck seen from above: black speaker body, blue board edge, frosted lid.
+    // The lid and side parts turn with the angle; the silhouette stays put.
+    const cx=200, R=92, k=.42, top=86, h=74, band=12;
+    const lidPlane=`matrix(${q(c)} ${q(s*k)} ${q(-s)} ${q(c*k)} ${cx} ${top})`;
+    let out=ellipse(cx,top+h,R,R*k,'#0d0e1d','stroke="#454f78" stroke-width="1.4"')+
+      `<rect x="${cx-R}" y="${top+band}" width="${R*2}" height="${h-band}" fill="#16172b"/>`+
+      path(`M${cx-R},${top+band} V${top+h} M${cx+R},${top+band} V${top+h}`,'none','#454f78',1.4)+
+      // A soft highlight strip on the body, fixed to the light, not the turn.
+      `<rect x="${cx-R*.55}" y="${top+band+6}" width="10" height="${h-band-14}" rx="5" fill="#262b50"/>`+
+      `<rect x="${cx-R}" y="${top}" width="${R*2}" height="${band}" fill="#2a3a8c"/>`+
+      ellipse(cx,top+band,R,R*k,'#2a3a8c');
+    // Side parts on the board edge: USB-C and two switches, shown while they face us.
+    [[0,'usb'],[.45,'sw'],[-.5,'sw']].forEach(([a0,kind2])=>{
+      const a=t+(a0 as number), front=Math.sin(a+PI/2);
+      if(front<=.15) return;
+      const x=cx+R*Math.cos(a+PI/2)*.98, y=top+band*.55+R*k*front;
+      const w=(kind2==='usb'?24:10)*front;
+      out+=`<rect x="${q(x-w/2)}" y="${q(y-3.5)}" width="${q(w)}" height="7" rx="3" fill="${kind2==='usb'?'#c9d1e6':'#e9edf7'}" stroke="${ink}" stroke-width=".8"/>`;
+    });
+    out+=ellipse(cx,top,R,R*k,'#c8d0e4','stroke="#a9b6dd" stroke-width="1.4"');
+    out+=`<g transform="${lidPlane}">`+
+      // Board parts seen through the frosted lid.
+      `<rect x="-38" y="-22" width="34" height="26" rx="3" fill="#aab4cf"/>`+
+      `<rect x="6" y="8" width="26" height="22" rx="3" fill="#b4bdd6"/>`+
+      `<rect x="-20" y="18" width="18" height="12" rx="2" fill="#9aa5c4"/>`+
+      // Pin header and the microphone window.
+      `<rect x="10" y="-62" width="52" height="10" rx="2" fill="#2c3150"/>`+
+      [0,1,2,3,4,5,6,7].map(i=>`<rect x="${12+i*6.4}" y="-60" width="3" height="6" fill="#d9b24a"/>`).join('')+
+      `<path d="M-14,-46 H6 V-38 H16 V-28 H-14Z" fill="#10112b"/>`+
+      `<rect x="-6" y="-42" width="8" height="5" fill="#2a3a8c"/>`+
+      // Three brass screws.
+      [[-60,-28],[64,8],[-8,66]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#b8962f" stroke="${ink}" stroke-width="1"/><circle cx="${x}" cy="${y}" r="3" fill="#10112b"/>`).join('')+
+      '</g>';
+    return out;
   }
   if(kind===2) {
     // A round puck turning on its vertical axis: rim band, then whichever face points at us.
@@ -120,7 +156,7 @@ function render(kind: 0 | 1 | 2, angle: number) {
   }
   return [bud(-1),bud(1)].sort((a,b)=>a.depth-b.depth).map(x=>x.html).join('');
 }
-export function draw(kind: 0 | 1 | 2, angle: number) {
+export function draw(kind: 0 | 1 | 2 | 3, angle: number) {
   const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240">' + render(kind, angle) + '</svg>';
   return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 }

@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- AssemblyAI’s ESP32-S3 voice board is a fourth spinning prize, linked to Waveshare, and AssemblyAI’s $100 credit card now links to its sign-up page. On phones the big prizes wrap two by two.
 - Added a Docs section above Rules and FAQ. Each partner gets a row with its logo, docs link and agent prompt link. The `llms.txt`, Markdown and JSON feeds list the same links.
 - Added WorkOS’s M5Stack Stopwatch as a third spinning prize, linked to the WorkOS shop. The prize box now opens on its own once a week is live, and big prizes share one row.
 - Week 1 prizes show in the homepage prize box once Week 1 unlocks: a keyboard and AirPods you can spin, plus linked partner cards for Mastra, AssemblyAI, Treg, Supermemory, Composio, Daytona and Entire that wrap into new rows.
