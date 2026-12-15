@@ -4,6 +4,7 @@ import type { Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 
 const USER_LIST_LIMIT = 500;
+const SEARCH_LIMIT = 50;
 const SUBMISSION_LIST_LIMIT = 300;
 
 const statusValidator = v.union(
@@ -29,9 +30,51 @@ async function emailFor(ctx: QueryCtx, userId: Id<"users">): Promise<string | nu
   return contact?.email ?? null;
 }
 
-/** Everyone who has signed in, newest first, with the email admins need to tell people apart. */
+// Search the private contacts separately so email stays off public-facing profiles.
+async function searchUsers(ctx: QueryCtx, text: string) {
+  const term = text.replace(/^@/, "").trim();
+  const words = (value: string) => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
+  const tokens = words(term);
+  if (!tokens.length || tokens.length > 16) return [];
+
+  // Convex ranks partial matches too. Require every word for a person lookup.
+  function matchesTerm(value: string) {
+    const parts = words(value);
+    return tokens.every((token, i) =>
+      parts.some((part) => i === tokens.length - 1 ? part.startsWith(token) : part === token),
+    );
+  }
+
+  const [names, logins, contacts] = await Promise.all([
+    ctx.db.query("users")
+      .withSearchIndex("search_name", (q) => q.search("name", term))
+      .take(SEARCH_LIMIT),
+    ctx.db.query("users")
+      .withSearchIndex("search_githubLogin", (q) => q.search("githubLogin", term))
+      .take(SEARCH_LIMIT),
+    ctx.db.query("userContacts")
+      .withSearchIndex("search_email", (q) => q.search("email", term))
+      .take(SEARCH_LIMIT),
+  ]);
+
+  const profiles = [
+    ...names.filter((user) => matchesTerm(user.name)),
+    ...logins.filter((user) => matchesTerm(user.githubLogin ?? "")),
+  ];
+  const matches = new Map(profiles.map((user) => [user._id, user]));
+  const missing = contacts.filter(
+    (contact) => !matches.has(contact.userId) && matchesTerm(contact.email),
+  );
+  const users = await Promise.all(missing.map(({ userId }) => ctx.db.get("users", userId)));
+  for (const user of users) {
+    if (user) matches.set(user._id, user);
+  }
+  return [...matches.values()];
+}
+
+/** Newest accounts by default, or matching accounts across the whole directory. */
 export const listUsers = query({
-  args: {},
+  args: { search: v.optional(v.string()) },
   returns: v.array(
     v.object({
       id: v.id("users"),
@@ -45,9 +88,12 @@ export const listUsers = query({
       createdAt: v.number(),
     }),
   ),
-  handler: async (ctx) => {
+  handler: async (ctx, args) => {
     const adminId = await requireAdmin(ctx);
-    const users = await ctx.db.query("users").order("desc").take(USER_LIST_LIMIT);
+    const search = args.search?.trim();
+    const users = search
+      ? await searchUsers(ctx, search)
+      : await ctx.db.query("users").order("desc").take(USER_LIST_LIMIT);
     return await Promise.all(
       users.map(async (user) => ({
         id: user._id,

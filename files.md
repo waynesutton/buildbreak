@@ -54,6 +54,7 @@
 
 ## prds/
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
+- `admin-user-search.md` admin search fields, privacy boundaries and checks
 - `convex-auth-gallery-login.md` GitHub and Google sign-in, weekly gallery submissions, builder profile, and admin review plan
 - `pixel-crew-judges.md` judge roster placement, visibility and layout checks
 

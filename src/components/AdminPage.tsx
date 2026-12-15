@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   LoadingLine,
@@ -19,6 +19,7 @@ import {
   meRef,
   weekWindowsRef,
   type AdminSubmission,
+  type AdminUser,
   type SubmissionStatus,
 } from "../lib/convexApi";
 
@@ -241,12 +242,31 @@ function AdminSubmissions() {
   );
 }
 
+function userListStatus(users: AdminUser[] | undefined, term: string) {
+  if (!users) return term ? "Searching…" : "Loading users…";
+  const count = users.length;
+  const noun = count === 1 ? "user" : "users";
+  if (term) {
+    if (!count) return "No matching users.";
+    return `Showing ${count} matching ${noun}.`;
+  }
+  const admins = users.filter((user) => user.isAdmin).length;
+  return `Showing ${count} signed-in ${noun}, ${admins} ${admins === 1 ? "admin" : "admins"}. Make a judge an admin after they sign in once.`;
+}
+
 function AdminUsers() {
-  const users = useQuery(adminListUsersRef, {});
+  const [input, setInput] = useState("");
+  const [search, setSearch] = useState("");
+  const term = input.trim();
+  useEffect(() => {
+    const timer = setTimeout(() => setSearch(term), 200);
+    return () => clearTimeout(timer);
+  }, [term]);
+
+  // Hide stale role controls while the next lookup is pending.
+  const users = useQuery(adminListUsersRef, term !== search ? "skip" : search ? { search } : {});
   const setAdmin = useMutation(adminSetAdminRef);
   const [error, setError] = useState<string | null>(null);
-
-  if (users === undefined) return <LoadingLine />;
 
   async function toggle(userId: string, isAdmin: boolean) {
     setError(null);
@@ -258,17 +278,24 @@ function AdminUsers() {
     }
   }
 
-  const adminCount = users.filter((u) => u.isAdmin).length;
-
   return (
     <>
-      <p className="auth-muted">
-        {users.length} signed-in {users.length === 1 ? "user" : "users"}, {adminCount}{" "}
-        {adminCount === 1 ? "admin" : "admins"}. Make a judge an admin after they sign in once.
+      <label className="field-group">
+        <span className="field-label">Search by name, GitHub username or email</span>
+        <input
+          className="field-input"
+          type="search"
+          autoComplete="off"
+          value={input}
+          onChange={(event) => setInput(event.target.value)}
+        />
+      </label>
+      <p className="auth-muted" role="status">
+        {userListStatus(users, term)}
       </p>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <ul className="admin-list">
-        {users.map((user) => (
+        {users?.map((user) => (
           <li key={user.id} className="admin-row admin-user-row">
             <img
               className="auth-avatar"

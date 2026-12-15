@@ -12,7 +12,9 @@ export default defineSchema({
     // Admins review submissions, pick winners and manage other admins.
     isAdmin: v.optional(v.boolean()),
     createdAt: v.number(),
-  }),
+  })
+    .searchIndex("search_name", { searchField: "name" })
+    .searchIndex("search_githubLogin", { searchField: "githubLogin" }),
 
   // Private contact details, kept apart from users so a public query that joins users
   // can never return an email. Only admin functions read this table.
@@ -20,7 +22,9 @@ export default defineSchema({
     userId: v.id("users"),
     email: v.string(),
     emailVerified: v.boolean(),
-  }).index("by_userId", ["userId"]),
+  })
+    .index("by_userId", ["userId"])
+    .searchIndex("search_email", { searchField: "email" }),
 
   // Gallery entries: one per builder per week. Only "approved" rows are public.
   submissions: defineTable({

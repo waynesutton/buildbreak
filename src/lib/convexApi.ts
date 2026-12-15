@@ -303,7 +303,7 @@ export type AdminSubmission = {
 
 export const adminListUsersRef = makeFunctionReference<
   "query",
-  Record<string, never>,
+  { search?: string },
   Array<AdminUser>
 >("admin:listUsers");
 
