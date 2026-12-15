@@ -39,6 +39,8 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Supermemory](https://supermemory.ai)
 - [Entire](https://entire.com)
 - [Sentry](https://sentry.io)
+- [Instabox](https://instabox.sh)
+- [Hedra](https://www.hedra.com)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 
@@ -75,6 +77,9 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Lizzie Siegle [@lizziepika](https://x.com/lizziepika) (Entire)
 - Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
 - Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
+- Leo [@leodev](https://x.com/leodev)
+- Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
+- Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
 
 ## Partner docs
 
@@ -91,6 +96,8 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Supermemory: [Docs](https://supermemory.ai/docs) · [Agent prompt](https://supermemory.ai/docs/agents-and-mcp)
 - Entire: [Docs](https://docs.entire.com) · [Agent prompt](https://docs.entire.com/learn/skills-overview)
 - Sentry: [Docs](https://docs.sentry.io) · [Agent prompt](https://docs.sentry.io/ai/agent-setup/get-started)
+- Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
+- Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
 
 ## Agent endpoints
 

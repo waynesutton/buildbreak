@@ -21,6 +21,8 @@ Use the id in the `Partner stack` field of `hackathon.md` and the name in the
 | supermemory | Supermemory | https://supermemory.ai |
 | entire | Entire | https://entire.com |
 | sentry | Sentry | https://sentry.io |
+| instabox | Instabox | https://instabox.sh |
+| hedra | Hedra | https://www.hedra.com |
 
 ## Known signals
 

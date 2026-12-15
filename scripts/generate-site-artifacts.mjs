@@ -29,7 +29,7 @@ const judgeSection = site.judges.length
       "",
       ...site.judges.map(({ name, company, xHandle }) => {
         const profile = name && xHandle ? ` [@${xHandle}](https://x.com/${xHandle})` : "";
-        return `- ${name ?? "To be announced"}${profile} (${company})`;
+        return `- ${name ?? "To be announced"}${profile}${company ? ` (${company})` : ""}`;
       }),
       "",
     ]

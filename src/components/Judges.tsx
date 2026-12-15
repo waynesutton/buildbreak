@@ -3,7 +3,8 @@ import { useState } from "react";
 interface Judge {
   // A company can announce a seat before naming its judge.
   name: string | null;
-  company: string;
+  // Independent judges have no company line.
+  company?: string;
   xHandle?: string;
   photo?: string;
 }
@@ -94,7 +95,7 @@ export function Judges({ judges }: { judges: readonly Judge[] }) {
       </div>
       <ul className="judges-grid">
         {roster.map(({ name, company, xHandle, photo }, index) => (
-          <li key={`${company}:${name}`} className="judge">
+          <li key={`${company ?? ""}:${name}`} className="judge">
             {name === null ? <OpenSeat /> : <Portrait photo={photo} index={index} />}
             <div>
               <span className={name === null ? "judge-pending" : undefined}>
@@ -111,7 +112,7 @@ export function Judges({ judges }: { judges: readonly Judge[] }) {
                   @{xHandle}
                 </a>
               )}
-              <span className="judge-company">{company}</span>
+              {company && <span className="judge-company">{company}</span>}
             </div>
           </li>
         ))}

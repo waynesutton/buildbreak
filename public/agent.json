@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-15T01:35:19.025Z",
+  "generatedAt": "2026-12-15T20:52:55.965Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -206,6 +206,28 @@
       "kind": "svg",
       "logoPath": "/logos/sentry.svg",
       "logoHeight": 32
+    },
+    {
+      "id": "instabox",
+      "name": "Instabox",
+      "href": "https://instabox.sh",
+      "xHandle": "instabox_sh",
+      "docsUrl": "https://instabox.sh/docs",
+      "agentUrl": "https://instabox.sh/llms.txt",
+      "kind": "svg",
+      "logoPath": "/logos/instabox.svg",
+      "logoHeight": 24
+    },
+    {
+      "id": "hedra",
+      "name": "Hedra",
+      "href": "https://www.hedra.com",
+      "xHandle": "hedra_labs",
+      "docsUrl": "https://www.hedra.com/docs",
+      "agentUrl": "https://www.hedra.com/docs/llms.txt",
+      "kind": "svg",
+      "logoPath": "/logos/hedra.svg",
+      "logoHeight": 16
     }
   ],
   "judges": [
@@ -286,6 +308,23 @@
       "company": "Convex",
       "xHandle": "_sarant",
       "photo": "/judges/convex-sara-natour.webp"
+    },
+    {
+      "name": "Leo",
+      "xHandle": "leodev",
+      "photo": "/judges/leo.webp"
+    },
+    {
+      "name": "Hang Huang",
+      "company": "Instabox",
+      "xHandle": "hanghuang_",
+      "photo": "/judges/instabox-hang-huang.webp"
+    },
+    {
+      "name": "Joyce",
+      "company": "Hedra",
+      "xHandle": "henloitsjoyce",
+      "photo": "/judges/hedra-joyce.webp"
     }
   ],
   "signup": {
