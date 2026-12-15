@@ -108,7 +108,10 @@ export function App({ convexConnected }: AppProps) {
       <main className="page-container">
         {convexConnected ? (
           <header className="home-auth">
-            <a href="/gallery" className="footer-link">Gallery</a>
+            <nav className="home-nav-links" aria-label="Site">
+              <a href="/gallery" className="home-nav-link">Gallery</a>
+              <a href="#faq" className="home-nav-link">FAQ</a>
+            </nav>
             <AuthBar openChooser={openChooser} />
           </header>
         ) : null}

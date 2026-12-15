@@ -21,6 +21,7 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- The homepage nav is a filled bar with no outline, brighter Gallery link, a new FAQ link and solid Log in and Sign up buttons. Rules and FAQ is open when the page loads.
 - New homepage intro in larger white text, one sentence per line: open during Shipmas and into the new year, a new prize every Monday, over $18,000 in prizes from Convex and partners. The README, page description, social previews and AI feeds use the same text.
 - Updated the Open Graph image to match the prize artwork. All four event images use the Build Break wordmark without the Convex logo.
 - Event copy now leads with prizes instead of challenges: the hero, week cards ("New prize announced"), signup checkbox, FAQ, README, and the SEO, `llms.txt`, Markdown and JSON feeds say a new prize unlocks each Monday.

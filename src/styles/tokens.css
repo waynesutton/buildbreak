@@ -1886,7 +1886,73 @@ a.partner-tile:focus-visible {
 }
 
 /* Sign-in bar, gallery, profile and submit pages */
-.home-auth,
+/* Homepage nav: one filled bar with no outline so it reads as navigation */
+.home-auth {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-left: auto;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius-md);
+  background-color: var(--sky-surface-hover);
+  box-shadow: 0 8px 24px rgba(5, 5, 16, 0.45);
+}
+
+.home-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.home-nav-link {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-primary);
+  text-decoration: none;
+  transition: color 120ms ease;
+}
+
+.home-nav-link:hover {
+  color: var(--terminal-green);
+}
+
+.home-nav-link:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}
+
+.home-auth .auth-button {
+  height: 32px;
+  border-color: transparent;
+  background-color: var(--sky-surface);
+  color: var(--ink-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.home-auth .auth-button:hover {
+  border-color: transparent;
+  background-color: var(--sky-inset);
+  color: var(--terminal-green);
+}
+
+.home-auth .auth-button-primary {
+  background-color: var(--terminal-green);
+  color: var(--ink-on-green);
+  font-weight: 700;
+}
+
+.home-auth .auth-button-primary:hover {
+  background-color: var(--terminal-green-hover);
+  color: var(--ink-on-green);
+}
+
 .sub-header {
   display: flex;
   align-items: center;
@@ -2629,6 +2695,7 @@ a.partner-tile:focus-visible {
 /* Homepage Rules and FAQ toggle, closed by default */
 .faq-section {
   margin-top: var(--space-6);
+  scroll-margin-top: var(--space-6);
 }
 
 .faq-toggle {

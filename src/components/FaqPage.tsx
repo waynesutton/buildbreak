@@ -42,11 +42,12 @@ function FaqList() {
   );
 }
 
-// Homepage version: closed by default so the page stays short above the fold.
+// Homepage version: open by default so the rules are readable without a click.
+// The nav FAQ link jumps here with #faq.
 export function FaqToggle() {
   return (
-    <section className="faq-section" aria-label="Rules and FAQ">
-      <details className="faq-toggle">
+    <section id="faq" className="faq-section" aria-label="Rules and FAQ">
+      <details className="faq-toggle" open>
         <summary className="faq-summary">
           <span>Rules and FAQ</span>
           <span className="faq-marker" aria-hidden="true" />
