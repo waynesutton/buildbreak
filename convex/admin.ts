@@ -30,21 +30,22 @@ async function emailFor(ctx: QueryCtx, userId: Id<"users">): Promise<string | nu
   return contact?.email ?? null;
 }
 
-// Search the private contacts separately so email stays off public-facing profiles.
-async function searchUsers(ctx: QueryCtx, text: string) {
-  const term = text.replace(/^@/, "").trim();
+function wordMatcher(term: string) {
   const words = (value: string) => value.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
   const tokens = words(term);
-  if (!tokens.length || tokens.length > 16) return [];
+  if (!tokens.length || tokens.length > 16) return null;
 
   // Convex ranks partial matches too. Require every word for a person lookup.
-  function matchesTerm(value: string) {
+  return (value: string) => {
     const parts = words(value);
     return tokens.every((token, i) =>
       parts.some((part) => i === tokens.length - 1 ? part.startsWith(token) : part === token),
     );
-  }
+  };
+}
 
+// Search the private contacts separately so email stays off public-facing profiles.
+async function searchUsers(ctx: QueryCtx, term: string, matchesTerm: (value: string) => boolean) {
   const [names, logins, contacts] = await Promise.all([
     ctx.db.query("users")
       .withSearchIndex("search_name", (q) => q.search("name", term))
@@ -74,7 +75,7 @@ async function searchUsers(ctx: QueryCtx, text: string) {
 
 /** Newest accounts by default, or matching accounts across the whole directory. */
 export const listUsers = query({
-  args: { search: v.optional(v.string()) },
+  args: { search: v.optional(v.string()), adminsOnly: v.optional(v.boolean()) },
   returns: v.array(
     v.object({
       id: v.id("users"),
@@ -90,11 +91,20 @@ export const listUsers = query({
   ),
   handler: async (ctx, args) => {
     const adminId = await requireAdmin(ctx);
-    const search = args.search?.trim();
-    const users = search
-      ? await searchUsers(ctx, search)
-      : await ctx.db.query("users").order("desc").take(USER_LIST_LIMIT);
-    return await Promise.all(
+    const text = args.search?.trim();
+    const term = text?.replace(/^@/, "").trim() ?? "";
+    const matches = wordMatcher(term);
+    if (text && !matches) return [];
+
+    // Select admins before applying limits so other accounts cannot crowd them out.
+    const directory = ctx.db.query("users");
+    const users = args.adminsOnly
+      ? await directory.withIndex("by_isAdmin", (q) => q.eq("isAdmin", true))
+          .order("desc").take(USER_LIST_LIMIT)
+      : matches
+        ? await searchUsers(ctx, term, matches)
+        : await directory.order("desc").take(USER_LIST_LIMIT);
+    const rows = await Promise.all(
       users.map(async (user) => ({
         id: user._id,
         name: user.name,
@@ -106,6 +116,10 @@ export const listUsers = query({
         isYou: user._id === adminId,
         createdAt: user.createdAt,
       })),
+    );
+    if (!args.adminsOnly || !matches) return rows;
+    return rows.filter((user) =>
+      matches(user.name) || matches(user.githubLogin ?? "") || matches(user.email ?? ""),
     );
   },
 });

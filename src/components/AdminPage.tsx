@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Check } from "lucide-react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
   LoadingLine,
@@ -242,9 +243,13 @@ function AdminSubmissions() {
   );
 }
 
-function userListStatus(users: AdminUser[] | undefined, term: string) {
+function userListStatus(users: AdminUser[] | undefined, term: string, adminsOnly: boolean) {
   if (!users) return term ? "Searching…" : "Loading users…";
   const count = users.length;
+  if (adminsOnly) {
+    if (!count) return term ? "No matching admins." : "No admins.";
+    return `Showing ${count} ${term ? "matching " : ""}${count === 1 ? "admin" : "admins"}.`;
+  }
   const noun = count === 1 ? "user" : "users";
   if (term) {
     if (!count) return "No matching users.";
@@ -255,6 +260,7 @@ function userListStatus(users: AdminUser[] | undefined, term: string) {
 }
 
 function AdminUsers() {
+  const [adminsOnly, setAdminsOnly] = useState(false);
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
   const term = input.trim();
@@ -264,7 +270,7 @@ function AdminUsers() {
   }, [term]);
 
   // Hide stale role controls while the next lookup is pending.
-  const users = useQuery(adminListUsersRef, term !== search ? "skip" : search ? { search } : {});
+  const users = useQuery(adminListUsersRef, term !== search ? "skip" : { search, adminsOnly });
   const setAdmin = useMutation(adminSetAdminRef);
   const [error, setError] = useState<string | null>(null);
 
@@ -290,8 +296,20 @@ function AdminUsers() {
           onChange={(event) => setInput(event.target.value)}
         />
       </label>
+      <label className="checkbox-row">
+        <input
+          className="checkbox-native"
+          type="checkbox"
+          checked={adminsOnly}
+          onChange={(event) => setAdminsOnly(event.target.checked)}
+        />
+        <span className={`checkbox-box ${adminsOnly ? "checked" : ""}`} aria-hidden="true">
+          {adminsOnly ? <Check size={12} strokeWidth={3} /> : null}
+        </span>
+        <span className="checkbox-text">Admins only</span>
+      </label>
       <p className="auth-muted" role="status">
-        {userListStatus(users, term)}
+        {userListStatus(users, term, adminsOnly)}
       </p>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <ul className="admin-list">

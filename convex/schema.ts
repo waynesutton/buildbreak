@@ -13,6 +13,7 @@ export default defineSchema({
     isAdmin: v.optional(v.boolean()),
     createdAt: v.number(),
   })
+    .index("by_isAdmin", ["isAdmin"])
     .searchIndex("search_name", { searchField: "name" })
     .searchIndex("search_githubLogin", { searchField: "githubLogin" }),
 

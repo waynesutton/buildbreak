@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- The Users tab has an Admins only filter that works with search.
 - Admins can search signed-in users by name, GitHub username or email with Convex full-text search.
 - GitHub and Google sign-in via `@convex-dev/auth` live on `buildbreak.sh`, with header Submit, Log in, and Sign up actions, a weekly project submission form at `/submit` (optional X handle, LinkedIn, screenshot upload, and collapsible teammate section), a private builder profile at `/profile`, a public approved gallery at `/gallery`, and a judge review dashboard at `/admin`.
 - AssemblyAI’s ESP32-S3 voice board is a fourth spinning prize, linked to Waveshare, and AssemblyAI’s $100 credit card now links to its sign-up page. On phones the big prizes wrap two by two.
