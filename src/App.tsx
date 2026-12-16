@@ -157,6 +157,13 @@ export function App({ convexConnected }: AppProps) {
           <a href="/index.md" className="footer-link">
             View Markdown
           </a>
+          {/* Build Break runs under Convex's legal pages, same links as the sign-in dialog */}
+          <a href="https://www.convex.dev/legal/privacy" className="footer-link" target="_blank" rel="noreferrer">
+            Privacy
+          </a>
+          <a href="https://www.convex.dev/legal/tos" className="footer-link" target="_blank" rel="noreferrer">
+            Terms
+          </a>
         </footer>
       </main>
     </div>
