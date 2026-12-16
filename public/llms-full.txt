@@ -128,6 +128,14 @@ Sign in on buildbreak.sh and submit your app. Include a live URL and a public Gi
 
 One per week. You can enter every week. You can also enter the same app in a later week.
 
+### Can I enter an app I started before December 14?
+
+No. Your app has to be new.
+
+### Are partner credits for every builder or only winners?
+
+Daytona and Anchor Browser give credits to every builder. Other partner credits go to winning teams, in the weeks those credits are part of the prizes.
+
 ### When do weeks unlock and close?
 
 Each week unlocks Monday at 9:00 AM PT.
@@ -144,7 +152,7 @@ Partners provide additional prizes, such as credits.
 
 ### Can a weekly winner also win the Grand Prize?
 
-Yes.
+Yes. A weekly winner can still win the Grand Prize, but can't win another weekly prize with the same app.
 
 ### How does judging work?
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-16T05:35:31.659Z",
+  "generatedAt": "2026-12-16T05:49:48.040Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -408,6 +408,14 @@
       "answer": "One per week. You can enter every week. You can also enter the same app in a later week."
     },
     {
+      "question": "Can I enter an app I started before December 14?",
+      "answer": "No. Your app has to be new."
+    },
+    {
+      "question": "Are partner credits for every builder or only winners?",
+      "answer": "Daytona and Anchor Browser give credits to every builder. Other partner credits go to winning teams, in the weeks those credits are part of the prizes."
+    },
+    {
       "question": "When do weeks unlock and close?",
       "answer": "Each week unlocks Monday at 9:00 AM PT.\n\nWeeks 1 to 4 close Sunday at 11:59 PM PT.\n\nWeek 5 and the final deadline are Friday, January 15, 2027 at 5:00 PM PT."
     },
@@ -417,7 +425,7 @@
     },
     {
       "question": "Can a weekly winner also win the Grand Prize?",
-      "answer": "Yes."
+      "answer": "Yes. A weekly winner can still win the Grand Prize, but can't win another weekly prize with the same app."
     },
     {
       "question": "How does judging work?",
