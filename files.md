@@ -89,6 +89,7 @@
 - `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
+- `prizes/week-1.tsx` featured prizes and partner offers for Week 1
 - `prizes-preview/` local prize drafts and artwork excluded from Git and production builds
 
 ## src/styles/

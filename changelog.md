@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Week 1 prizes include three months of Firecrawl’s Standard plan.
 - The Users tab has an Admins only filter that works with search.
 - Admins can search signed-in users by name, GitHub username or email with Convex full-text search.
 - GitHub and Google sign-in via `@convex-dev/auth` live on `buildbreak.sh`, with header Submit, Log in, and Sign up actions, a weekly project submission form at `/submit` (optional X handle, LinkedIn, screenshot upload, and collapsible teammate section), a private builder profile at `/profile`, a public approved gallery at `/gallery`, and a judge review dashboard at `/admin`.

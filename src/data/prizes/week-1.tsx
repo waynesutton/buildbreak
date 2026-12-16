@@ -29,6 +29,7 @@ const offers = [
   { partner: "daytona", amount: "$100", description: "in credits for each participant", href: "https://www.daytona.io/pricing" },
   { partner: "entire", amount: "$100", description: "in credits plus a $75 gift card", href: "https://entire.com/pricing" },
   { partner: "instabox", amount: "$100", description: "Builder plan", href: "https://instabox.sh/pricing" },
+  { partner: "firecrawl", amount: "3 months", description: "of the Standard plan", href: "https://www.firecrawl.dev/pricing" },
 ];
 
 export default function WeekOne(props: PrizePreviewProps) {

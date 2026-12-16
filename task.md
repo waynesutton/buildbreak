@@ -6,6 +6,7 @@
 
 ## Completed
 
+- [x] 2026-12-15 23:57 UTC Add three months of Firecrawl’s Standard plan to the Week 1 prize box and link to Firecrawl pricing.
 - [x] 2026-12-15 23:40 UTC Add the Admins only filter to Admin > Users. Verified indexed lookup, search and live role changes in BrowserBear with 502 local test accounts.
 - [x] 2026-12-15 21:31 UTC Add Convex search to Admin > Users. Checked both TypeScript projects and tested the UI with 502 local accounts and a simulated session. See `prds/admin-user-search.md`.
 - [x] 2026-12-14 20:49 UTC Ship GitHub and Google sign-in (`@convex-dev/auth`), `/gallery`, `/submit`, `/profile`, and `/admin` live on `buildbreak.sh` (`incredible-lyrebird-592`) with prod `CONVEX_SITE_URL` override, prod OAuth apps, and published Google consent screen. `prds/convex-auth-gallery-login.md`. `convex/convex.config.ts`, `convex/auth.config.ts`, `convex/auth.ts`, `convex/users.ts`, `convex/schema.ts`, `convex/submissions.ts`, `convex/admin.ts`, `src/main.tsx`, `src/App.tsx`, `src/lib/convexApi.ts`, `src/components/AuthBar.tsx`, `src/components/GalleryPages.tsx`, `src/components/AdminPage.tsx`. Verified: `npm run typecheck`, `npm run deploy`, live OAuth callback routing (`400` on `/oauth/github/callback` and `/oauth/google/callback`), live GitHub and Google sign-in with reload persistence, Week 1 test submission approved in `/admin`, checked in `/gallery`, and deleted, plus `/api/geo`, `/stats`, and `/llms.txt` returning 200.
