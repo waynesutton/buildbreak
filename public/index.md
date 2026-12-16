@@ -3,7 +3,7 @@ title: "Build Break | December 14 to January 15"
 description: "Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $18,000 in prizes from Convex and our partners."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-15"
+updated: "2026-12-16"
 ---
 
 # Build Break
@@ -41,6 +41,7 @@ Register at [https://buildbreak.sh/](https://buildbreak.sh/) with your name, ema
 - [Sentry](https://sentry.io)
 - [Instabox](https://instabox.sh)
 - [Hedra](https://www.hedra.com)
+- [Anchor Browser](https://anchorbrowser.io)
 
 Join us: Ping @waynesutton (https://x.com/waynesutton)
 
@@ -80,6 +81,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Leo [@leodev](https://x.com/leodev)
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
+- Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
 
 ## Partner docs
 
@@ -98,6 +100,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Sentry: [Docs](https://docs.sentry.io) · [Agent prompt](https://docs.sentry.io/ai/agent-setup/get-started)
 - Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
 - Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
+- Anchor Browser: [Docs](https://docs.anchorbrowser.io/) · [Agent prompt](https://docs.anchorbrowser.io/skill.md)
 
 ## Agent endpoints
 

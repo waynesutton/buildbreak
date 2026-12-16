@@ -38,6 +38,7 @@ Organizer: Convex (https://www.convex.dev)
 - [Sentry](https://sentry.io)
 - [Instabox](https://instabox.sh)
 - [Hedra](https://www.hedra.com)
+- [Anchor Browser](https://anchorbrowser.io)
 - Partner inquiries: [@waynesutton](https://x.com/waynesutton)
 
 ## Judges
@@ -58,6 +59,7 @@ Organizer: Convex (https://www.convex.dev)
 - Leo [@leodev](https://x.com/leodev)
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
+- Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
 
 ## Partner docs
 
@@ -76,3 +78,4 @@ Organizer: Convex (https://www.convex.dev)
 - Sentry: [Docs](https://docs.sentry.io) · [Agent prompt](https://docs.sentry.io/ai/agent-setup/get-started)
 - Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
 - Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
+- Anchor Browser: [Docs](https://docs.anchorbrowser.io/) · [Agent prompt](https://docs.anchorbrowser.io/skill.md)

@@ -1,6 +1,6 @@
 # Build Break: Complete Event Reference
 
-Updated: 2026-12-15
+Updated: 2026-12-16
 Canonical URL: https://buildbreak.sh/
 Launch timestamp: 2026-12-14T09:00:00-08:00
 End timestamp: 2027-01-15T23:59:59-08:00
@@ -36,6 +36,7 @@ Build Break is a five-week virtual build event, open to builders everywhere duri
 - Sentry: https://sentry.io
 - Instabox: https://instabox.sh
 - Hedra: https://www.hedra.com
+- Anchor Browser: https://anchorbrowser.io
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
 
 ## Get started
@@ -74,6 +75,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Leo [@leodev](https://x.com/leodev)
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
+- Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
 
 ## Partner docs
 
@@ -92,6 +94,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Sentry: [Docs](https://docs.sentry.io) · [Agent prompt](https://docs.sentry.io/ai/agent-setup/get-started)
 - Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
 - Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
+- Anchor Browser: [Docs](https://docs.anchorbrowser.io/) · [Agent prompt](https://docs.anchorbrowser.io/skill.md)
 
 ## Sign up for updates
 

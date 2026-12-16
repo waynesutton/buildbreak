@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-15T20:52:55.965Z",
+  "generatedAt": "2026-12-16T05:35:31.659Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -228,6 +228,17 @@
       "kind": "svg",
       "logoPath": "/logos/hedra.svg",
       "logoHeight": 16
+    },
+    {
+      "id": "anchorbrowser",
+      "name": "Anchor Browser",
+      "href": "https://anchorbrowser.io",
+      "xHandle": "AnchorBrowser",
+      "docsUrl": "https://docs.anchorbrowser.io/",
+      "agentUrl": "https://docs.anchorbrowser.io/skill.md",
+      "kind": "svg",
+      "logoPath": "/logos/anchorbrowser.svg",
+      "logoHeight": 18
     }
   ],
   "judges": [
@@ -325,6 +336,12 @@
       "company": "Hedra",
       "xHandle": "henloitsjoyce",
       "photo": "/judges/hedra-joyce.webp"
+    },
+    {
+      "name": "Rohit Ghumare",
+      "company": "Anchor Browser",
+      "xHandle": "ghumare64",
+      "photo": "/judges/anchorbrowser-rohit-ghumare.webp"
     }
   ],
   "signup": {

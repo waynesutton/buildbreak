@@ -23,6 +23,7 @@ Use the id in the `Partner stack` field of `hackathon.md` and the name in the
 | sentry | Sentry | https://sentry.io |
 | instabox | Instabox | https://instabox.sh |
 | hedra | Hedra | https://www.hedra.com |
+| anchorbrowser | Anchor Browser | https://anchorbrowser.io |
 
 ## Known signals
 
