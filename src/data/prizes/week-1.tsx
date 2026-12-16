@@ -30,6 +30,12 @@ const offers = [
   { partner: "entire", amount: "$100", description: "in credits plus a $75 gift card", href: "https://entire.com/pricing" },
   { partner: "instabox", amount: "$100", description: "Builder plan", href: "https://instabox.sh/pricing" },
   { partner: "firecrawl", amount: "3 months", description: "of the Standard plan", href: "https://www.firecrawl.dev/pricing" },
+  {
+    partner: "anchorbrowser",
+    amount: "$100",
+    description: "in credits for each participant, about 1,000 browser tasks",
+    href: "https://anchorbrowser.io/#pricing/compact",
+  },
 ];
 
 export default function WeekOne(props: PrizePreviewProps) {
