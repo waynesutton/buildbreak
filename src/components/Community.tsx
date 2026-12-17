@@ -1,8 +1,9 @@
 import { ExternalLink } from "lucide-react";
+import siteContent from "../data/site-content.json";
 
 // Redirects to the Convex Discord server page, not a channel, so the copy
 // around these links has to name the hackathon channel.
-const COMMUNITY_URL = "https://www.convex.dev/community";
+const COMMUNITY_URL = siteContent.community.url;
 
 /** Navbar link, styled by whichever nav it sits in. */
 export function CommunityNavLink({ className }: { className: string }) {

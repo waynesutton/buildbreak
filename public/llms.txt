@@ -5,6 +5,7 @@
 Event window: December 14 - January 15 (Starts Dec 14 · 9:00 AM PT)
 Canonical URL: https://buildbreak.sh/
 Organizer: Convex (https://www.convex.dev)
+Community: Convex Discord, hackathon channel (https://www.convex.dev/community)
 
 ## Machine readable versions
 

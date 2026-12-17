@@ -8,6 +8,11 @@
     "name": "Convex",
     "url": "https://www.convex.dev"
   },
+  "community": {
+    "name": "Convex Discord",
+    "channel": "hackathon",
+    "url": "https://www.convex.dev/community"
+  },
   "contact": {
     "label": "Join us: Ping @waynesutton",
     "handle": "@waynesutton",

@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-16T21:52:56.733Z",
+  "generatedAt": "2026-12-17T23:27:49.103Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -11,6 +11,11 @@
     "organizer": {
       "name": "Convex",
       "url": "https://www.convex.dev"
+    },
+    "community": {
+      "name": "Convex Discord",
+      "channel": "hackathon",
+      "url": "https://www.convex.dev/community"
     },
     "contact": {
       "label": "Join us: Ping @waynesutton",
