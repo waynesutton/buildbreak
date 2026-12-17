@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Links to the Convex Discord community: a Community link in the navbar, a bar at the top of `/gallery` and a line in the homepage How to enter panel.
 - Week 1 prizes include three months of Firecrawl’s Standard plan.
 - The Users tab has an Admins only filter that works with search.
 - Admins can search signed-in users by name, GitHub username or email with Convex full-text search.

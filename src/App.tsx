@@ -2,6 +2,7 @@ import { UpdateBanner } from "@convex-dev/static-hosting/react";
 import { AdminPage } from "./components/AdminPage";
 import { AuthBar } from "./components/AuthBar";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
+import { CommunityNavLink } from "./components/Community";
 import { Countdown } from "./components/Countdown";
 import { FaqPage, FaqToggle } from "./components/FaqPage";
 import { PartnerDocs } from "./components/PartnerDocs";
@@ -111,6 +112,7 @@ export function App({ convexConnected }: AppProps) {
             <nav className="home-nav-links" aria-label="Site">
               <a href="/gallery" className="home-nav-link">Gallery</a>
               <a href="#faq" className="home-nav-link">FAQ</a>
+              <CommunityNavLink className="home-nav-link" />
             </nav>
             <AuthBar openChooser={openChooser} />
           </header>

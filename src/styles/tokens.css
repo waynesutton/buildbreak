@@ -2933,3 +2933,67 @@ a.partner-tile:focus-visible {
 .enter-status:has(> .enter-sr) {
   margin: 0;
 }
+
+/* Convex Discord links: navbar, gallery bar and How to enter panel */
+.sub-nav {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.community-nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.community-bar,
+.enter-community {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 20px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.community-bar {
+  padding: 12px 14px;
+  background-color: var(--sky-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.enter-community {
+  padding-top: 14px;
+  border-top: 1px solid var(--border-default);
+}
+
+.community-bar p,
+.enter-community p {
+  margin: 0;
+}
+
+.community-join {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--terminal-green);
+  white-space: nowrap;
+}
+
+.community-join:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.community-join:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 3px;
+  border-radius: var(--radius-sm);
+}

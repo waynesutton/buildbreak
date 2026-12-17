@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { JoinDiscordLink } from "./Community";
 import siteContent from "../data/site-content.json";
 
 const PROMPT = siteContent.starterPrompt;
@@ -92,6 +93,11 @@ export function StarterPrompt() {
           </div>
         </li>
       </ol>
+
+      <div className="enter-community">
+        <p>Meet other builders in the hackathon channel.</p>
+        <JoinDiscordLink />
+      </div>
     </aside>
   );
 }

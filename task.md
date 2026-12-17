@@ -6,6 +6,7 @@
 
 ## Completed
 
+- [x] 2026-12-17 22:06 UTC Add Convex Discord links to the navbar, the top of `/gallery` and How to enter. `src/components/Community.tsx`. Verified: `npm run typecheck`, Vite build and signed-out layouts from 320 to 1280 pixels.
 - [x] 2026-12-15 23:57 UTC Add three months of Firecrawl’s Standard plan to the Week 1 prize box and link to Firecrawl pricing.
 - [x] 2026-12-15 23:40 UTC Add the Admins only filter to Admin > Users. Verified indexed lookup, search and live role changes in BrowserBear with 502 local test accounts.
 - [x] 2026-12-15 21:31 UTC Add Convex search to Admin > Users. Checked both TypeScript projects and tested the UI with 502 local accounts and a simulated session. See `prds/admin-user-search.md`.

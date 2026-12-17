@@ -100,6 +100,7 @@
 
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
+- `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
 - `GalleryPages.tsx` public `/gallery`, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, and private `/profile` page
 - `AdminPage.tsx` admin-only `/admin` review queue for approving submissions, picking weekly and grand winners, and granting judge admin access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`

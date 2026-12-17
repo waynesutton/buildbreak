@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Check } from "lucide-react";
 import { AuthBar } from "./AuthBar";
+import { CommunityBar, CommunityNavLink } from "./Community";
 import { Starfield } from "./Starfield";
 import { PARTNERS } from "../data/partners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
@@ -75,6 +76,7 @@ export function SubPage({ title, convexConnected, children }: SubPageProps) {
           <a href="/" className="footer-link">← Build Break</a>
           <nav className="sub-nav" aria-label="Gallery navigation">
             <a href="/gallery" className="footer-link">Gallery</a>
+            <CommunityNavLink className="footer-link" />
           </nav>
           {convexConnected ? <AuthBar /> : null}
         </header>
@@ -101,6 +103,7 @@ export function LoadingLine({ text = "loading..." }: { text?: string }) {
 export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
   return (
     <SubPage title="Gallery" convexConnected={convexConnected}>
+      <CommunityBar />
       <GalleryBody />
     </SubPage>
   );
