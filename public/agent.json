@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-17T23:27:49.103Z",
+  "generatedAt": "2026-12-19T21:52:18.028Z",
   "site": {
     "name": "Build Break",
     "title": "Build Break | December 14 to January 15",
@@ -244,6 +244,17 @@
       "kind": "svg",
       "logoPath": "/logos/anchorbrowser.svg",
       "logoHeight": 18
+    },
+    {
+      "id": "gitcafe",
+      "name": "Git Cafe",
+      "href": "https://git.cafe/",
+      "xHandle": "gitcafe",
+      "docsUrl": "https://git.cafe/docs",
+      "agentUrl": "https://git.cafe/docs/agent-workflows.md",
+      "kind": "svg",
+      "logoPath": "/logos/gitcafe.svg",
+      "logoHeight": 24
     }
   ],
   "judges": [
@@ -347,6 +358,12 @@
       "company": "Anchor Browser",
       "xHandle": "ghumare64",
       "photo": "/judges/anchorbrowser-rohit-ghumare.webp"
+    },
+    {
+      "name": "versecafe",
+      "company": "Git Cafe",
+      "xHandle": "the_versecafe",
+      "photo": "/judges/gitcafe-versecafe.webp"
     }
   ],
   "signup": {

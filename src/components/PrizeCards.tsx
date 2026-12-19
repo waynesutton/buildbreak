@@ -88,20 +88,22 @@ export function PrizeCards({ week, onClose, featured, offers }: PrizeCardsProps)
         <span>{week.dates}</span>
         <button type="button" onClick={onClose}>Close the box <ChevronUp size={15} /></button>
       </header>
-      <div className="prize-featured">
-        {featured.map((item) => {
-          const partner = partnerFor(item.partner);
-          return (
-            <div className="prize-feature" key={partner.id}>
-              <a href={item.href ?? partner.href} target="_blank" rel="noreferrer" aria-label={`${partner.name}: ${item.name}`}>
-                <span>{renderPartnerMark(partner)} <ArrowUpRight size={14} /></span>
-                <strong>{item.name}</strong>
-              </a>
-              <SpinningPrize prize={item} />
-            </div>
-          );
-        })}
-      </div>
+      {featured.length > 0 && (
+        <div className="prize-featured">
+          {featured.map((item) => {
+            const partner = partnerFor(item.partner);
+            return (
+              <div className="prize-feature" key={partner.id}>
+                <a href={item.href ?? partner.href} target="_blank" rel="noreferrer" aria-label={`${partner.name}: ${item.name}`}>
+                  <span>{renderPartnerMark(partner)} <ArrowUpRight size={14} /></span>
+                  <strong>{item.name}</strong>
+                </a>
+                <SpinningPrize prize={item} />
+              </div>
+            );
+          })}
+        </div>
+      )}
       <div className="prize-offers">
         {offers.map((offer) => {
           const partner = partnerFor(offer.partner);

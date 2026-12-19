@@ -1,4 +1,5 @@
 import type { ComponentType } from "react";
+import LaterWeekPrizes from "../data/prizes/later-weeks";
 import WeekOnePrizes from "../data/prizes/week-1";
 import type { WeekItem } from "../data/schedule";
 import { weekUnlockMs, type WeekState } from "../lib/weekState";
@@ -10,7 +11,13 @@ export interface PrizePreviewProps {
 }
 
 // Published prize lists by week. A week's list only shows once that week unlocks.
-const PRIZE_LISTS: Partial<Record<string, ComponentType<PrizePreviewProps>>> = { "week-1": WeekOnePrizes };
+const PRIZE_LISTS: Partial<Record<string, ComponentType<PrizePreviewProps>>> = {
+  "week-1": WeekOnePrizes,
+  "week-2": LaterWeekPrizes,
+  "week-3": LaterWeekPrizes,
+  "week-4": LaterWeekPrizes,
+  "week-5": LaterWeekPrizes,
+};
 
 const PANEL_FRAME: Frame = { w: 220, h: 150, origin: [112, 96, 1.3] };
 

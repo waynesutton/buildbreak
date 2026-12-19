@@ -40,6 +40,7 @@ Community: Convex Discord, hackathon channel (https://www.convex.dev/community)
 - [Instabox](https://instabox.sh)
 - [Hedra](https://www.hedra.com)
 - [Anchor Browser](https://anchorbrowser.io)
+- [Git Cafe](https://git.cafe/)
 - Partner inquiries: [@waynesutton](https://x.com/waynesutton)
 
 ## Judges
@@ -61,6 +62,7 @@ Community: Convex Discord, hackathon channel (https://www.convex.dev/community)
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
 - Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
+- versecafe [@the_versecafe](https://x.com/the_versecafe) (Git Cafe)
 
 ## Partner docs
 
@@ -80,3 +82,4 @@ Community: Convex Discord, hackathon channel (https://www.convex.dev/community)
 - Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
 - Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
 - Anchor Browser: [Docs](https://docs.anchorbrowser.io/) · [Agent prompt](https://docs.anchorbrowser.io/skill.md)
+- Git Cafe: [Docs](https://git.cafe/docs) · [Agent prompt](https://git.cafe/docs/agent-workflows.md)

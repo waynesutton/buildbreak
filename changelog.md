@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Git Cafe is a partner, with its logo, docs and agent guide. versecafe joins the judges. Six months of the Git Cafe Team plan is in the prize lists for Weeks 1 to 5; Weeks 2 to 5 stay closed until their boxes open.
 - Links to the Convex Discord community: a Community link in the navbar, a bar at the top of `/gallery`, a line in the homepage How to enter panel, and the community link in `llms.txt`, `llms-full.txt`, `index.md`, and `agent.json`.
 - Week 1 prizes include three months of Firecrawl’s Standard plan.
 - The Users tab has an Admins only filter that works with search.

@@ -254,6 +254,17 @@
       "kind": "svg",
       "logoPath": "/logos/anchorbrowser.svg",
       "logoHeight": 18
+    },
+    {
+      "id": "gitcafe",
+      "name": "Git Cafe",
+      "href": "https://git.cafe/",
+      "xHandle": "gitcafe",
+      "docsUrl": "https://git.cafe/docs",
+      "agentUrl": "https://git.cafe/docs/agent-workflows.md",
+      "kind": "svg",
+      "logoPath": "/logos/gitcafe.svg",
+      "logoHeight": 24
     }
   ],
   "totalPartnerSlots": 19,
@@ -274,7 +285,8 @@
     { "name": "Leo", "xHandle": "leodev", "photo": "/judges/leo.webp" },
     { "name": "Hang Huang", "company": "Instabox", "xHandle": "hanghuang_", "photo": "/judges/instabox-hang-huang.webp" },
     { "name": "Joyce", "company": "Hedra", "xHandle": "henloitsjoyce", "photo": "/judges/hedra-joyce.webp" },
-    { "name": "Rohit Ghumare", "company": "Anchor Browser", "xHandle": "ghumare64", "photo": "/judges/anchorbrowser-rohit-ghumare.webp" }
+    { "name": "Rohit Ghumare", "company": "Anchor Browser", "xHandle": "ghumare64", "photo": "/judges/anchorbrowser-rohit-ghumare.webp" },
+    { "name": "versecafe", "company": "Git Cafe", "xHandle": "the_versecafe", "photo": "/judges/gitcafe-versecafe.webp" }
   ],
   "faq": [
     {

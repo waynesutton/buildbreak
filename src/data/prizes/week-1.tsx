@@ -1,6 +1,7 @@
 import { PrizeCards } from "../../components/PrizeCards";
 import type { PrizePreviewProps } from "../../components/PrizePanel";
 import { draw } from "./art";
+import { everyWeekOffers } from "./every-week";
 
 const featured = [
   { partner: "sentry", name: "Keychron keyboard", href: "https://sentry.io/", draw: (angle: number) => draw(0, angle - 23) },
@@ -36,6 +37,7 @@ const offers = [
     description: "in credits for each participant, about 1,000 browser tasks",
     href: "https://anchorbrowser.io/#pricing/compact",
   },
+  ...everyWeekOffers,
 ];
 
 export default function WeekOne(props: PrizePreviewProps) {

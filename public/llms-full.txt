@@ -1,6 +1,6 @@
 # Build Break: Complete Event Reference
 
-Updated: 2026-12-17
+Updated: 2026-12-19
 Canonical URL: https://buildbreak.sh/
 Launch timestamp: 2026-12-14T09:00:00-08:00
 End timestamp: 2027-01-15T23:59:59-08:00
@@ -38,6 +38,7 @@ Build Break is a five-week virtual build event, open to builders everywhere duri
 - Instabox: https://instabox.sh
 - Hedra: https://www.hedra.com
 - Anchor Browser: https://anchorbrowser.io
+- Git Cafe: https://git.cafe/
 - Interested in partnering? Ping @waynesutton (https://x.com/waynesutton).
 
 ## Get started
@@ -77,6 +78,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
 - Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
+- versecafe [@the_versecafe](https://x.com/the_versecafe) (Git Cafe)
 
 ## Partner docs
 
@@ -96,6 +98,7 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 - Instabox: [Docs](https://instabox.sh/docs) · [Agent prompt](https://instabox.sh/llms.txt)
 - Hedra: [Docs](https://www.hedra.com/docs) · [Agent prompt](https://www.hedra.com/docs/llms.txt)
 - Anchor Browser: [Docs](https://docs.anchorbrowser.io/) · [Agent prompt](https://docs.anchorbrowser.io/skill.md)
+- Git Cafe: [Docs](https://git.cafe/docs) · [Agent prompt](https://git.cafe/docs/agent-workflows.md)
 
 ## Sign up for updates
 

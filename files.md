@@ -90,6 +90,8 @@
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`
 - `prizes/week-1.tsx` featured prizes and partner offers for Week 1
+- `prizes/later-weeks.tsx` prize list for Weeks 2 to 5 until each has its own file
+- `prizes/every-week.ts` partner offers shared by every week
 - `prizes-preview/` local prize drafts and artwork excluded from Git and production builds
 
 ## src/styles/
