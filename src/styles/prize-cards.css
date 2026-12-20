@@ -183,6 +183,13 @@
   margin-top: 6px;
 }
 
+/* Claim links inside the credits note should read as links, not body text. */
+.prize-cards .prize-panel-rule a {
+  color: var(--terminal-green);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 @container (max-width: 790px) {
   .prize-feature {
     padding: 4px 6px 12px;

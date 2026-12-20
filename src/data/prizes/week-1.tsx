@@ -38,6 +38,12 @@ const offers = [
   },
   ...everyWeekOffers,
   { partner: "revyl", amount: "$100 off", description: "the Pro plan (per org)", href: "https://revyl.com/pricing/" },
+  {
+    partner: "photon",
+    amount: "$100",
+    description: "in credits for every builder, plus $300 for the winning team",
+    href: "https://photon.codes/pricing",
+  },
 ];
 
 export default function WeekOne(props: PrizePreviewProps) {
@@ -46,7 +52,15 @@ export default function WeekOne(props: PrizePreviewProps) {
       {...props}
       featured={featured}
       offers={offers}
-      participantCredits="Only Daytona and Anchor Browser are providing credits to all participants. Both will send their credits soon."
+      participantCredits={
+        <>
+          Daytona, Anchor Browser and Photon are providing credits to all participants. Claim Photon's $100 by signing up at{" "}
+          <a href="https://app.beta.photon.codes/" target="_blank" rel="noreferrer">
+            app.beta.photon.codes
+          </a>
+          . Daytona and Anchor Browser will send their credits soon.
+        </>
+      }
     />
   );
 }

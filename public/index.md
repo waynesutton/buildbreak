@@ -3,7 +3,7 @@ title: "Build Break | December 14 to January 15"
 description: "Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $20,000 in prizes from Convex and our partners."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-19"
+updated: "2026-12-20"
 ---
 
 # Build Break
@@ -69,23 +69,24 @@ Raw files: https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/
 ## Judges
 
 - Amanda Martin [@hey_amandam](https://x.com/hey_amandam) (WorkOS)
-- Max Kelly [@max_kelly](https://x.com/max_kelly) (Firecrawl)
-- Marijan Cipcic [@CipcicMarijan](https://x.com/CipcicMarijan) (Daytona)
-- Tom Osman [@tomosman](https://x.com/tomosman) (Treg)
-- Julie Chen [@0xJuliechen](https://x.com/0xJuliechen) (Photon)
-- Brendan O'Leary [@olearycrew](https://x.com/olearycrew) (Composio)
 - Ashwin Mudaliar [@TheAshwinEffect](https://x.com/TheAshwinEffect) (Mastra)
-- Harnoor Singh [@iHarnoorSingh](https://x.com/iHarnoorSingh) (AssemblyAI)
-- Landseer Enga [@LandseerEnga](https://x.com/LandseerEnga) (Revyl)
+- Brendan O'Leary [@olearycrew](https://x.com/olearycrew) (Composio)
 - Dhravya Shah [@DhravyaShah](https://x.com/DhravyaShah) (Supermemory)
-- Lizzie Siegle [@lizziepika](https://x.com/lizziepika) (Entire)
-- Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
-- Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
-- Leo [@leodev](https://x.com/leodev)
 - Hang Huang [@hanghuang_](https://x.com/hanghuang_) (Instabox)
+- Harnoor Singh [@iHarnoorSingh](https://x.com/iHarnoorSingh) (AssemblyAI)
 - Joyce [@henloitsjoyce](https://x.com/henloitsjoyce) (Hedra)
+- Julie Chen [@0xJuliechen](https://x.com/0xJuliechen) (Photon)
+- Landseer Enga [@LandseerEnga](https://x.com/LandseerEnga) (Revyl)
+- Leo [@leodev](https://x.com/leodev)
+- Lizzie Siegle [@lizziepika](https://x.com/lizziepika) (Entire)
+- Marijan Cipcic [@CipcicMarijan](https://x.com/CipcicMarijan) (Daytona)
+- Max Kelly [@max_kelly](https://x.com/max_kelly) (Firecrawl)
+- Rahul Chhabria [@rchhabs](https://x.com/rchhabs) (Sentry)
 - Rohit Ghumare [@ghumare64](https://x.com/ghumare64) (Anchor Browser)
+- Sara Natour [@_sarant](https://x.com/_sarant) (Convex)
+- Tom Osman [@tomosman](https://x.com/tomosman) (Treg)
 - versecafe [@the_versecafe](https://x.com/the_versecafe) (Git Cafe)
+- Wayne Sutton [@waynesutton](https://x.com/waynesutton) (Convex)
 
 ## Partner docs
 

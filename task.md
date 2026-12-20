@@ -6,6 +6,8 @@
 
 ## Completed
 
+- [x] 2026-12-20 20:20 UTC Add Wayne Sutton to the judges and sort the roster by first name. Verified the build, type check, portrait and X link in the local preview.
+
 - [x] 2026-12-20 03:11 UTC Add Revyl beside Git Cafe and clarify participant credits in Week 1. `prds/week-1-revyl.md`. `src/data/prizes/week-1.tsx`, `src/components/PrizeCards.tsx`. Verified: `npm run typecheck`, `npm run build` and BrowserBear checks for placement, pricing link and credit copy.
 
 - [x] 2026-12-19 UTC Add Git Cafe as a partner, versecafe as a judge, and six months of the Team plan to the Week 1 to 5 prize lists. `src/data/site-content.json`, `src/data/prizes/`, `src/components/PrizePanel.tsx`, `src/components/PrizeCards.tsx`, logo, portrait and feeds. Verified: `npm run build` and browser screenshots at 1280 wide, with Week 2 opened in a temporary copy. Phone width not checked.

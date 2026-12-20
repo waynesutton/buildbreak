@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { ArrowUpRight, ChevronUp } from "lucide-react";
 import { PARTNERS } from "../data/partners";
 import { renderPartnerMark } from "./PartnerLogos";
@@ -15,7 +15,8 @@ interface FeaturedPrize {
 
 interface PrizeCardsProps extends PrizePreviewProps {
   featured: FeaturedPrize[];
-  participantCredits?: string;
+  // ReactNode so a week can link to a claim page.
+  participantCredits?: ReactNode;
   offers: { partner: string; amount: string; description: string; href?: string }[];
 }
 

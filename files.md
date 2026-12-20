@@ -86,7 +86,7 @@
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
-- `site-content.json` site copy, launch dates, five week schedule, partners, judges, signup fields, and AEO/GEO FAQs
+- `site-content.json` site copy, launch dates, five week schedule, partners, judges sorted by first name, signup fields, and AEO/GEO FAQs
 - `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
 - `partners.ts` monochrome white partner registry and grid slot count sourced from `site-content.json`

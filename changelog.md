@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Photon joins the Week 1 prizes: $100 in credits for every builder, plus $300 for the winning team. Builders claim the $100 by signing up at app.beta.photon.codes, linked from the Participant credits note and the FAQ.
+- Wayne Sutton (Convex) joins the judges. The homepage and agent feeds list judges alphabetically by first name.
 - Week 1 includes $100 off Revyl’s Pro plan per organization. Only Daytona and Anchor Browser will send credits to all participants soon.
 - Git Cafe is a partner, with its logo, docs and agent guide. versecafe joins the judges. Six months of the Git Cafe Team plan is in the prize lists for Weeks 1 to 5; Weeks 2 to 5 stay closed until their boxes open.
 - Links to the Convex Discord community: a Community link in the navbar, a bar at the top of `/gallery`, a line in the homepage How to enter panel, and the community link in `llms.txt`, `llms-full.txt`, `index.md`, and `agent.json`.

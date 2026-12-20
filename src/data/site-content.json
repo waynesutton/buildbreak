@@ -270,23 +270,24 @@
   "totalPartnerSlots": 19,
   "judges": [
     { "name": "Amanda Martin", "company": "WorkOS", "xHandle": "hey_amandam", "photo": "/judges/workos-amanda-martin.webp" },
-    { "name": "Max Kelly", "company": "Firecrawl", "xHandle": "max_kelly", "photo": "/judges/firecrawl-max-kelly.webp" },
-    { "name": "Marijan Cipcic", "company": "Daytona", "xHandle": "CipcicMarijan", "photo": "/judges/daytona-marijan-cipcic.webp" },
-    { "name": "Tom Osman", "company": "Treg", "xHandle": "tomosman", "photo": "/judges/treg-tom-osman.webp" },
-    { "name": "Julie Chen", "company": "Photon", "xHandle": "0xJuliechen", "photo": "/judges/photon-julie-chen.webp" },
-    { "name": "Brendan O'Leary", "company": "Composio", "xHandle": "olearycrew", "photo": "/judges/composio-brendan-oleary.webp" },
     { "name": "Ashwin Mudaliar", "company": "Mastra", "xHandle": "TheAshwinEffect", "photo": "/judges/mastra-ashwin-mudaliar.webp" },
-    { "name": "Harnoor Singh", "company": "AssemblyAI", "xHandle": "iHarnoorSingh", "photo": "/judges/assemblyai-harnoor-singh.webp" },
-    { "name": "Landseer Enga", "company": "Revyl", "xHandle": "LandseerEnga", "photo": "/judges/revyl-landseer-enga.webp" },
+    { "name": "Brendan O'Leary", "company": "Composio", "xHandle": "olearycrew", "photo": "/judges/composio-brendan-oleary.webp" },
     { "name": "Dhravya Shah", "company": "Supermemory", "xHandle": "DhravyaShah", "photo": "/judges/supermemory-dhravya-shah.webp" },
-    { "name": "Lizzie Siegle", "company": "Entire", "xHandle": "lizziepika", "photo": "/judges/entire-lizzie-siegle.webp" },
-    { "name": "Rahul Chhabria", "company": "Sentry", "xHandle": "rchhabs", "photo": "/judges/sentry-rahul-chhabria.webp" },
-    { "name": "Sara Natour", "company": "Convex", "xHandle": "_sarant", "photo": "/judges/convex-sara-natour.webp" },
-    { "name": "Leo", "xHandle": "leodev", "photo": "/judges/leo.webp" },
     { "name": "Hang Huang", "company": "Instabox", "xHandle": "hanghuang_", "photo": "/judges/instabox-hang-huang.webp" },
+    { "name": "Harnoor Singh", "company": "AssemblyAI", "xHandle": "iHarnoorSingh", "photo": "/judges/assemblyai-harnoor-singh.webp" },
     { "name": "Joyce", "company": "Hedra", "xHandle": "henloitsjoyce", "photo": "/judges/hedra-joyce.webp" },
+    { "name": "Julie Chen", "company": "Photon", "xHandle": "0xJuliechen", "photo": "/judges/photon-julie-chen.webp" },
+    { "name": "Landseer Enga", "company": "Revyl", "xHandle": "LandseerEnga", "photo": "/judges/revyl-landseer-enga.webp" },
+    { "name": "Leo", "xHandle": "leodev", "photo": "/judges/leo.webp" },
+    { "name": "Lizzie Siegle", "company": "Entire", "xHandle": "lizziepika", "photo": "/judges/entire-lizzie-siegle.webp" },
+    { "name": "Marijan Cipcic", "company": "Daytona", "xHandle": "CipcicMarijan", "photo": "/judges/daytona-marijan-cipcic.webp" },
+    { "name": "Max Kelly", "company": "Firecrawl", "xHandle": "max_kelly", "photo": "/judges/firecrawl-max-kelly.webp" },
+    { "name": "Rahul Chhabria", "company": "Sentry", "xHandle": "rchhabs", "photo": "/judges/sentry-rahul-chhabria.webp" },
     { "name": "Rohit Ghumare", "company": "Anchor Browser", "xHandle": "ghumare64", "photo": "/judges/anchorbrowser-rohit-ghumare.webp" },
-    { "name": "versecafe", "company": "Git Cafe", "xHandle": "the_versecafe", "photo": "/judges/gitcafe-versecafe.webp" }
+    { "name": "Sara Natour", "company": "Convex", "xHandle": "_sarant", "photo": "/judges/convex-sara-natour.webp" },
+    { "name": "Tom Osman", "company": "Treg", "xHandle": "tomosman", "photo": "/judges/treg-tom-osman.webp" },
+    { "name": "versecafe", "company": "Git Cafe", "xHandle": "the_versecafe", "photo": "/judges/gitcafe-versecafe.webp" },
+    { "name": "Wayne Sutton", "company": "Convex", "xHandle": "waynesutton", "photo": "/judges/convex-wayne-sutton.webp" }
   ],
   "faq": [
     {
@@ -319,7 +320,7 @@
     },
     {
       "question": "Are partner credits for every builder or only winners?",
-      "answer": "Daytona and Anchor Browser give credits to every builder. Other partner credits go to winning teams, in the weeks those credits are part of the prizes."
+      "answer": "Daytona, Anchor Browser and Photon give credits to every builder. Claim Photon's $100 by signing up at https://app.beta.photon.codes/. Other partner credits go to winning teams, in the weeks those credits are part of the prizes."
     },
     {
       "question": "When do weeks unlock and close?",
