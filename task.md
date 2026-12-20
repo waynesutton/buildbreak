@@ -6,6 +6,8 @@
 
 ## Completed
 
+- [x] 2026-12-20 03:11 UTC Add Revyl beside Git Cafe and clarify participant credits in Week 1. `prds/week-1-revyl.md`. `src/data/prizes/week-1.tsx`, `src/components/PrizeCards.tsx`. Verified: `npm run typecheck`, `npm run build` and BrowserBear checks for placement, pricing link and credit copy.
+
 - [x] 2026-12-19 UTC Add Git Cafe as a partner, versecafe as a judge, and six months of the Team plan to the Week 1 to 5 prize lists. `src/data/site-content.json`, `src/data/prizes/`, `src/components/PrizePanel.tsx`, `src/components/PrizeCards.tsx`, logo, portrait and feeds. Verified: `npm run build` and browser screenshots at 1280 wide, with Week 2 opened in a temporary copy. Phone width not checked.
 - [x] 2026-12-17 22:06 UTC Add Convex Discord links to the navbar, the top of `/gallery` and How to enter. `src/components/Community.tsx`. Verified: `npm run typecheck`, Vite build and signed-out layouts from 320 to 1280 pixels.
 - [x] 2026-12-15 23:57 UTC Add three months of Firecrawl’s Standard plan to the Week 1 prize box and link to Firecrawl pricing.

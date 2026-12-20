@@ -15,6 +15,7 @@ interface FeaturedPrize {
 
 interface PrizeCardsProps extends PrizePreviewProps {
   featured: FeaturedPrize[];
+  participantCredits?: string;
   offers: { partner: string; amount: string; description: string; href?: string }[];
 }
 
@@ -80,7 +81,7 @@ function partnerFor(id: string) {
   return partner;
 }
 
-export function PrizeCards({ week, onClose, featured, offers }: PrizeCardsProps) {
+export function PrizeCards({ week, onClose, featured, offers, participantCredits }: PrizeCardsProps) {
   return (
     <section className="prize-panel prize-cards" aria-label={`${week.label} prizes`}>
       <header>
@@ -122,6 +123,12 @@ export function PrizeCards({ week, onClose, featured, offers }: PrizeCardsProps)
           );
         })}
       </div>
+      {participantCredits && (
+        <section className="prize-panel-rule">
+          <h3>Participant credits</h3>
+          <p>{participantCredits}</p>
+        </section>
+      )}
       <p className="prize-panel-rule">Ship one app this week with a live URL, a public GitHub repo and a build log.</p>
     </section>
   );

@@ -53,6 +53,7 @@
 - `revyl.svg` monochrome white Revyl logo
 
 ## prds/
+- `week-1-revyl.md` Week 1 discount and participant credit checks
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
 - `admin-user-search.md` admin search fields, role filter, privacy boundaries and checks
 - `convex-auth-gallery-login.md` GitHub and Google sign-in, weekly gallery submissions, builder profile, and admin review plan
@@ -114,7 +115,7 @@
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
 - `WeekSchedule.tsx` weekly prize schedule and manual box toggle
 - `PrizePanel.tsx` public prize notice and optional local preview
-- `PrizeCards.tsx` interactive prize illustrations and linked partner offers
+- `PrizeCards.tsx` interactive prize illustrations, linked partner offers and optional participant credit details
 - `PartnerLogos.tsx` stacked rows of monochrome white partner logos starting with Convex and `@waynesutton` CTA
 - `PartnerDocs.tsx` Docs section: one terminal row per partner with docs and agent prompt links from `site-content.json`
 - `Judges.tsx` responsive roster below Partners with portraits, personal X links, pixel fallbacks and a local preview

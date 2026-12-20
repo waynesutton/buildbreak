@@ -20,7 +20,6 @@ const featured = [
   },
 ];
 
-// Prize names only, no dollar values, per the planning doc's Week 1 list.
 const offers = [
   { partner: "mastra", amount: "6 months", description: "of the Teams plan", href: "https://mastra.ai/pricing" },
   { partner: "assemblyai", amount: "$100", description: "in credits", href: "http://assembly.ai/harnoor" },
@@ -38,8 +37,16 @@ const offers = [
     href: "https://anchorbrowser.io/#pricing/compact",
   },
   ...everyWeekOffers,
+  { partner: "revyl", amount: "$100 off", description: "the Pro plan (per org)", href: "https://revyl.com/pricing/" },
 ];
 
 export default function WeekOne(props: PrizePreviewProps) {
-  return <PrizeCards {...props} featured={featured} offers={offers} />;
+  return (
+    <PrizeCards
+      {...props}
+      featured={featured}
+      offers={offers}
+      participantCredits="Only Daytona and Anchor Browser are providing credits to all participants. Both will send their credits soon."
+    />
+  );
 }
