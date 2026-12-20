@@ -82,9 +82,11 @@ what the repository shows.
 
 ## Detect partners
 
-`references/partners.md` lists every Build Break partner with its id, site, and
-known signals. Use it as the only list of partner names. Do not add a company
-that is not in that file.
+`references/partners.md` lists every Build Break partner with its id, site,
+docs, agent docs, and known signals. Use it as the only list of partner names.
+Do not add a company that is not in that file. When the builder asks how to
+integrate a partner, point them to that partner's Docs or Agent docs link in
+`references/partners.md`.
 
 - List a partner only when checked-in source or configuration shows the project
   uses it. A dependency in a manifest proves the package is present, not that
@@ -117,6 +119,9 @@ evidence, then stop. Do not score the project.
    remind the user to confirm the repository is public.
 2. The log names a live app URL.
 3. The stack includes Convex and at least one other Build Break partner.
+4. The app is new for Build Break (started on or after December 14, 2026). If
+   commits predate `2026-12-14`, report `warning` with the earliest commit date
+   and remind the user that Build Break requires a new app.
 
 Then report one more line that never blocks a submission: whether
 `hackathon.md` is committed. If it is not, write `not committed yet` and tell

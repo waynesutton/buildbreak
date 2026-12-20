@@ -6,25 +6,25 @@ https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/
 Use the id in the `Partner stack` field of `hackathon.md` and the name in the
 `Partner evidence` section. The ids match the choices on the Build Break submit form.
 
-| id | Partner | Site |
-|---|---|---|
-| convex | Convex | https://www.convex.dev |
-| workos | WorkOS | https://workos.com |
-| firecrawl | Firecrawl | https://firecrawl.dev |
-| daytona | Daytona | https://daytona.io |
-| treg | Treg | https://treg.to |
-| photon | Photon | https://photon.codes |
-| composio | Composio | https://composio.dev |
-| mastra | Mastra | https://mastra.ai |
-| assemblyai | AssemblyAI | https://www.assemblyai.com |
-| revyl | Revyl | https://revyl.com |
-| supermemory | Supermemory | https://supermemory.ai |
-| entire | Entire | https://entire.com |
-| sentry | Sentry | https://sentry.io |
-| instabox | Instabox | https://instabox.sh |
-| hedra | Hedra | https://www.hedra.com |
-| anchorbrowser | Anchor Browser | https://anchorbrowser.io |
-| gitcafe | Git Cafe | https://git.cafe/ |
+| id | Partner | Site | Docs | Agent docs |
+|---|---|---|---|---|
+| convex | Convex | https://www.convex.dev | https://docs.convex.dev | https://docs.convex.dev/ai/overview |
+| workos | WorkOS | https://workos.com | https://workos.com/docs | https://workos.com/docs/agent.txt |
+| firecrawl | Firecrawl | https://firecrawl.dev | https://docs.firecrawl.dev | https://docs.firecrawl.dev/ai-onboarding |
+| daytona | Daytona | https://daytona.io | https://www.daytona.io/docs | https://www.daytona.io/docs/en/agent-skills |
+| treg | Treg | https://treg.to | https://treg.to/docs | https://treg.to/skill.md |
+| photon | Photon | https://photon.codes | https://photon.codes/docs | https://photon.codes/docs/skill.md |
+| composio | Composio | https://composio.dev | https://docs.composio.dev | https://docs.composio.dev/docs/agent-setup |
+| mastra | Mastra | https://mastra.ai | https://mastra.ai/docs | https://mastra.ai/docs/develop |
+| assemblyai | AssemblyAI | https://www.assemblyai.com | https://www.assemblyai.com/docs | https://www.assemblyai.com/docs/coding-agent-prompts |
+| revyl | Revyl | https://revyl.com | https://docs.revyl.com | https://docs.revyl.com/agents/skills |
+| supermemory | Supermemory | https://supermemory.ai | https://supermemory.ai/docs | https://supermemory.ai/docs/agents-and-mcp |
+| entire | Entire | https://entire.com | https://docs.entire.com | https://docs.entire.com/learn/skills-overview |
+| sentry | Sentry | https://sentry.io | https://docs.sentry.io | https://docs.sentry.io/ai/agent-setup/get-started |
+| instabox | Instabox | https://instabox.sh | https://instabox.sh/docs | https://instabox.sh/llms.txt |
+| hedra | Hedra | https://www.hedra.com | https://www.hedra.com/docs | https://www.hedra.com/docs/llms.txt |
+| anchorbrowser | Anchor Browser | https://anchorbrowser.io | https://docs.anchorbrowser.io/ | https://docs.anchorbrowser.io/skill.md |
+| gitcafe | Git Cafe | https://git.cafe/ | https://git.cafe/docs | https://git.cafe/docs/agent-workflows.md |
 
 ## Known signals
 
@@ -52,6 +52,11 @@ where to look. Source or config that uses it is the proof.
 - Packages: `@daytona/sdk`, `@daytonaio/sdk`
 - Environment variable names: `DAYTONA_API_KEY`
 
+### Treg
+
+- Environment variable names: `TREG_TOKEN`
+- API or MCP hosts: `treg.to/mcp`
+
 ### Photon
 
 - Packages: `spectrum-ts`, `@photon-ai/imessage-kit`, `@photon-ai/advanced-imessage-kit`
@@ -70,15 +75,44 @@ where to look. Source or config that uses it is the proof.
 - Packages: `assemblyai`
 - Environment variable names: `ASSEMBLYAI_API_KEY`
 
+### Revyl
+
+- Packages: `@revyl/verify`, `revyl-verify`
+- Files: `verify.config.ts`, `.revyl/`
+
 ### Supermemory
 
 - Packages: `supermemory`, `@supermemory/tools`
 - Environment variable names: `SUPERMEMORY_API_KEY`
 
+### Entire
+
+- Files: `.entire/settings.json`, `.entire/`
+
 ### Sentry
 
 - Packages: `@sentry/*`
 - Environment variable names: `SENTRY_DSN`, `SENTRY_AUTH_TOKEN`
+
+### Instabox
+
+- Environment variable names: `INSTABOX_API_KEY`
+- API or MCP hosts: `api.instabox.sh`
+
+### Hedra
+
+- Environment variable names: `HEDRA_API_KEY`
+- API or MCP hosts: `api.hedra.com`
+
+### Anchor Browser
+
+- Packages: `anchorbrowser`
+- Environment variable names: `ANCHORBROWSER_API_KEY`
+- API or MCP hosts: `api.anchorbrowser.io`
+
+### Git Cafe
+
+- API or MCP hosts: `git.cafe/mcp`, `git.cafe`
 
 ## Partners without known signals
 

@@ -41,6 +41,10 @@ Hosted by [Convex](https://www.convex.dev), with:
 - [Supermemory](https://supermemory.ai)
 - [Entire](https://entire.com)
 - [Sentry](https://sentry.io)
+- [Instabox](https://instabox.sh)
+- [Hedra](https://www.hedra.com)
+- [Anchor Browser](https://anchorbrowser.io)
+- [Git Cafe](https://git.cafe/)
 
 ## Skill
 

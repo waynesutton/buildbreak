@@ -22,6 +22,10 @@
     "packages": ["@daytona/sdk", "@daytonaio/sdk"],
     "env": ["DAYTONA_API_KEY"]
   },
+  "treg": {
+    "env": ["TREG_TOKEN"],
+    "hosts": ["treg.to/mcp"]
+  },
   "photon": {
     "packages": ["spectrum-ts", "@photon-ai/imessage-kit", "@photon-ai/advanced-imessage-kit"]
   },
@@ -36,12 +40,35 @@
     "packages": ["assemblyai"],
     "env": ["ASSEMBLYAI_API_KEY"]
   },
+  "revyl": {
+    "packages": ["@revyl/verify", "revyl-verify"],
+    "files": ["verify.config.ts", ".revyl/"]
+  },
   "supermemory": {
     "packages": ["supermemory", "@supermemory/tools"],
     "env": ["SUPERMEMORY_API_KEY"]
   },
+  "entire": {
+    "files": [".entire/settings.json", ".entire/"]
+  },
   "sentry": {
     "packages": ["@sentry/*"],
     "env": ["SENTRY_DSN", "SENTRY_AUTH_TOKEN"]
+  },
+  "instabox": {
+    "env": ["INSTABOX_API_KEY"],
+    "hosts": ["api.instabox.sh"]
+  },
+  "hedra": {
+    "env": ["HEDRA_API_KEY"],
+    "hosts": ["api.hedra.com"]
+  },
+  "anchorbrowser": {
+    "packages": ["anchorbrowser"],
+    "env": ["ANCHORBROWSER_API_KEY"],
+    "hosts": ["api.anchorbrowser.io"]
+  },
+  "gitcafe": {
+    "hosts": ["git.cafe/mcp", "git.cafe"]
   }
 }
