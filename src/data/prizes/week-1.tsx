@@ -54,11 +54,8 @@ export default function WeekOne(props: PrizePreviewProps) {
       offers={offers}
       participantCredits={
         <>
-          Daytona, Anchor Browser and Photon are providing credits to all participants. Claim Photon's $100 by signing up at{" "}
-          <a href="https://app.beta.photon.codes/" target="_blank" rel="noreferrer">
-            app.beta.photon.codes
-          </a>
-          . Daytona and Anchor Browser will send their credits soon.
+          Daytona, Anchor Browser and Photon are providing credits to all participants. Daytona and
+          Anchor Browser will send their credits soon.
         </>
       }
     />
