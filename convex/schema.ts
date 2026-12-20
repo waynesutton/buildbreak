@@ -47,6 +47,7 @@ export default defineSchema({
     teammateEmail: v.optional(v.string()),
     // Partner ids the builder says the app uses, from the homepage partner list.
     stack: v.optional(v.array(v.string())),
+    rejectionReason: v.optional(v.string()),
     status: v.union(
       v.literal("pending"),
       v.literal("approved"),

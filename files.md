@@ -53,6 +53,7 @@
 - `revyl.svg` monochrome white Revyl logo
 
 ## prds/
+- `admin-submission-filters.md` weekly filters, private rejection reasons and verification scope
 - `week-1-revyl.md` Week 1 discount and participant credit checks
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
 - `admin-user-search.md` admin search fields, role filter, privacy boundaries and checks
@@ -65,7 +66,7 @@
 - `auth.ts` GitHub and Google OAuth sign-in, session refresh, and sign-out wiring with exact `SITE_URL` redirect allowlist
 - `users.ts` `createUser` and `onSignIn` internal callbacks, `userContacts` email sync, `ADMIN_EMAILS` bootstrap, and `me` query
 - `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved-only `listByWeek`
-- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and submission review/winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
+- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
 - `schema.ts` defines `signups`, auth and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
@@ -105,7 +106,7 @@
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
 - `GalleryPages.tsx` public `/gallery`, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, and private `/profile` page
-- `AdminPage.tsx` admin-only `/admin` review queue for approving submissions, picking weekly and grand winners, and granting judge admin access
+- `AdminPage.tsx` admin-only `/admin` weekly status filters, rejection reason search and editing, winner picks and judge access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview

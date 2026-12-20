@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Admins can filter weekly submissions by status and add, edit or search private rejection reasons.
+
 - Photon joins the Week 1 prizes: $100 in credits for every builder, plus $300 for the winning team. Builders claim the $100 by signing up at app.beta.photon.codes, linked from the Participant credits note and the FAQ.
 - Wayne Sutton (Convex) joins the judges. The homepage and agent feeds list judges alphabetically by first name.
 - Week 1 includes $100 off Revyl’s Pro plan per organization. Only Daytona and Anchor Browser will send credits to all participants soon.

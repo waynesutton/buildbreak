@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
@@ -77,7 +77,16 @@ function AdminBody() {
   );
 }
 
+const filters = [
+  ["all", "All"],
+  ["pending", "Review"],
+  ["approved", "Approved"],
+  ["rejected", "Rejected"],
+] as const;
+
 function AdminSubmissions() {
+  const [filter, setFilter] = useState<SubmissionStatus | "all">("all");
+  const [search, setSearch] = useState("");
   const windows = useQuery(weekWindowsRef, {});
   const [picked, setPicked] = useState<string | null>(null);
   const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
@@ -111,7 +120,11 @@ function AdminSubmissions() {
     );
   }
 
-  const pending = rows?.filter((r) => r.status === "pending").length ?? 0;
+  const term = search.trim().toLowerCase();
+  const visible = rows?.filter((row) => {
+    if (filter !== "all" && row.status !== filter) return false;
+    return filter !== "rejected" || !term || row.rejectionReason?.toLowerCase().includes(term);
+  });
 
   return (
     <>
@@ -123,7 +136,11 @@ function AdminSubmissions() {
             role="tab"
             aria-selected={week.id === weekId}
             className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
-            onClick={() => setPicked(week.id)}
+            onClick={() => {
+              setPicked(week.id);
+              setSearch("");
+              setError(null);
+            }}
           >
             {week.label}
           </button>
@@ -134,15 +151,49 @@ function AdminSubmissions() {
 
       {rows === undefined ? (
         <LoadingLine />
-      ) : rows.length === 0 ? (
-        <p className="sub-empty">No submissions for {weekLabel(weekId)} yet.</p>
       ) : (
         <>
-          <p className="auth-muted">
-            {rows.length} submitted, {pending} waiting for review
-          </p>
+          <div className="week-tabs" role="group" aria-label="Submission status">
+            {filters.map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                aria-pressed={filter === key}
+                className={"week-tab" + (filter === key ? " week-tab-active" : "")}
+                onClick={() => {
+                  setFilter(key);
+                  setSearch("");
+                  setError(null);
+                }}
+              >
+                {label} {key === "all" ? rows.length : rows.filter((row) => row.status === key).length}
+              </button>
+            ))}
+          </div>
+          {rows.length === 300 && (
+            <p className="auth-muted">Counts and filters cover the newest 300 submissions.</p>
+          )}
+          {filter === "rejected" && (
+            <label className="field-group">
+              <span className="field-label">Search rejection reasons</span>
+              <input
+                type="search"
+                className="field-input"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+            </label>
+          )}
+          {!visible?.length && (
+            <p className="sub-empty" role="status">
+              {term ? "No matching rejection reasons."
+                : !rows.length ? `No submissions for ${weekLabel(weekId)} yet.`
+                : filter === "pending" ? "No submissions waiting for review."
+                : `No ${filter} submissions for ${weekLabel(weekId)}.`}
+            </p>
+          )}
           <ul className="admin-list">
-            {rows.map((row) => (
+            {visible?.map((row) => (
               <li key={row.id} className="admin-row">
                 {row.screenshotUrl ? (
                   <img className="admin-shot" src={row.screenshotUrl} alt="" loading="lazy" />
@@ -204,35 +255,37 @@ function AdminSubmissions() {
                     Built with: {row.stack.length > 0 ? stackNames(row.stack).join(", ") : "not given"}
                   </p>
                   <p className="auth-muted">updated {formatDate(row.updatedAt)}</p>
-                  <div className="admin-actions">
-                    {statusButton(row, "approved", "Approve")}
-                    {statusButton(row, "rejected", "Reject")}
+                  <ReviewActions key={row.status} row={row} approve={statusButton(row, "approved", "Approve")}>
                     {statusButton(row, "pending", "Back to review")}
-                    <button
-                      type="button"
-                      className="auth-button"
-                      aria-pressed={row.weeklyWinner}
-                      onClick={() =>
-                        void run(() =>
-                          setWinner({ id: row.id, kind: "weekly", value: !row.weeklyWinner }),
-                        )
-                      }
-                    >
-                      {row.weeklyWinner ? "Clear weekly winner" : "Pick as weekly winner"}
-                    </button>
-                    <button
-                      type="button"
-                      className="auth-button"
-                      aria-pressed={row.grandWinner}
-                      onClick={() =>
-                        void run(() =>
-                          setWinner({ id: row.id, kind: "grand", value: !row.grandWinner }),
-                        )
-                      }
-                    >
-                      {row.grandWinner ? "Clear grand prize" : "Pick for grand prize"}
-                    </button>
-                  </div>
+                    {(row.status === "approved" || row.weeklyWinner) && (
+                      <button
+                        type="button"
+                        className="auth-button"
+                        aria-pressed={row.weeklyWinner}
+                        onClick={() =>
+                          void run(() =>
+                            setWinner({ id: row.id, kind: "weekly", value: !row.weeklyWinner }),
+                          )
+                        }
+                      >
+                        {row.weeklyWinner ? "Clear weekly winner" : "Pick as weekly winner"}
+                      </button>
+                    )}
+                    {(row.status === "approved" || row.grandWinner) && (
+                      <button
+                        type="button"
+                        className="auth-button"
+                        aria-pressed={row.grandWinner}
+                        onClick={() =>
+                          void run(() =>
+                            setWinner({ id: row.id, kind: "grand", value: !row.grandWinner }),
+                          )
+                        }
+                      >
+                        {row.grandWinner ? "Clear grand prize" : "Pick for grand prize"}
+                      </button>
+                    )}
+                  </ReviewActions>
                 </div>
               </li>
             ))}
@@ -240,6 +293,86 @@ function AdminSubmissions() {
         </>
       )}
     </>
+  );
+}
+
+function ReviewActions({ row, approve, children }: {
+  row: AdminSubmission;
+  approve: ReactNode;
+  children: ReactNode;
+}) {
+  const setStatus = useMutation(adminSetSubmissionStatusRef);
+  const [editing, setEditing] = useState(false);
+  const [reason, setReason] = useState(row.rejectionReason ?? "");
+  const [saving, setSaving] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const rejected = row.status === "rejected";
+
+  async function save() {
+    setSaving(true);
+    setFailed(false);
+    try {
+      await setStatus({ id: row.id, status: "rejected", rejectionReason: reason.trim() });
+      setEditing(false);
+    } catch {
+      setFailed(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  if (!editing) {
+    return (
+      <>
+        {rejected && (
+          <p className="auth-muted">
+            <strong>Why rejected</strong> · {row.rejectionReason || "No reason recorded."}
+          </p>
+        )}
+        <div className="admin-actions">
+          {approve}
+          <button
+            className="auth-button"
+            type="button"
+            onClick={() => {
+              setReason(row.rejectionReason ?? "");
+              setFailed(false);
+              setEditing(true);
+            }}
+          >
+            {rejected ? (row.rejectionReason ? "Edit reason" : "Add reason") : "Reject"}
+          </button>
+          {children}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
+      <label className="field-group">
+        <span className="field-label">Why rejected · Admins only · {reason.length}/500</span>
+        <textarea
+          className="field-input field-textarea"
+          rows={3}
+          autoFocus
+          required
+          maxLength={500}
+          disabled={saving}
+          value={reason}
+          onChange={(event) => setReason(event.target.value)}
+        />
+      </label>
+      {failed && <p className="form-error" role="alert">Couldn’t save the reason. Try again.</p>}
+      <div className="admin-actions">
+        <button className="auth-button" disabled={saving || !reason.trim()} type="submit">
+          {saving ? "Saving…" : rejected ? "Save reason" : "Confirm rejection"}
+        </button>
+        <button className="auth-button" disabled={saving} type="button" onClick={() => setEditing(false)}>
+          Cancel
+        </button>
+      </div>
+    </form>
   );
 }
 

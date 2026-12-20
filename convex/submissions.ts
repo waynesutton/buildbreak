@@ -235,6 +235,7 @@ export const upsertMySubmission = mutation({
       // An edit goes back to review, and a pick needs an approved entry, so clear picks too.
       await ctx.db.patch("submissions", existing._id, {
         ...fields,
+        rejectionReason: undefined,
         weeklyWinner: false,
         grandWinner: false,
       });
@@ -408,7 +409,10 @@ export const setStatus = internalMutation({
   args: { id: v.id("submissions"), status: statusValidator },
   returns: v.null(),
   handler: async (ctx, args) => {
-    await ctx.db.patch("submissions", args.id, { status: args.status });
+    await ctx.db.patch("submissions", args.id, {
+      status: args.status,
+      ...(args.status !== "rejected" && { rejectionReason: undefined }),
+    });
     return null;
   },
 });

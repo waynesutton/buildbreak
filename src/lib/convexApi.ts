@@ -293,6 +293,7 @@ export type AdminSubmission = {
   stack: Array<string>;
   screenshotUrl: string | null;
   status: SubmissionStatus;
+  rejectionReason?: string;
   weeklyWinner: boolean;
   grandWinner: boolean;
   builderName: string;
@@ -321,7 +322,7 @@ export const adminListSubmissionsRef = makeFunctionReference<
 
 export const adminSetSubmissionStatusRef = makeFunctionReference<
   "mutation",
-  { id: string; status: SubmissionStatus },
+  { id: string; status: SubmissionStatus; rejectionReason?: string },
   null
 >("admin:setSubmissionStatus");
 

@@ -6,6 +6,8 @@
 
 ## Completed
 
+- [x] 2026-12-20 21:03 UTC Filter weekly admin submissions and record private rejection reasons. See `prds/admin-submission-filters.md`. Updated `AdminPage.tsx`, `convexApi.ts`, `admin.ts`, `schema.ts` and `submissions.ts`. Verified: app and Convex type checks, Vite build, local BrowserBear interactions and mocked admin handler checks.
+
 - [x] 2026-12-20 20:20 UTC Add Wayne Sutton to the judges and sort the roster by first name. Verified the build, type check, portrait and X link in the local preview.
 
 - [x] 2026-12-20 03:11 UTC Add Revyl beside Git Cafe and clarify participant credits in Week 1. `prds/week-1-revyl.md`. `src/data/prizes/week-1.tsx`, `src/components/PrizeCards.tsx`. Verified: `npm run typecheck`, `npm run build` and BrowserBear checks for placement, pricing link and credit copy.

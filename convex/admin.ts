@@ -160,6 +160,7 @@ export const listSubmissions = query({
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
       status: statusValidator,
+      rejectionReason: v.optional(v.string()),
       weeklyWinner: v.boolean(),
       grandWinner: v.boolean(),
       builderName: v.string(),
@@ -194,6 +195,7 @@ export const listSubmissions = query({
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
           status: row.status,
+          rejectionReason: row.rejectionReason,
           weeklyWinner: row.weeklyWinner === true,
           grandWinner: row.grandWinner === true,
           builderName: builder?.name ?? "Builder",
@@ -208,13 +210,22 @@ export const listSubmissions = query({
 
 /** Approves or rejects a submission. Approved ones show in the public gallery. */
 export const setSubmissionStatus = mutation({
-  args: { id: v.id("submissions"), status: statusValidator },
+  args: {
+    id: v.id("submissions"),
+    status: statusValidator,
+    rejectionReason: v.optional(v.string()),
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
     await requireAdmin(ctx);
     const row = await ctx.db.get("submissions", args.id);
     if (row === null) throw new Error("That submission no longer exists.");
-    await ctx.db.patch("submissions", args.id, { status: args.status });
+    const rejectionReason = args.status === "rejected" ? args.rejectionReason?.trim() : undefined;
+    if (args.status === "rejected" && (!rejectionReason || rejectionReason.length > 500)) {
+      throw new Error("Enter a rejection reason of 1 to 500 characters.");
+    }
+    if (row.status === args.status && row.rejectionReason === rejectionReason) return null;
+    await ctx.db.patch("submissions", args.id, { status: args.status, rejectionReason });
     return null;
   },
 });
