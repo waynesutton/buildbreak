@@ -112,9 +112,33 @@ a {
 .hero-left {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-5);
   padding-top: 2px;
   min-width: 0;
+}
+
+.hero-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-brand .wordmark-wrap {
+  width: 56%;
+}
+
+.hero-prize {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 39%;
+  font: 700 16px/1.2 var(--font-mono);
+}
+
+.hero-prize svg {
+  width: 100%;
+  color: var(--star-gold);
 }
 
 .wordmark-wrap {
@@ -242,19 +266,6 @@ a {
   line-height: 1.5;
   color: var(--ink-primary);
   max-width: 600px;
-}
-
-.hero-line {
-  display: block;
-}
-
-.hero-line + .hero-line {
-  margin-top: 6px;
-}
-
-.hero-copy strong {
-  color: var(--ink-primary);
-  font-weight: 600;
 }
 
 /* Right signup card */
@@ -854,6 +865,23 @@ a.partner-tile:focus-visible {
 }
 
 @media (max-width: 520px) {
+  .hero-left {
+    gap: var(--space-4);
+  }
+
+  .hero-prize {
+    gap: var(--space-2);
+    font-size: 14px;
+  }
+
+  .hero-left .date-range {
+    font-size: clamp(14px, 4.55vw, 17px);
+  }
+
+  .hero-copy {
+    font-size: 16px;
+  }
+
   .judge { gap: 8px; padding: 11px 0; font-size: 14px; }
   .judge svg, .judge-photo { width: 36px; height: 36px; }
   .judge-handle, .judge-company { font-size: 11px; }

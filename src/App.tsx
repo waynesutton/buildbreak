@@ -13,7 +13,6 @@ import { Starfield } from "./components/Starfield";
 import { StarterPrompt } from "./components/StarterPrompt";
 import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
-import { HERO_LINES } from "./data/schedule";
 import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
 
@@ -119,12 +118,23 @@ export function App({ convexConnected }: AppProps) {
         ) : null}
         <section className="hero-grid" aria-label="Build Break overview and how to enter">
           <div className="hero-left">
-            <BuildBreakWordmark />
+            <div className="hero-brand">
+              <BuildBreakWordmark />
+              <div className="hero-prize">
+                <svg viewBox="0 0 39 7" role="img" aria-label="Over $20,000" fill="currentColor">
+                  <path d="M3 0h1v1h3v1H2v1h4v1h1v1H6v1H4v1H3V6H0V5h5V4H1V3H0V2h1V1h2Z" />
+                  <path d="M9 0h5v1h1v2h-2v1h-2v1h-1v1h5v1H8V5h1V4h2V3h2V1h-3v1H8V1h1Z" />
+                  <path fillRule="evenodd" d="M17 0h5v1h1v5h-1v1h-5V6h-1V1h1ZM18 1v5h3V1Z" />
+                  <path d="M24 0h2v3h1V2h1V1h1V0h2v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-2V6h-1V5h-1V4h-1v3h-2Z" />
+                  <path d="M35 1h1v2h3v1h-3v2h-1V4h-3V3h3Z" />
+                </svg>
+                in prizes
+              </div>
+            </div>
             <Countdown />
             <p className="hero-copy">
-              {HERO_LINES.map((line) => (
-                <span key={line} className="hero-line">{line}</span>
-              ))}
+              Build with Convex and our partners in a five-week virtual event open to builders
+              everywhere. A new prize unlocks every Monday.
             </p>
           </div>
 
