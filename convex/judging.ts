@@ -119,6 +119,16 @@ export const getWeekJudgingData = query({
         count: v.number(),
         myVote: v.boolean(),
         myNote: v.union(v.string(), v.null()),
+        voters: v.array(
+          v.object({
+            judgeId: v.id("users"),
+            name: v.string(),
+            isYou: v.boolean(),
+            votedAt: v.number(),
+            note: v.union(v.string(), v.null()),
+          }),
+        ),
+        // Same notes as in voters. Admin tabs opened before voters existed still read this.
         notes: v.array(
           v.object({
             judgeName: v.string(),
@@ -180,16 +190,22 @@ export const getWeekJudgingData = query({
       redFlags: row.redFlags ?? [],
     }));
 
-    // Group judge votes by submission and resolve judge names for any notes.
+    // Group judge votes by submission, with who cast each one.
     const judgeNameCache = new Map<Id<"users">, string>();
     const grouped = new Map<
       Id<"submissions">,
-      { count: number; myVote: boolean; myNote: string | null; notes: Array<{ judgeName: string; note: string }> }
+      {
+        count: number;
+        myVote: boolean;
+        myNote: string | null;
+        voters: Array<{ judgeId: Id<"users">; name: string; isYou: boolean; votedAt: number; note: string | null }>;
+        notes: Array<{ judgeName: string; note: string }>;
+      }
     >();
     for (const vote of voteRows) {
       let entry = grouped.get(vote.submissionId);
       if (!entry) {
-        entry = { count: 0, myVote: false, myNote: null, notes: [] };
+        entry = { count: 0, myVote: false, myNote: null, voters: [], notes: [] };
         grouped.set(vote.submissionId, entry);
       }
       entry.count += 1;
@@ -197,15 +213,22 @@ export const getWeekJudgingData = query({
         entry.myVote = true;
         entry.myNote = vote.note ?? null;
       }
-      if (vote.note && vote.note.trim().length > 0) {
-        let judgeName = judgeNameCache.get(vote.judgeUserId);
-        if (!judgeName) {
-          const judge = await ctx.db.get("users", vote.judgeUserId);
-          judgeName = judge?.name ?? "Judge";
-          judgeNameCache.set(vote.judgeUserId, judgeName);
-        }
-        entry.notes.push({ judgeName, note: vote.note.trim() });
+      let judgeName = judgeNameCache.get(vote.judgeUserId);
+      if (!judgeName) {
+        const judge = await ctx.db.get("users", vote.judgeUserId);
+        judgeName = judge?.name ?? "Judge";
+        judgeNameCache.set(vote.judgeUserId, judgeName);
       }
+      const note = vote.note?.trim() || null;
+      entry.voters.push({
+        judgeId: vote.judgeUserId,
+        name: judgeName,
+        isYou: vote.judgeUserId === adminId,
+        // updatedAt moves when a note is edited. This is when the vote was cast.
+        votedAt: vote._creationTime,
+        note,
+      });
+      if (note) entry.notes.push({ judgeName, note });
     }
 
     return {

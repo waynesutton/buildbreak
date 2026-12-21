@@ -30,6 +30,7 @@ import { buildLogUrl, contactRows } from "./AdminSubmissionDetail";
 import {
   Button,
   Checkbox,
+  Columns,
   Confirm,
   Detail,
   Empty,
@@ -322,8 +323,8 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
         </div>
       }
     >
-      <div className="adm-cols">
-        <div className="adm-col">
+      <Columns>
+        <>
           {composing && canEmail ? <WinnerEmailComposer slotKey={slot.slotKey} winner={winner} /> : null}
           <Section title="Prize steps">
             <div className="adm-checks">
@@ -386,8 +387,8 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
               ) : null}
             </div>
           </Section>
-        </div>
-        <div className="adm-col">
+        </>
+        <>
           <Section title="Builder"><Facts rows={contactRows(winner)} /></Section>
           <Section title="Stack">
             <Facts
@@ -419,8 +420,8 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
               ) : null}
             </div>
           </Section>
-        </div>
-      </div>
+        </>
+      </Columns>
     </Detail>
   );
 }

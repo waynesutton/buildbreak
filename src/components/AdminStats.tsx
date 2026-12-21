@@ -4,6 +4,7 @@ import { useQuery } from "convex/react";
 import { getStatsRef, type BreakdownItem, type StatsRange, type StatsResponse } from "../lib/convexApi";
 import { countryLabel } from "../lib/geo";
 import { cx, Loading, PageBar, plural, Section, Status } from "./AdminUi";
+import { Resizer } from "./AdminResizer";
 import { CobeGlobe } from "./CobeGlobe";
 
 const RANGE_OPTIONS: Array<{ value: StatsRange; label: string }> = [
@@ -161,7 +162,8 @@ export function AdminStats() {
             <Breakdown title="Countries" unit="views" items={stats.countries} empty="No countries yet." format={countryLabel} />
           </div>
         </div>
-        <Section title="Online now">
+        <Resizer pane="traffic" label="Online now width" at="after" />
+        <Section level="h2" title="Online now">
           <CobeGlobe nodes={stats.liveNodes} />
           {stats.liveNodes.length === 0 ? (
             <p className="adm-muted">Nobody is on the site right now.</p>
@@ -189,6 +191,7 @@ function TrafficChart({ bars, range }: { bars: StatsResponse["timeline"]; range:
   const top = axisTop(Math.max(...bars.map((bar) => bar.pageviews), 0));
   return (
     <Section
+      level="h2"
       title="Traffic"
       action={
         <div className="adm-legend">
@@ -257,7 +260,7 @@ function Breakdown({ title, unit, items, empty, format }: {
 }) {
   const max = Math.max(...items.map((item) => item.count), 1);
   return (
-    <Section title={title} action={<span className="adm-muted">{unit}</span>}>
+    <Section level="h2" title={title} action={<span className="adm-muted">{unit}</span>}>
       {items.length === 0 ? <p className="adm-muted">{empty}</p> : (
         <ul className="adm-breakdown">
           {items.map((item) => (

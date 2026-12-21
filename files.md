@@ -4,6 +4,8 @@
 
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-judge-votes.ts` checks voter names, notes, vote times and admin-only access with Bun and convex-test.
+- `scripts/test-ai-text.ts` checks AI review text limits and old cut text with Bun or Node 24.
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
@@ -108,6 +110,9 @@
 ## src/lib/
 - `convexApi.ts` typed Convex function references (auth, users, submissions, admin, signups, and analytics) and deployment URL resolver
 - `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
+- `useStored.ts` one setting saved in this browser
+- `useMedia.ts` media query hook and the shared phone query
+- `useKeepFocus.ts` returns keyboard focus after saves, confirm steps and decisions in the admin
 - `adminRanking.ts` shared places for the AI and judge rankings in Admin > Submissions
 - `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
@@ -138,6 +143,7 @@
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
 - `AdminEmail.tsx` super admin Email section: weekly prize and perks emails, welcome email and backfill, perks editor and delivery log
 - `AdminPage.tsx` `/admin` access gate and section switch, loaded only on that page
+- `AdminResizer.tsx` drag handles, pane limits and saved widths for the admin
 - `AdminShell.tsx` admin sidebar, phone tabs, light and dark theme, account menu and the `ADMIN_NAV` list
 - `AdminUi.tsx` shared admin parts: buttons, fields, status, confirm, split list, record, drawer, toasts and unsaved drafts
 - `AdminSubmissions.tsx` weekly review queue, AI ranking and judge ranking as an inbox or table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
@@ -169,4 +175,5 @@
 - `references/log-format.md` the `hackathon.md` format, based on the Convex hackathon skill with a Partner stack field and a Partner evidence section
 - `references/partners.md` generated partner list and detection signals, do not edit by hand
 
+- `aiText.ts` fits AI review text to a limit on a full sentence or word, and tidies text older scans cut
 `scripts/generate-site-artifacts.mjs` copies this folder to `public/skills/buildbreak/` and builds `partners.md` from `src/data/site-content.json` and `src/data/partner-signals.json` (package and env var names per partner id).

@@ -38,9 +38,11 @@ import {
   type JudgeVoteSummary,
   type SubmissionStatus,
 } from "../lib/convexApi";
+import { mendCut } from "../../convex/aiText";
 import { ordinal, type Place, rankPlaces } from "../lib/adminRanking";
 import type { AdminRank } from "../lib/useAdminLocation";
-import { useStored } from "./AdminShell";
+import { PHONE, useMedia } from "../lib/useMedia";
+import { useStored } from "../lib/useStored";
 import { type AiPick, SubmissionDetail } from "./AdminSubmissionDetail";
 import {
   Button,
@@ -53,12 +55,14 @@ import {
   Loading,
   PageBar,
   PageTabs,
+  PhoneTools,
   plural,
   SearchField,
   Segmented,
   Split,
   Status,
   Switch,
+  cx,
   type Tone,
   useRun,
   useToast,
@@ -135,13 +139,17 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
   const [sort, setSort] = useState<Sort>("ai");
   const [search, setSearch] = useState("");
   const [layout, setLayout] = useStored("bb-admin-layout", "split");
+  const [names, setNames] = useStored("bb-admin-voters", "on");
+  const [judgeChoice, setJudgeChoice] = useState("");
   const [shortcuts, setShortcuts] = useStored("bb-admin-shortcuts", "on");
   const [closed, setClosed] = useState<ReadonlySet<string>>(new Set(["rejected"]));
+  const phone = useMedia(PHONE);
   const toast = useToast();
   const { run, error, busy, setError } = useRun();
   const page = useRef<HTMLDivElement>(null);
   const itemNow = useRef(item);
   itemNow.current = item;
+  const byKey = useRef(false);
 
   const windows = useQuery(weekWindowsRef, {});
   const now = useWeekClock(windows);
@@ -164,14 +172,29 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
   const reviews = useMemo(() => new Map((judging?.reviews ?? []).map((r) => [r.submissionId, r])), [judging]);
   const votes = useMemo(() => new Map((judging?.votes ?? []).map((v) => [v.submissionId, v])), [judging]);
 
+  // Everyone who voted this week, for the Judge ranking's filter.
+  const judges = useMemo(() => {
+    const found = new Map<string, { id: string; name: string; votes: number }>();
+    for (const { voters } of votes.values()) {
+      for (const { judgeId, name, isYou } of voters) {
+        const judge = found.get(judgeId) ?? { id: judgeId, name: isYou ? `${name} (you)` : name, votes: 0 };
+        found.set(judgeId, { ...judge, votes: judge.votes + 1 });
+      }
+    }
+    return [...found.values()].sort((a, b) => a.name.localeCompare(b.name));
+  }, [votes]);
+  const judge = rank === "judges" ? judges.find((entry) => entry.id === judgeChoice) : undefined;
+  const judgeId = judge?.id;
+  const showNames = rank === "judges" && names === "on";
+
   const term = search.trim().toLowerCase();
   const visible = useMemo(() => {
     const score = (row: AdminSubmission) =>
       sort === "ai" ? (reviews.get(row.id)?.overallScore ?? -1) : sort === "votes" ? (votes.get(row.id)?.count ?? 0) : 0;
     return (rows ?? [])
-      .filter((row) => (rank || matches(row, filter)) && (!term || found(row, term)))
+      .filter((row) => (rank || matches(row, filter)) && (!judgeId || votes.get(row.id)?.voters.some((voter) => voter.judgeId === judgeId)) && (!term || found(row, term)))
       .sort((a, b) => score(b) - score(a) || b.updatedAt - a.updatedAt);
-  }, [rows, reviews, votes, rank, filter, sort, term]);
+  }, [rows, reviews, votes, rank, judgeId, filter, sort, term]);
 
   // Places come from the whole week, so a search never changes them. Each uses its own signal only.
   const places = useMemo(() => {
@@ -188,7 +211,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
     : STAGES.map((stage) => ({ key: stage, ...STAGE[stage], rows: visible.filter((row) => stageOf(row) === stage) }));
   const listed = rank ? groups.flatMap((group) => group.rows) : visible;
   // One filter or a search shows its matches even if that group was folded.
-  const isOpen = (key: string) => !closed.has(key) || (!rank && filter !== "all") || term !== "";
+  const isOpen = (key: string) => !closed.has(key) || judge !== undefined || (!rank && filter !== "all") || term !== "";
   const order = split ? groups.flatMap((group) => (isOpen(group.key) ? group.rows : [])) : listed;
   const picked = item ? rows?.find((row) => row.id === item) : undefined;
   const active = picked ?? (split ? (order[0] ?? listed[0]) : undefined);
@@ -198,7 +221,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
     pickRow && judging?.summary
       ? {
           id: pickRow.id,
-          rationale: judging.summary.rationale,
+          rationale: judging.summary.rationale && mendCut(judging.summary.rationale),
           runnersUp: judging.summary.runnerUpIds.flatMap((id) => {
             const row = rows?.find((entry) => entry.id === id);
             return row ? [{ id, title: row.title, score: reviews.get(id)?.overallScore ?? null }] : [];
@@ -259,6 +282,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
       const next = order[order.findIndex((row) => row.id === active.id) + (key === "j" ? 1 : -1)];
       if (!next) return;
       event.preventDefault();
+      byKey.current = true;
       onItem(next.id);
     } else if (key === "a" && active.status !== "approved") {
       void decide(active, "approved");
@@ -278,8 +302,14 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
 
   const activeId = active?.id;
   useEffect(() => {
-    page.current?.querySelector(".adm-item[aria-current]")?.scrollIntoView({ block: "nearest" });
-  }, [activeId]);
+    // Back on a phone returns to where the list was, not to its first entry.
+    if (itemNow.current === null && phone) return;
+    const current = page.current?.querySelector<HTMLElement>(".adm-item[aria-current]");
+    current?.scrollIntoView({ block: "nearest" });
+    // J and K carry focus along, so a screen reader says each entry.
+    if (byKey.current) current?.focus({ preventScroll: true });
+    byKey.current = false;
+  }, [activeId, phone]);
 
   if (!windows || weekId === null) return <Loading />;
 
@@ -334,9 +364,68 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
       }
     >
       {term || (!rank && filter !== "all") ? (
-        <Button onClick={() => { setSearch(""); setFilter("all"); }}>Show all entries</Button>
+        <Button onClick={() => { setSearch(""); setFilter("all"); setJudgeChoice(""); }}>Show all entries</Button>
       ) : null}
     </Empty>
+  );
+
+  const tools = (
+    <>
+      {open && autoApprove !== undefined ? (
+        canConfigure ? (
+          <Switch
+            checked={autoApprove}
+            disabled={busy}
+            onChange={(enabled) =>
+              void run(() => setAutoApproval({ weekId, enabled }), {
+                done: enabled
+                  ? `Clean entries now go live by themselves in ${weekLabel(weekId)}`
+                  : "Auto-approve is off",
+              })
+            }
+          >
+            Auto-approve clean entries
+          </Switch>
+        ) : (
+          <span className="adm-muted">Auto-approve is {autoApprove ? "on" : "off"}</span>
+        )
+      ) : null}
+      {unchecked > 0 ? (
+        <Button
+          icon={ListChecks}
+          disabled={busy}
+          title="Runs the eligibility check on entries that don't have one"
+          onClick={() => void run(() => check({ weekId }), { done: "Eligibility checks started" })}
+        >
+          Check {plural(unchecked, "entry", "entries")}
+        </Button>
+      ) : null}
+      {(judging?.reviews.length ?? 0) > 0 ? (
+        <Button
+          icon={RefreshCw}
+          disabled={busy}
+          onClick={() => void run(() => regeneratePick({ weekId }), { done: "Refreshing the AI pick" })}
+        >
+          Refresh AI pick
+        </Button>
+      ) : null}
+      <Button
+        icon={ScanSearch}
+        disabled={busy || scanning > 0}
+        onClick={() =>
+          void run(async () => {
+            const { queued } = await startScan({ weekId });
+            toast(
+              queued > 0
+                ? `Queued ${plural(queued, "entry", "entries")} for AI scan`
+                : "Every entry is scanned. Refreshing the AI pick.",
+            );
+          })
+        }
+      >
+        {scanning > 0 ? `Scanning ${scanning}…` : "Run AI scan"}
+      </Button>
+    </>
   );
 
   return (
@@ -347,66 +436,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
         options={TABS}
         onChange={(tab) => onRank(tab === "queue" ? null : tab)}
       />
-      <PageBar
-        actions={
-          <>
-            {open && autoApprove !== undefined ? (
-              canConfigure ? (
-                <Switch
-                  checked={autoApprove}
-                  disabled={busy}
-                  onChange={(enabled) =>
-                    void run(() => setAutoApproval({ weekId, enabled }), {
-                      done: enabled
-                        ? `Clean entries now go live by themselves in ${weekLabel(weekId)}`
-                        : "Auto-approve is off",
-                    })
-                  }
-                >
-                  Auto-approve clean entries
-                </Switch>
-              ) : (
-                <span className="adm-muted">Auto-approve is {autoApprove ? "on" : "off"}</span>
-              )
-            ) : null}
-            {unchecked > 0 ? (
-              <Button
-                icon={ListChecks}
-                disabled={busy}
-                title="Runs the eligibility check on entries that don't have one"
-                onClick={() => void run(() => check({ weekId }), { done: "Eligibility checks started" })}
-              >
-                Check {plural(unchecked, "entry", "entries")}
-              </Button>
-            ) : null}
-            {(judging?.reviews.length ?? 0) > 0 ? (
-              <Button
-                icon={RefreshCw}
-                disabled={busy}
-                onClick={() => void run(() => regeneratePick({ weekId }), { done: "Refreshing the AI pick" })}
-              >
-                Refresh AI pick
-              </Button>
-            ) : null}
-            <Button
-              icon={ScanSearch}
-              disabled={busy || scanning > 0}
-              onClick={() =>
-                void run(async () => {
-                  const { queued } = await startScan({ weekId });
-                  toast(
-                    queued > 0
-                      ? `Queued ${plural(queued, "entry", "entries")} for AI scan`
-                      : "Every entry is scanned. Refreshing the AI pick.",
-                  );
-                })
-              }
-            >
-              {scanning > 0 ? `Scanning ${scanning}…` : "Run AI scan"}
-            </Button>
-          </>
-        }
-      >
+      <PageBar actions={phone ? <PhoneTools label="Week tools">{tools}</PhoneTools> : tools}>
         <Segmented
           label="Week"
           value={weekId}
@@ -430,8 +460,12 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
           <div className="adm-toolbar">
             {rank ? (
               <p className="adm-secondary">
-                {places[rank].size} of {plural(rows.length, "entry", "entries")}{" "}
-                {rank === "ai" ? "ranked by AI score" : "ranked by judge votes"}. Ties share a place.
+                {judge ? `${judge.name} voted for ${plural(judge.votes, "entry", "entries")}. Places count every judge.` : (
+                  <>
+                    {places[rank].size} of {plural(rows.length, "entry", "entries")}{" "}
+                    {rank === "ai" ? "ranked by AI score" : `ranked by votes from ${plural(judges.length, "judge")}`}. Ties share a place.
+                  </>
+                )}
               </p>
             ) : (
               <Segmented
@@ -441,8 +475,20 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                 onChange={setFilter}
               />
             )}
-            <div className="adm-toolbar-end">
+            <div className={cx("adm-toolbar-end", rank === "judges" && "adm-toolbar-judges")}>
               <SearchField label="App, builder or reason" value={search} onChange={setSearch} />
+              {rank === "judges" && judges.length > 0 ? (
+                <>
+                  <Switch checked={showNames} onChange={(on) => setNames(on ? "on" : "off")}>Show who voted</Switch>
+                  <label className="adm-sort">
+                    <span className="adm-sr">Votes from</span>
+                    <select className="adm-input" value={judgeId ?? ""} onChange={(event) => { setJudgeChoice(event.target.value); onItem(null); }}>
+                      <option value="">All judges</option>
+                      {judges.map(({ id, name, votes: cast }) => <option key={id} value={id}>{name}, {plural(cast, "vote")}</option>)}
+                    </select>
+                  </label>
+                </>
+              ) : null}
               {rank ? null : <label className="adm-sort">
                 <span className="adm-sr">Sort by</span>
                 <select className="adm-input" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
@@ -496,7 +542,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                               : <RowIcon row={row} isPick={row.id === pick?.id} />
                           }
                           title={row.title}
-                          meta={(rank ? rowNote(row, row.id === pick?.id) : "") + team(row)}
+                          meta={showNames ? votedBy(votes.get(row.id)) : (rank ? rowNote(row, row.id === pick?.id) : "") + team(row)}
                           right={
                             rank ? (
                               <RankScore
@@ -532,6 +578,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                 <SubmissionTable
                   rows={listed}
                   places={rank ? places[rank] : null}
+                  showNames={showNames}
                   reviews={reviews}
                   votes={votes}
                   sort={rank === "judges" ? "votes" : (rank ?? sort)}
@@ -581,6 +628,11 @@ function rankedGroups(
     },
     { key: "rejected", ...STAGE.rejected, rows: byPlace.filter((row) => row.status === "rejected") },
   ];
+}
+
+function votedBy(vote: JudgeVoteSummary | undefined) {
+  if (!vote?.voters.length) return "Nobody yet";
+  return <><span className="adm-sr">Votes from </span>{vote.voters.map((voter) => voter.name).join(", ")}</>;
 }
 
 function team(row: AdminSubmission): string {
@@ -680,10 +732,11 @@ function Stats({ rows, reviews, votes }: {
   );
 }
 
-function SubmissionTable({ rows, places, reviews, votes, sort, onSort, activeId, pickId, onSelect }: {
+function SubmissionTable({ rows, places, showNames, reviews, votes, sort, onSort, activeId, pickId, onSelect }: {
   rows: Array<AdminSubmission>;
   // Set in a ranking: numbers each row.
   places: ReadonlyMap<string, Place> | null;
+  showNames: boolean;
   reviews: Map<string, AiReview>;
   votes: Map<string, JudgeVoteSummary>;
   sort: Sort;
@@ -737,6 +790,7 @@ function SubmissionTable({ rows, places, reviews, votes, sort, onSort, activeId,
                       {row.builderName}
                       {row.weeklyWinner || row.grandWinner ? ", winner" : row.id === pickId ? ", AI pick" : ""}
                     </span>
+                    {showNames ? <span className="adm-secondary">{votedBy(votes.get(row.id))}</span> : null}
                   </span>
                 </span>
               </td>

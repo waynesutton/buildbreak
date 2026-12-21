@@ -49,6 +49,7 @@ import {
 import {
   Button,
   Checkbox,
+  Columns,
   Confirm,
   Detail,
   Empty,
@@ -320,13 +321,14 @@ function PreviewSection({ id, mode, dirty }: { id?: string; mode?: "welcome" | "
 
 function EmailColumns({ editor, preview }: { editor: ReactNode; preview: ReactNode }) {
   return (
-    <div className="adm-cols adm-cols-even">
-      <div className="adm-col">{editor}</div>
-      <div className="adm-col">{preview}</div>
-    </div>
+    <Columns even>
+      {editor}
+      {preview}
+    </Columns>
   );
 }
 
+const TEST_FIRST = <span className="adm-muted">Approve unlocks after a test.</span>;
 const PERKS_NOTE = <p className="adm-muted">Approved perks are added under the message.</p>;
 
 // ---------------------------------------------------------------------------
@@ -452,6 +454,7 @@ function CampaignDetail({ campaign, winners, reach, live, onBack }: {
               </Button>
             ) : null}
             {editable ? <Button variant="quiet" onClick={() => setConfirm("delete")}>Delete</Button> : null}
+            {status === "draft" && campaign.testedAt === null ? TEST_FIRST : null}
             {status === "sent" ? <span className="adm-muted">Sent emails are read only.</span> : null}
           </div>
         )}
@@ -614,6 +617,7 @@ function WelcomeDetail({ state, onBack }: { state: EmailState; onBack: () => voi
                 >
                   {welcome.testedAt === null ? "Send test to me" : "Send test again"}
                 </Button>
+                {!approved && welcome.testedAt === null ? TEST_FIRST : null}
               </div>
             </>
           )}
@@ -746,6 +750,7 @@ function BackfillDetail({ state, onBack }: { state: EmailState; onBack: () => vo
                     >
                       {backfill.testedAt === null ? "Send test to me" : "Send test again"}
                     </Button>
+                    {!approved && backfill.testedAt === null ? TEST_FIRST : null}
                   </>
                 )}
               </div>

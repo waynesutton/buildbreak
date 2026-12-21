@@ -23,6 +23,7 @@
   --ink-3: #66667f;
   --line: #e4e4ec;
   --line-strong: #cdcdd9;
+  --line-field: #85859b;
   --accent: #08781a;
   --accent-hover: #06610f;
   --accent-soft: #e6f4e8;
@@ -48,6 +49,7 @@
   --ink-3: #9494b8;
   --line: #26264a;
   --line-strong: #414168;
+  --line-field: #70709c;
   --accent: #00e000;
   --accent-hover: #29f029;
   --accent-soft: #11301f;
@@ -65,11 +67,13 @@ body:has(> #root > .adm[data-theme="light"]) { background: #f3f3f7; }
 
 /* 2. Base */
 .adm {
+  position: relative;
   display: grid;
-  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-columns: clamp(184px, var(--side, 232px), 340px) minmax(0, 1fr);
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  overflow: clip;
   background: var(--bg);
   color: var(--ink);
   font: 400 var(--fs-2) / 1.5 var(--font-sans);
@@ -189,25 +193,36 @@ body:has(> #root > .adm[data-theme="light"]) { background: #f3f3f7; }
 .adm-top h1 { font-size: var(--fs-3); }
 .adm-top-end { display: flex; align-items: center; gap: 4px; }
 .adm-top-account { display: none; }
+/* Positioned, so hidden labels scroll with their pane instead of stretching the page. */
+.adm :is(.adm-side, .adm-content, .adm-list, .adm-detail-scroll, .adm-detail-foot) { position: relative; }
 .adm-content { flex: 1; min-height: 0; overflow: auto; }
 .adm-page { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; padding: 16px var(--gutter) 32px; }
 .adm-page-fill { display: flex; flex-direction: column; gap: 12px; height: 100%; padding-bottom: 0; }
 .adm-page-fill > * { flex: none; }
 .adm-tabs { display: none; }
 
-/* Icon rail: chosen by hand, or automatic on narrow laptops and tablets. */
+/* Icon rail: chosen by hand, or automatic on narrow laptops and tablets (AdminShell). */
 @media (min-width: 861px) {
   .adm-rail { grid-template-columns: 56px minmax(0, 1fr); }
   .adm-rail :is(.adm-nav > span, .adm-nav-group h2, .adm-brand a) { display: none; }
   .adm-rail .adm-nav { justify-content: center; padding: 0; }
   .adm-rail .adm-brand { justify-content: center; }
 }
-@media (min-width: 861px) and (max-width: 1100px) {
-  .adm { grid-template-columns: 56px minmax(0, 1fr); }
-  .adm :is(.adm-nav > span, .adm-nav-group h2, .adm-brand span, .adm-brand .adm-btn) { display: none; }
-  .adm .adm-brand { justify-content: center; }
-  .adm .adm-brand a { display: flex; padding: 0; }
-  .adm .adm-nav { justify-content: center; padding: 0; }
+
+/* Drag handles. Each sits on the line between two panes and is wider than it looks. */
+.adm-resizer { position: absolute; top: 0; bottom: 0; z-index: 6; width: 11px; cursor: col-resize; touch-action: none; user-select: none; }
+.adm-resizer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; border-radius: 2px; background: var(--accent); opacity: 0; transform: translateX(-50%); transition: opacity 0.12s; }
+.adm-resizer:hover::after { opacity: 0.45; }
+.adm-resizer:is(.adm-resizer-on, :focus-visible)::after { opacity: 1; }
+.adm-resizer:focus-visible { outline: none; }
+.adm-resizer:is(.adm-resizer-side, .adm-resizer-list) { grid-row: 1; grid-column: 2; left: -6px; }
+.adm-resizer-drawer { left: -6px; }
+.adm-resizer:is(.adm-resizer-aside, .adm-resizer-preview) { display: none; grid-row: 1; grid-column: 2; left: -26px; }
+.adm-resizer-traffic { display: none; grid-row: 2; grid-column: 2; left: -26px; }
+.adm:has(.adm-resizer-on) iframe { pointer-events: none; }
+@media (pointer: coarse) {
+  .adm-resizer { width: 24px; margin-left: -6px; }
+  .adm-resizer::after { opacity: 0.25; top: calc(50% - 22px); bottom: auto; height: 44px; }
 }
 
 /* 4. Controls */
@@ -286,7 +301,7 @@ body:has(> #root > .adm[data-theme="light"]) { background: #f3f3f7; }
 .adm-checks { display: grid; }
 
 .adm-field { display: grid; gap: 5px; min-width: 0; }
-.adm-field > span { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; color: var(--ink-2); }
+.adm-field > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; color: var(--ink-2); }
 .adm-field small { color: var(--ink-3); font-size: var(--fs-1); }
 .adm-input {
   width: 100%;
@@ -294,7 +309,7 @@ body:has(> #root > .adm[data-theme="light"]) { background: #f3f3f7; }
   min-height: var(--ctl);
   margin: 0;
   padding: 0 10px;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--line-field);
   border-radius: var(--r-control);
   background: var(--surface);
 }
@@ -340,6 +355,9 @@ select.adm-input {
 .adm-pagebar-main { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .adm-pagebar-main .adm-search { flex-basis: 280px; }
 .adm-toolbar-end { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
+.adm-toolbar-judges .adm-switch { flex: none; white-space: nowrap; }
+.adm-toolbar-judges .adm-sort { flex: 0 1 200px; min-width: 120px; }
+.adm-toolbar-judges .adm-sort select { width: 100%; text-overflow: ellipsis; }
 .adm-layout { flex: none; }
 .adm-layout button { padding: 0 7px; }
 .adm-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
@@ -363,9 +381,10 @@ select.adm-input {
 
 /* 7. Split inbox: list on the left, one record on the right, each scrolls alone. */
 .adm-page-fill > .adm-split {
+  position: relative;
   display: grid;
   flex: 1 0 380px;
-  grid-template-columns: clamp(280px, 30%, 400px) minmax(0, 1fr);
+  grid-template-columns: clamp(260px, var(--list, clamp(280px, 30%, 400px)), max(260px, 100% - 380px)) minmax(0, 1fr);
   min-height: 0;
   height: 380px;
   margin: 0 calc(var(--gutter) * -1);
@@ -429,18 +448,20 @@ select.adm-input {
 .adm-keys > span { display: flex; gap: 14px; }
 .adm-keys kbd { margin-right: 5px; padding: 1px 5px; border-radius: 3px; background: var(--selected); color: var(--ink-2); font: var(--fs-1) var(--font-mono); }
 .adm-cols, .adm-col { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; }
-.adm-cols { gap: 28px 40px; }
+.adm-cols { position: relative; gap: 28px 40px; }
 .adm-col { gap: 22px; }
 .adm-narrow { max-width: 640px; }
 @container record (min-width: 760px) {
-  .adm-cols { grid-template-columns: minmax(0, 1fr) minmax(250px, 32%); }
-  .adm-cols-even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .adm-cols { grid-template-columns: minmax(0, 1fr) clamp(250px, var(--aside, 32%), 100% - 340px); }
+  .adm-cols-even { grid-template-columns: minmax(0, 1fr) clamp(280px, var(--preview, 50% - 20px), 100% - 340px); }
+  .adm-resizer:is(.adm-resizer-aside, .adm-resizer-preview) { display: block; }
 }
 @container record (min-width: 700px) {
   .adm-keys { display: flex; }
 }
 .adm-section { align-content: start; display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; }
 .adm-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 28px; }
+.adm-section-head :is(h2, h3) { font-size: var(--fs-3); line-height: 1.5; letter-spacing: normal; }
 .adm-section-head .adm-btn { margin: -2px -11px -2px 0; }
 .adm-section .adm-status { justify-self: start; }
 .adm-lead { max-width: 72ch; font-size: var(--fs-3); overflow-wrap: anywhere; }
@@ -457,6 +478,9 @@ select.adm-input {
 .adm-rubric { display: grid; gap: 14px; }
 .adm-rubric li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
 .adm-rubric p { grid-column: 1 / -1; max-width: 80ch; color: var(--ink-3); }
+.adm-voters { display: grid; gap: 8px; }
+.adm-voters li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; overflow-wrap: anywhere; }
+.adm-voters p { grid-column: 1 / -1; color: var(--ink-2); }
 .adm-pick { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: var(--r-panel); background: var(--accent-soft); }
 .adm-pick > svg { margin-top: 2px; color: var(--accent); }
 .adm-pick > div { flex: 1; min-width: 0; }
@@ -493,7 +517,7 @@ select.adm-input {
   bottom: 0;
   z-index: 40;
   container: record / inline-size;
-  width: min(560px, 100vw);
+  width: min(var(--drawer, 560px), 100vw);
   border-left: 1px solid var(--line-strong);
   background: var(--canvas);
   box-shadow: var(--float);
@@ -501,7 +525,7 @@ select.adm-input {
 }
 @keyframes adm-slide { from { opacity: 0; transform: translateX(24px); } }
 @media (min-width: 1500px) {
-  .adm-table-scroll:has(.adm-drawer) { padding-right: 584px !important; }
+  .adm-table-scroll:has(.adm-drawer) { padding-right: calc(var(--drawer, 560px) + 24px) !important; }
 }
 
 .adm-table-scroll:has(.adm-drawer) .adm-col-stack { display: none; }
@@ -510,7 +534,7 @@ select.adm-input {
 .adm-sitepreview { padding: 24px; border-radius: var(--r-panel); background: var(--sky-void); color: var(--ink-primary); color-scheme: dark; overflow: hidden; }
 
 /* 10. Site stats. Page views and visitors use the chart colors, checked for color blindness. */
-.adm-traffic { container: traffic / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px; transition: opacity 0.12s; }
+.adm-traffic { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px 40px; transition: opacity 0.12s; }
 .adm-stale { opacity: 0.55; }
 .adm-traffic-main { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 28px; }
 .adm-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
@@ -519,7 +543,8 @@ select.adm-input {
 .adm-figures dd { font-size: var(--fs-4); font-weight: 600; line-height: 1.35; }
 .adm-breakdowns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 28px 40px; }
 @media (min-width: 1240px) {
-  .adm-traffic { grid-template-columns: minmax(0, 1fr) minmax(300px, 28%); }
+  .adm-traffic { grid-template-columns: minmax(0, 1fr) clamp(280px, var(--traffic, max(300px, 28%)), 100% - 480px); }
+  .adm-resizer-traffic { display: block; }
   .adm-figures { grid-column: 1 / -1; }
 }
 .adm-legend { display: flex; gap: 14px; color: var(--ink-2); }
@@ -567,7 +592,7 @@ select.adm-input {
 .adm-live li > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .adm-globe-view { position: relative; height: 300px; overflow: hidden; cursor: grab; touch-action: pan-y; }
 .adm-globe-view canvas { display: block; width: 100%; height: 100%; }
-.adm-globe-pin { position: absolute; display: flex; align-items: center; gap: 4px; padding: 3px 4px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--surface); color: var(--accent); font-size: var(--fs-1); line-height: 1; transform: translate(-50%, -50%); }
+.adm-globe-pin { position: absolute; display: flex; align-items: center; justify-content: center; min-width: 24px; min-height: 24px; gap: 4px; padding: 3px 4px; border: 1px solid var(--line-strong); border-radius: var(--r-control); background: var(--surface); color: var(--accent); font-size: var(--fs-1); line-height: 1; transform: translate(-50%, -50%); }
 .adm-globe-pin svg { width: 13px; height: 13px; }
 .adm-globe-pin span { color: var(--ink); }
 .adm-globe > .adm-row { justify-content: center; }
@@ -586,7 +611,11 @@ select.adm-input {
 }
 
 /* 12. Phones: tabs at the bottom, lists first, records cover the screen. */
-@media (max-width: 860px) {
+/* The second half is a phone held sideways. Same query as src/lib/useMedia.ts. */
+@media (max-width: 860px), (max-width: 960px) and (max-height: 500px) {
+  .adm-resizer.adm-resizer { display: none; }
+  /* An open record covers these, so keyboards and screen readers skip them too. */
+  .adm:has(.adm-split-open, .adm-drawer) :is(.adm-top, .adm-page > :not(.adm-split, .adm-table-scroll), .adm-split-open > .adm-list, .adm-table-scroll > :not(.adm-drawer)) { visibility: hidden; }
   .adm { --ctl: 44px; --gutter: 14px; --tabs: calc(58px + env(safe-area-inset-bottom)); grid-template: minmax(0, 1fr) var(--tabs) / minmax(0, 1fr); }
   .adm-side { display: none; }
   .adm-main { border: 0; }
@@ -606,13 +635,20 @@ select.adm-input {
 
   .adm-page, .adm-page-fill { display: flex; flex-direction: column; height: auto; padding-top: 14px; padding-bottom: 24px; }
   .adm-pagebar, .adm-pagebar-main, .adm-toolbar { width: 100%; }
+  .adm-toolbar-judges { flex-wrap: wrap; }
+  .adm-toolbar-judges .adm-search { flex: 1 1 100%; }
+  .adm-toolbar-judges .adm-sort { flex: 1; }
   .adm-pagetabs { gap: 18px; margin: -14px -14px 0; }
   .adm-pagetabs button { min-height: 46px; }
   .adm-pagebar-main .adm-search { flex: 1 1 100%; }
-  .adm-pagebar-actions { flex-wrap: nowrap; width: calc(100% + 28px); margin: 0 -14px; padding: 2px 14px; overflow-x: auto; scrollbar-width: none; }
-  .adm-pagebar-actions::-webkit-scrollbar { display: none; }
-  .adm-pagebar-actions > * { flex: none; max-width: none; }
-  .adm-stats, .adm-layout { display: none; }
+  .adm-pagebar-actions { width: 100%; }
+  .adm-tools { width: 100%; }
+  .adm-tools > summary { width: 100%; justify-content: space-between; list-style: none; }
+  .adm-tools > summary::-webkit-details-marker { display: none; }
+  .adm-tools[open] > summary svg { transform: rotate(180deg); }
+  .adm-tools > div { display: grid; gap: 8px; padding-top: 8px; }
+  .adm-tools .adm-switch { justify-content: space-between; flex-direction: row-reverse; padding: 0 2px; }
+  .adm-stats, .adm-layout, .adm-detail-head .adm-keys { display: none; }
   .adm-split:not(.adm-split-open) .adm-item[aria-current] { background: none; }
   .adm-page-fill > .adm-split, .adm-page-fill > .adm-table-scroll { display: block; flex: none; height: auto; overflow: visible; }
   .adm-page-fill > .adm-table-scroll { padding-bottom: 0; }
@@ -657,6 +693,14 @@ select.adm-input {
 
 @media (prefers-reduced-motion: reduce) {
   .adm *, .adm *::before, .adm *::after { transition: none !important; animation: none !important; }
+}
+
+/* High contrast mode drops backgrounds, so selection needs an outline. */
+@media (forced-colors: active) {
+  .adm :is(.adm-nav, .adm-item, .adm-row-link, .adm-tabs button)[aria-current], .adm-seg button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+  .adm-switch i, .adm-switch i::after { border: 1px solid ButtonText; }
+  .adm-switch[aria-checked="true"] i { background: Highlight; forced-color-adjust: none; }
+  .adm-resizer::after { background: Highlight; }
 }
 
 /* The three Submissions tabs fit a small phone without their icons. */

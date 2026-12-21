@@ -1,7 +1,9 @@
 import {
   type ButtonHTMLAttributes,
+  cloneElement,
   createContext,
   type InputHTMLAttributes,
+  type ReactElement,
   type ReactNode,
   useCallback,
   useContext,
@@ -24,6 +26,8 @@ import {
   X,
 } from "lucide-react";
 import { ConvexError } from "convex/values";
+import { PHONE, useMedia } from "../lib/useMedia";
+import { Resizer } from "./AdminResizer";
 
 // Shared parts for every /admin screen. The rules behind them are in DESIGN-ADMIN.md.
 
@@ -85,11 +89,13 @@ export function AdminSession({ children }: { children: ReactNode }) {
     [],
   );
 
+  // Waits while someone is reading it or reaching for Undo.
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || held) return;
     const timer = setTimeout(() => setToast(null), toast.undo ? 7000 : 3500);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, held]);
 
   // A closed tab would lose typed emails and notes.
   useEffect(() => {
@@ -103,7 +109,14 @@ export function AdminSession({ children }: { children: ReactNode }) {
   return (
     <SessionContext.Provider value={session}>
       {children}
-      <div className="adm-toasts" role="status">
+      <div
+        className="adm-toasts"
+        role="status"
+        onPointerEnter={() => setHeld(true)}
+        onPointerLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={() => setHeld(false)}
+      >
         {toast ? (
           <p key={toast.id} className="adm-toast">
             <span>{toast.text}</span>
@@ -113,6 +126,7 @@ export function AdminSession({ children }: { children: ReactNode }) {
                 onClick={() => {
                   toast.undo?.();
                   setToast(null);
+                  setHeld(false);
                 }}
               >
                 Undo
@@ -345,15 +359,21 @@ export function SearchField({
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+/** One labeled input. The hint is read as its description, not as part of its name. */
+export function Field({ label, hint, children }: {
+  label: string;
+  hint?: string;
+  children: ReactElement<{ id?: string; "aria-describedby"?: string }>;
+}) {
+  const id = useId();
   return (
-    <label className="adm-field">
-      <span>
-        {label}
-        {hint ? <small>{hint}</small> : null}
-      </span>
-      {children}
-    </label>
+    <div className="adm-field">
+      <div>
+        <label htmlFor={id}>{label}</label>
+        {hint ? <small id={id + "hint"}>{hint}</small> : null}
+      </div>
+      {cloneElement(children, { id, "aria-describedby": hint ? id + "hint" : undefined })}
+    </div>
   );
 }
 
@@ -478,6 +498,16 @@ export function PageBar({ children, actions }: { children: ReactNode; actions?: 
   );
 }
 
+/** Folds a long row of actions into one button on phones, so none sit off the edge. */
+export function PhoneTools({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <details className="adm-tools">
+      <summary className="adm-btn">{label}<ChevronDown aria-hidden="true" /></summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
 /** List on the left, record on the right. On phones the record covers the list. */
 export function Split({ label, open, list, children }: {
   label: string;
@@ -485,9 +515,27 @@ export function Split({ label, open, list, children }: {
   list: ReactNode;
   children: ReactNode;
 }) {
+  const root = useRef<HTMLDivElement>(null);
+  const opener = useRef<Element | null>(null);
+  const wasOpen = useRef(open);
+  const phone = useMedia(PHONE);
+  // On a phone the record replaces the list, so focus moves with it and comes back.
+  useEffect(() => {
+    if (wasOpen.current === open) return;
+    wasOpen.current = open;
+    if (!phone) return;
+    if (open) {
+      const active = document.activeElement;
+      opener.current = active && root.current?.contains(active) ? active : null;
+      root.current?.querySelector<HTMLElement>(".adm-detail h2")?.focus({ preventScroll: true });
+    } else if (opener.current instanceof HTMLElement && opener.current.isConnected) {
+      opener.current.focus({ preventScroll: true });
+    }
+  }, [open, phone]);
   return (
-    <div className={cx("adm-split", open && "adm-split-open")}>
+    <div ref={root} className={cx("adm-split", open && "adm-split-open")}>
       <section className="adm-list" aria-label={label}>{list}</section>
+      <Resizer pane="list" label="List width" at="before" />
       <div className="adm-split-detail">{children}</div>
     </div>
   );
@@ -565,7 +613,7 @@ export function Detail({ title, status, tools, footer, onBack, onClose, children
         {onBack ? (
           <Button variant="quiet" icon={ArrowLeft} iconOnly className="adm-back" onClick={onBack}>Back to list</Button>
         ) : null}
-        <h2>{title}</h2>
+        <h2 tabIndex={-1}>{title}</h2>
         <div className="adm-detail-status">{status}</div>
         {tools}
         {onClose ? <Button variant="quiet" icon={X} iconOnly onClick={onClose}>Close</Button> : null}
@@ -597,16 +645,34 @@ export function Drawer({ onClose, children }: { onClose: () => void; children: R
   }, []);
   return (
     <div ref={panel} className="adm-drawer" role="dialog" aria-label="Entry details" tabIndex={-1}>
+      <Resizer pane="drawer" label="Entry details width" at="around" />
       {children}
     </div>
   );
 }
 
-export function Section({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+/** A record's main column and side column, with a drag handle between them when both fit. */
+export function Columns({ even, children }: { even?: boolean; children: [ReactNode, ReactNode] }) {
+  return (
+    <div className={cx("adm-cols", even && "adm-cols-even")}>
+      <div className="adm-col">{children[0]}</div>
+      <Resizer pane={even ? "preview" : "aside"} label={even ? "Preview width" : "Details width"} at="after" />
+      <div className="adm-col">{children[1]}</div>
+    </div>
+  );
+}
+
+export function Section({ title, level: Heading = "h3", action, children }: {
+  title: string;
+  // h2 on pages without a record above them.
+  level?: "h2" | "h3";
+  action?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     <section className="adm-section">
       <div className="adm-section-head">
-        <h3>{title}</h3>
+        <Heading>{title}</Heading>
         {action}
       </div>
       {children}

@@ -14,9 +14,11 @@ import {
   ThumbsUp,
   Trophy,
 } from "lucide-react";
+import { mendCut, wasCut } from "../../convex/aiText";
 import type { AdminSubmission, AiReview, JudgeVoteSummary, SubmissionStatus } from "../lib/convexApi";
 import {
   Button,
+  Columns,
   Detail,
   ErrorText,
   External,
@@ -137,7 +139,6 @@ export function SubmissionDetail({
             variant="quiet"
             icon={Keyboard}
             iconOnly
-            aria-pressed={shortcuts}
             onClick={() => onShortcuts(!shortcuts)}
           >
             {shortcuts ? "Turn keyboard shortcuts off" : "Turn keyboard shortcuts on"}
@@ -148,8 +149,8 @@ export function SubmissionDetail({
       onClose={onClose}
       footer={<Decision row={row} busy={busy} error={error} onDecide={onDecide} onWinner={onWinner} />}
     >
-      <div className="adm-cols">
-        <div className="adm-col">
+      <Columns>
+        <>
           {pick ? (
             <section className="adm-pick" aria-label="AI recommended winner">
               <Sparkles aria-hidden="true" />
@@ -190,8 +191,8 @@ export function SubmissionDetail({
             </Section>
           ) : null}
           <AiSection row={row} review={review} busy={busy} onRescan={onRescan} />
-        </div>
-        <div className="adm-col">
+        </>
+        <>
           <Eligibility row={row} onCheck={onCheck} />
           <JudgeSection id={row.id} vote={vote} busy={busy} onVote={onVote} />
           <Section title="Builder">
@@ -203,8 +204,8 @@ export function SubmissionDetail({
               ]}
             />
           </Section>
-        </div>
-      </div>
+        </>
+      </Columns>
     </Detail>
   );
 }
@@ -226,7 +227,9 @@ function Decision({ row, busy, error, onDecide, onWinner }: {
   function save(event: FormEvent) {
     event.preventDefault();
     const text = reason.trim();
-    if (!text || busy) return;
+    // Only spaces: clear them, so the browser asks for a reason next time.
+    if (!text) return setDraft("");
+    if (busy) return;
     void onDecide("rejected", text).then((ok) => {
       if (!ok) return;
       setDraft(null);
@@ -265,7 +268,7 @@ function Decision({ row, busy, error, onDecide, onWinner }: {
         </Field>
         <ErrorText>{error}</ErrorText>
         <div className="adm-row">
-          <Button type="submit" variant={rejected ? "primary" : "danger"} disabled={busy || !reason.trim()}>
+          <Button type="submit" variant={rejected ? "primary" : "danger"} disabled={busy}>
             {busy ? "Saving…" : rejected ? "Save reason" : "Confirm rejection"}
           </Button>
           <Button disabled={busy} onClick={cancel}>Cancel</Button>
@@ -286,7 +289,6 @@ function Decision({ row, busy, error, onDecide, onWinner }: {
           <Button
             variant={row.weeklyWinner ? "on" : "primary"}
             icon={Trophy}
-            aria-pressed={row.weeklyWinner}
             disabled={busy}
             onClick={() => onWinner("weekly", !row.weeklyWinner)}
           >
@@ -297,7 +299,6 @@ function Decision({ row, busy, error, onDecide, onWinner }: {
           <Button
             variant={row.grandWinner ? "on" : "default"}
             icon={Crown}
-            aria-pressed={row.grandWinner}
             disabled={busy}
             onClick={() => onWinner("grand", !row.grandWinner)}
           >
@@ -370,6 +371,12 @@ function AiSection({ row, review, busy, onRescan }: {
   const running = review?.status === "queued" || review?.status === "running";
   const done = review?.status === "completed";
   const stale = done && review.scannedSubmissionUpdatedAt < row.updatedAt;
+  const cut = done && [
+    review.summary ?? "",
+    ...review.redFlags,
+    ...review.strengths,
+    ...CRITERIA.map(([key]) => review.criteriaScores?.[key].reason ?? ""),
+  ].some(wasCut);
   return (
     <Section
       title={done && review.overallScore !== null ? `AI review, ${review.overallScore} of 10` : "AI review"}
@@ -384,8 +391,9 @@ function AiSection({ row, review, busy, onRescan }: {
       {review === undefined ? <p className="adm-muted">Not scored yet.</p> : null}
       {done ? (
         <>
+          {cut ? <p className="adm-muted">Some text was shortened when this was scanned. Rescan for the full review.</p> : null}
           {stale ? <Status tone="warn">The builder edited this entry after the scan</Status> : null}
-          {review.summary ? <p className="adm-secondary">{review.summary}</p> : null}
+          {review.summary ? <p className="adm-secondary">{mendCut(review.summary)}</p> : null}
           {review.criteriaScores ? (
             <ul className="adm-rubric">
               {CRITERIA.map(([key, label]) => {
@@ -395,13 +403,13 @@ function AiSection({ row, review, busy, onRescan }: {
                     <span>{label}</span>
                     <span className="adm-score">{item.score}<span className="adm-sr"> of 10</span></span>
                     <i aria-hidden="true"><b style={{ width: `${item.score * 10}%` }} /></i>
-                    <p>{item.reason}</p>
+                    <p>{mendCut(item.reason)}</p>
                   </li>
                 );
               })}
             </ul>
           ) : null}
-          {review.redFlags.map((flag) => <Status key={flag} tone="warn">{flag}</Status>)}
+          {review.redFlags.map((flag) => <Status key={flag} tone="warn">{mendCut(flag)}</Status>)}
           {review.claimedButUnverified.length > 0 ? (
             <Status tone="warn">Claimed but not found: {stackNames(review.claimedButUnverified).join(", ")}</Status>
           ) : null}
@@ -413,7 +421,7 @@ function AiSection({ row, review, busy, onRescan }: {
                   .map((p) => `${stackNames([p.id])[0] ?? p.id} (${p.kind === "build_tooling" ? "tooling" : "code"})`)
                   .join(", "),
               ],
-              ["Strengths", review.strengths.join(". ")],
+              ["Strengths", review.strengths.map((text) => mendCut(text).replace(/\.$/, "")).join(". ")],
               ["Scanned", formatDate(review.scannedAt)],
             ]}
           />
@@ -438,7 +446,6 @@ function JudgeSection({ id, vote, busy, onVote }: {
         <Button
           variant={vote?.myVote ? "on" : "default"}
           icon={ThumbsUp}
-          aria-pressed={vote?.myVote === true}
           disabled={busy}
           onClick={() => void onVote(!vote?.myVote, vote?.myNote ?? undefined)}
         >
@@ -476,9 +483,17 @@ function JudgeSection({ id, vote, busy, onVote }: {
           </div>
         </form>
       ) : null}
-      {vote?.notes.map((entry, index) => (
-        <p key={index} className="adm-secondary"><strong>{entry.judgeName}</strong> {entry.note}</p>
-      ))}
+      {vote?.voters.length ? (
+        <ul className="adm-voters" aria-label="Who voted">
+          {vote.voters.map((voter) => (
+            <li key={voter.judgeId}>
+              <strong>{voter.name}{voter.isYou ? <span className="adm-muted"> (you)</span> : null}</strong>
+              <span className="adm-muted">{formatDate(voter.votedAt)}</span>
+              {voter.note ? <p>{voter.note}</p> : null}
+            </li>
+          ))}
+        </ul>
+      ) : <p className="adm-muted">No votes yet.</p>}
     </Section>
   );
 }

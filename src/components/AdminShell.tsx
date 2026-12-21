@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef } from "react";
 import {
   ChartColumn,
   ExternalLink,
@@ -18,6 +18,10 @@ import {
 import { useAuthActions } from "@convex-dev/auth/react";
 import type { Me } from "../lib/convexApi";
 import type { AdminView } from "../lib/useAdminLocation";
+import { useKeepFocus } from "../lib/useKeepFocus";
+import { useMedia } from "../lib/useMedia";
+import { useStored } from "../lib/useStored";
+import { PaneSizeProvider, readSizes, Resizer } from "./AdminResizer";
 import { AdminSession, Button, cx } from "./AdminUi";
 
 type NavItem = { view: AdminView; label: string; short?: string; icon: LucideIcon; superOnly?: boolean };
@@ -42,28 +46,6 @@ export const ADMIN_NAV: ReadonlyArray<{ label: string; items: ReadonlyArray<NavI
   { label: "People", items: [{ view: "users", label: "Users", icon: Users }] },
 ];
 
-/** A setting for this browser. Private windows can refuse storage, so it falls back to memory. */
-export function useStored(key: string, initial: string) {
-  const [value, setValue] = useState(() => {
-    try {
-      return window.localStorage.getItem(key) ?? initial;
-    } catch {
-      return initial;
-    }
-  });
-  return [
-    value,
-    (next: string) => {
-      setValue(next);
-      try {
-        window.localStorage.setItem(key, next);
-      } catch {
-        // Keeps working for this visit.
-      }
-    },
-  ] as const;
-}
-
 export function AdminShell({ me, view, onNavigate, children }: {
   me: Me;
   view: AdminView;
@@ -71,7 +53,20 @@ export function AdminShell({ me, view, onNavigate, children }: {
   children: ReactNode;
 }) {
   const [theme, setTheme] = useStored("bb-admin-theme", "light");
-  const [rail, setRail] = useStored("bb-admin-rail", "");
+  // Until someone chooses, the sidebar shows icons only on narrow laptops and tablets.
+  const [railChoice, setRailChoice] = useStored("bb-admin-rail", "");
+  const narrow = useMedia("(max-width: 1100px)");
+  const rail = railChoice ? railChoice === "1" : narrow;
+  const setRail = (on: boolean) => setRailChoice(on ? "1" : "0");
+  const [storedSizes, setStoredSizes] = useStored("bb-admin-sizes", "{}");
+  const sizes = useMemo(() => readSizes(storedSizes), [storedSizes]);
+  const panes = {
+    sizes,
+    resize: (pane: keyof typeof sizes, size: number | null) =>
+      setStoredSizes(JSON.stringify({ ...sizes, [pane]: size ?? undefined })),
+  };
+  const root = useRef<HTMLDivElement>(null);
+  useKeepFocus(root);
   const dark = theme === "dark";
   const groups = ADMIN_NAV.map((group) => ({
     ...group,
@@ -87,9 +82,15 @@ export function AdminShell({ me, view, onNavigate, children }: {
   );
 
   return (
-    <div className={cx("adm", rail && "adm-rail")} data-theme={dark ? "dark" : "light"}>
+    <div
+      ref={root}
+      className={cx("adm", rail && "adm-rail")}
+      data-theme={dark ? "dark" : "light"}
+      style={Object.fromEntries(Object.entries(sizes).map(([pane, size]) => [`--${pane}`, `${size}px`])) as CSSProperties}
+    >
       <title>{(current?.label ?? "Admin") + " | Build Break admin"}</title>
       <a className="adm-skip" href="#adm-main">Skip to content</a>
+      <PaneSizeProvider value={panes}>
       <AdminSession>
         <aside className="adm-side">
           <div className="adm-brand">
@@ -102,7 +103,7 @@ export function AdminShell({ me, view, onNavigate, children }: {
               icon={PanelLeft}
               iconOnly
               aria-expanded={!rail}
-              onClick={() => setRail(rail ? "" : "1")}
+              onClick={() => setRail(!rail)}
             >
               {rail ? "Expand navigation" : "Collapse navigation"}
             </Button>
@@ -132,6 +133,7 @@ export function AdminShell({ me, view, onNavigate, children }: {
             <Account me={me} />
           </div>
         </aside>
+        <Resizer pane="side" label="Navigation width" at="before" folded={rail} onFold={setRail} />
 
         <div className="adm-main">
           <header className="adm-top">
@@ -158,6 +160,7 @@ export function AdminShell({ me, view, onNavigate, children }: {
           ))}
         </nav>
       </AdminSession>
+      </PaneSizeProvider>
     </div>
   );
 }

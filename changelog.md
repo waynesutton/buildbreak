@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Admins can see who voted for what. Each entry lists the judges who voted, when, and any note. Judge ranking shows names on each row, with a switch to hide them, and can show one judge's votes.
+- Every pane in `/admin` can be resized by dragging the line between panes, with the keyboard, or with a click: sidebar, lists, record columns, email preview, table drawer and Site stats. Widths are remembered.
 - Admin > Submissions has separate AI ranking and Judge ranking tabs beside the review queue. Each numbers the week's entries by its own scores or votes, shows the entry's place in the other ranking, and keeps ties on the same place.
 - `/admin` has a new dashboard layout: a sidebar, a split inbox with keyboard shortcuts, a table view, and bottom tabs on phones. Light is the default and dark keeps the midnight colors. Sections, weeks and open entries have their own links, decisions can be undone, and unsaved text survives switching records. Rules are in `DESIGN-ADMIN.md`.
 - Site stats moved from the public `/stats` page into `/admin`, in the same design. `analytics:getStats` now answers admins only, and `/stats` links redirect to the admin.
@@ -57,6 +59,9 @@ All notable changes to Build Break are documented here.
 
 ### Fixed
 
+- AI review text no longer cuts off mid-word. New scans keep the full text. Older cut text ends on a whole word with a note to rescan.
+- `/admin` on phones: actions no longer sit off the edge, a phone held sideways gets the phone layout, and going back returns to the same place in the list.
+- `/admin` accessibility: keyboard focus stays put after saving, deciding or cancelling, hints are linked to their fields, field borders are easier to see, locked buttons say why, and high contrast mode shows what's selected.
 - Editing an existing participant perk in Admin > Email now saves cleanly instead of failing validation on extra metadata fields.
 
 - Only super admins can add or remove admins. Other admins still review submissions and pick winners.

@@ -23,7 +23,11 @@ A new sidebar section was the other choice. Tabs won because each ranking uses t
 - Search doesn't change anyone's place. The status filter belongs to the review queue.
 - The tab is in the URL as `rank=ai` or `rank=judges`.
 
-No Convex changes. `judging:getWeekJudgingData` already returns scores and votes.
+No Convex changes in the first release. `judging:getWeekJudgingData` already returned scores and votes.
+
+## Who voted
+
+`judgeVotes` has stored the judge on every vote from the start, but the admin only showed a count. `getWeekJudgingData` now also returns each voter's name, vote time and note, to admins only. A removed vote is deleted, so there is no history of withdrawn votes.
 
 ## Files
 

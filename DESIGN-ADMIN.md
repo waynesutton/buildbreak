@@ -17,10 +17,19 @@ A sidebar and a split inbox. The list groups records by status on the left. The 
 - List and record scroll separately on desktop.
 - Submissions can switch to a full-width table, where the record opens in a `Drawer`. Use a plain table for flat lists such as Users.
 - `PageTabs` splits a section into whole views, directly under the title. Use it when the views share the same records. Use `Segmented` for filters inside a view.
-- The sidebar turns into an icon rail from 861 to 1100px, or when someone collapses it.
-- At 860px and below, sections move to tabs at the bottom and the record covers the list.
+- The sidebar starts as an icon rail from 861 to 1100px. Collapsing, expanding or dragging it is remembered.
+- At 860px and below, or on a phone held sideways, sections move to tabs at the bottom and the record covers the list.
 - The content uses the full window width. Long text stops at about 80 characters.
 - The URL keeps the section, week and record, so links and Back work.
+
+## Resizing
+
+Every line between two panes is a `Resizer` (`AdminResizer.tsx`): sidebar, list, record columns, email preview, table drawer and the Site stats side column.
+
+- Add a pane to `PANES` with its narrowest, widest and how much its neighbor keeps. Give the default and the same limits in `admin.css`.
+- Use `Columns` for a record with two columns. It brings its own handle.
+- Every handle works three ways: drag, arrow keys (Shift for bigger steps, Home and End for the limits), and a click that steps through wider, narrowest and default.
+- Widths are saved in this browser. Handles never show on phones.
 
 ## Keyboard
 
@@ -86,7 +95,8 @@ Submissions has three tabs: Review queue, AI ranking and Judge ranking. `src/lib
 - The place number replaces the status icon. Status moves to the line under the title unless it's plain approved.
 - Show the ranking's own value in bold, with the entry's place in the other ranking under it.
 - Entries without a value go in their own group with no place. Rejected entries are never ranked.
-- Search never changes a place.
+- Search never changes a place, and neither does picking one judge.
+- Judge names replace the builder line on each row. The Show who voted switch brings the builder and status back. The entry always lists its voters.
 
 ## Actions that need a second step
 
@@ -99,7 +109,7 @@ Keep unsaved text in `useDraft`, so opening another record doesn't lose it. Test
 ## Tables and phones
 
 - Left-align text. Right-align numbers in the mono font.
-- At 860px and below, each table row stacks into two columns. Only tab rows and the page action row scroll sideways.
+- At 860px and below, each table row stacks into two columns. Only tab and filter rows scroll sideways. Put a long row of actions in `PhoneTools`.
 - Record details fill the phone screen.
 - Empty lists say why they're empty and what fills them.
 
@@ -116,6 +126,12 @@ Site stats is the pattern: figures on top, one chart, then ranked lists with thi
 - Judges see Submissions, Winners, Site stats and Users. Super admins also see Prizes and Email. The server checks this on every call.
 - Every icon button has a label. Focus is always visible. Escape closes the top layer.
 - Reduced motion turns every transition off.
+- `Field` links its label and hint to the input. The hint is a description, never part of the name.
+- `useKeepFocus` returns keyboard focus after a save, a confirm step or a decision. Don't move focus by hand unless a screen needs it.
+- Input borders use `line-field`, which has 3:1 contrast. `line-strong` is only for buttons and dividers.
+- If a button is locked, say why beside it.
+- On phones an open record hides everything behind it from screen readers and takes focus. Back returns it to the same entry.
+- A button whose words change with its state ("Vote", "Voted") doesn't also need `aria-pressed`.
 
 ## Adding a feature
 

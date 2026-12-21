@@ -481,7 +481,7 @@ export type JudgeVoteSummary = {
   count: number;
   myVote: boolean;
   myNote: string | null;
-  notes: Array<{ judgeName: string; note: string }>;
+  voters: Array<{ judgeId: string; name: string; isYou: boolean; votedAt: number; note: string | null }>;
 };
 
 export type WeekJudgingData = {
