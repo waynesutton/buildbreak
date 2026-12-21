@@ -16,6 +16,7 @@ A sidebar and a split inbox. The list groups records by status on the left. The 
 - `PageBar` holds the section's filters and actions. `Split`, `ListGroup` and `ListItem` make the list. `Detail` makes the record.
 - List and record scroll separately on desktop.
 - Submissions can switch to a full-width table, where the record opens in a `Drawer`. Use a plain table for flat lists such as Users.
+- `PageTabs` splits a section into whole views, directly under the title. Use it when the views share the same records. Use `Segmented` for filters inside a view.
 - The sidebar turns into an icon rail from 861 to 1100px, or when someone collapses it.
 - At 860px and below, sections move to tabs at the bottom and the record covers the list.
 - The content uses the full window width. Long text stops at about 80 characters.
@@ -76,6 +77,16 @@ Each record type has one detail component built on `Detail`.
 3. The decision buttons stay pinned at the bottom.
 
 One solid green button per area. Put the safest next step there.
+
+## Rankings
+
+Submissions has three tabs: Review queue, AI ranking and Judge ranking. `src/lib/adminRanking.ts` works out the places.
+
+- A ranking uses one signal. Never break a tie with the other one: equal values share a place.
+- The place number replaces the status icon. Status moves to the line under the title unless it's plain approved.
+- Show the ranking's own value in bold, with the entry's place in the other ranking under it.
+- Entries without a value go in their own group with no place. Rejected entries are never ranked.
+- Search never changes a place.
 
 ## Actions that need a second step
 

@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Admin > Submissions has separate AI ranking and Judge ranking tabs beside the review queue. Each numbers the week's entries by its own scores or votes, shows the entry's place in the other ranking, and keeps ties on the same place.
 - `/admin` has a new dashboard layout: a sidebar, a split inbox with keyboard shortcuts, a table view, and bottom tabs on phones. Light is the default and dark keeps the midnight colors. Sections, weeks and open entries have their own links, decisions can be undone, and unsaved text survives switching records. Rules are in `DESIGN-ADMIN.md`.
 - Site stats moved from the public `/stats` page into `/admin`, in the same design. `analytics:getStats` now answers admins only, and `/stats` links redirect to the admin.
 - Week 2 featured prize layout and a super admin preview with scheduled publication and cancellation.

@@ -4,6 +4,7 @@
 
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
 
@@ -107,7 +108,8 @@
 ## src/lib/
 - `convexApi.ts` typed Convex function references (auth, users, submissions, admin, signups, and analytics) and deployment URL resolver
 - `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
-- `useAdminLocation.ts` admin section, week and open record in the URL
+- `adminRanking.ts` shared places for the AI and judge rankings in Admin > Submissions
+- `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
@@ -138,7 +140,7 @@
 - `AdminPage.tsx` `/admin` access gate and section switch, loaded only on that page
 - `AdminShell.tsx` admin sidebar, phone tabs, light and dark theme, account menu and the `ADMIN_NAV` list
 - `AdminUi.tsx` shared admin parts: buttons, fields, status, confirm, split list, record, drawer, toasts and unsaved drafts
-- `AdminSubmissions.tsx` weekly review inbox and table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
+- `AdminSubmissions.tsx` weekly review queue, AI ranking and judge ranking as an inbox or table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
 - `AdminSubmissionDetail.tsx` one submission: AI review, eligibility, judge votes, builder contact and the decision buttons
 - `AdminWinners.tsx` winner slots, prize steps, publishing, partner sheets, CSV export and the winner email composer
 - `AdminUsers.tsx` user search, admins filter and role changes

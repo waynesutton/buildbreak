@@ -56,6 +56,8 @@ function AdminGate() {
           canConfigure={me.isSuperAdmin}
           week={location.week}
           onWeek={(week) => go({ week })}
+          rank={location.rank}
+          onRank={(rank) => go({ rank })}
         />
       ) : view === "winners" ? (
         <AdminWinners {...nav} isSuperAdmin={me.isSuperAdmin} onNavigate={(next) => go({ view: next })} />

@@ -244,6 +244,30 @@ export function Segmented<T extends string>({
   );
 }
 
+/** Tabs for a whole screen. They sit directly under the title. */
+export function PageTabs<T extends string>({ label, value, options, onChange }: {
+  label: string;
+  value: T;
+  options: ReadonlyArray<{ value: T; label: string; icon: LucideIcon }>;
+  onChange: (value: T) => void;
+}) {
+  return (
+    <nav className="adm-pagetabs" aria-label={label}>
+      {options.map(({ value: target, label: text, icon: Icon }) => (
+        <button
+          key={target}
+          type="button"
+          aria-current={target === value ? "page" : undefined}
+          onClick={() => onChange(target)}
+        >
+          <Icon aria-hidden="true" />
+          {text}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
 export function Switch({
   checked,
   disabled,
