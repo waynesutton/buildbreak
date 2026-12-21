@@ -92,7 +92,7 @@
 
 ## src/
 - `main.tsx` React mount wiring `ConvexAuthProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
-- `App.tsx` landing page with the pixel prize total beside the wordmark, `/gallery`, `/submit`, `/profile`, public `/profile/<username>`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
+- `App.tsx` landing page with the pixel prize total beside the wordmark and a gold Monday announcement, `/gallery`, `/submit`, `/profile`, public `/profile/<username>`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
 - `vite-env.d.ts` Vite client environment type declarations
 
 ## src/lib/

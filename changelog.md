@@ -51,6 +51,8 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- The homepage now says “$20K+ in prizes and cash” and highlights the Monday prize announcement in gold below a larger introduction.
+
 - Only super admins can add or remove admins. Other admins still review submissions and pick winners.
 
 - The homepage nav is a filled bar with no outline, brighter Gallery link, a new FAQ link and solid Log in and Sign up buttons. Rules and FAQ is open when the page loads.

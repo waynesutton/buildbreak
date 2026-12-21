@@ -110,6 +110,7 @@ a {
 }
 
 .hero-left {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
@@ -133,7 +134,9 @@ a {
   align-items: center;
   gap: var(--space-3);
   width: 39%;
-  font: 700 16px/1.2 var(--font-mono);
+  text-align: center;
+  text-wrap: balance;
+  font: 700 clamp(14px, 3.3cqi, 20px)/1.2 var(--font-mono);
 }
 
 .hero-prize svg {
@@ -262,10 +265,17 @@ a {
 /* Hero description */
 .hero-copy {
   margin: 0;
-  font-size: 18px;
-  line-height: 1.5;
+  font-size: clamp(20px, 5cqi, 30px);
+  line-height: 1.32;
   color: var(--ink-primary);
-  max-width: 600px;
+  text-wrap: balance;
+}
+
+.hero-copy span {
+  display: block;
+  margin-top: 16px;
+  font: 700 clamp(15px, 3.5cqi, 21px)/1.4 var(--font-mono);
+  color: var(--star-gold);
 }
 
 /* Right signup card */
@@ -878,8 +888,8 @@ a.partner-tile:focus-visible {
     font-size: clamp(14px, 4.55vw, 17px);
   }
 
-  .hero-copy {
-    font-size: 16px;
+  .hero-copy span {
+    margin-top: 12px;
   }
 
   .judge { gap: 8px; padding: 11px 0; font-size: 14px; }

@@ -146,13 +146,13 @@ export function App({ convexConnected }: AppProps) {
                   <path d="M24 0h2v3h1V2h1V1h1V0h2v1h-1v1h-1v1h-1v1h1v1h1v1h1v1h-2V6h-1V5h-1V4h-1v3h-2Z" />
                   <path d="M35 1h1v2h3v1h-3v2h-1V4h-3V3h3Z" />
                 </svg>
-                in prizes
+                <span>in prizes and cash</span>
               </div>
             </div>
             <Countdown />
             <p className="hero-copy">
               Build with Convex and our partners in a five-week virtual event open to builders
-              everywhere. A new prize unlocks every Monday.
+              everywhere. <span>A new prize unlocks every Monday.</span>
             </p>
           </div>
 
