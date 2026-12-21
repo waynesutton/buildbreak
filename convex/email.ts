@@ -25,7 +25,7 @@ import { WEEK_WINDOWS } from "./submissions";
 import { requireSuperAdmin } from "./superAdmin";
 
 const FROM = "Build Break <buildbreak@startups.convex.dev>";
-const BATCH = 20;
+const BATCH = 40;
 const SUBJECT_MAX = 150;
 const BODY_MAX = 5000;
 const ESTIMATE_CAP = 2000;
