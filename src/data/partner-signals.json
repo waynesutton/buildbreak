@@ -27,7 +27,7 @@
     "hosts": ["treg.to/mcp"]
   },
   "photon": {
-    "packages": ["spectrum-ts", "@photon-ai/imessage-kit", "@photon-ai/advanced-imessage-kit"]
+    "packages": ["spectrum-ts", "@photon-ai/imessage-kit", "@photon-ai/advanced-imessage-kit", "@photon-ai/convex", "@photon-ai/api"]
   },
   "composio": {
     "packages": ["@composio/core", "composio-core"],

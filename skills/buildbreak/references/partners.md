@@ -59,7 +59,7 @@ where to look. Source or config that uses it is the proof.
 
 ### Photon
 
-- Packages: `spectrum-ts`, `@photon-ai/imessage-kit`, `@photon-ai/advanced-imessage-kit`
+- Packages: `spectrum-ts`, `@photon-ai/imessage-kit`, `@photon-ai/advanced-imessage-kit`, `@photon-ai/convex`, `@photon-ai/api`
 
 ### Composio
 
