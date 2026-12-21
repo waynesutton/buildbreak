@@ -816,7 +816,7 @@ function Welcome({ state }: { state: EmailState }) {
         {welcome.backfillCount > 0 ? (
           <div className="admin-actions email-confirm">
             <span className="auth-muted">
-              One-time backfill: {backfillLabel} created before email went live have not received the welcome email yet. Queued in batches of 40 and tracked so nobody is emailed twice.
+              One-time backfill: {backfillLabel} created before email went live have not received the welcome email yet. Queued in batches of 20 and tracked so nobody is emailed twice.
             </span>
             {approved ? (
               confirmingBackfill ? (
