@@ -709,3 +709,14 @@ export const emailUpdateBackfillRef = emailMutation<{ subject: string; body: str
 export const emailApproveBackfillRef = emailMutation<NoArgs>("approveBackfill");
 export const emailSendBackfillNowRef = emailMutation<NoArgs>("sendBackfillNow");
 export const emailArchiveBackfillRef = emailMutation<NoArgs>("archiveBackfill");
+export const emailPreviewWinnerRef = makeFunctionReference<
+  "query",
+  { subject: string; body: string },
+  { subject: string; html: string; text: string }
+>("email:previewWinnerEmail");
+export const emailSendWinnerTestRef = emailMutation<{ subject: string; body: string }>("sendWinnerEmailTest");
+export const emailSendWinnerRef = makeFunctionReference<
+  "mutation",
+  { submissionId: string; subject: string; body: string; includeTeammate: boolean },
+  { recipients: Array<string>; dryRun: boolean }
+>("email:sendWinnerEmail");

@@ -1316,3 +1316,127 @@ export const preview = query({
     };
   },
 });
+
+// ---------------------------------------------------------------------------
+// Direct winner notification email (Admin > Winners)
+// ---------------------------------------------------------------------------
+
+/** Renders a live HTML preview for a custom direct winner email. */
+export const previewWinnerEmail = query({
+  args: { subject: v.string(), body: v.string() },
+  returns: v.object({ subject: v.string(), html: v.string(), text: v.string() }),
+  handler: async (ctx, args) => {
+    await requireSuperAdmin(ctx);
+    const subject = args.subject.trim() || "Build Break Winner";
+    const body = args.body.trim() || "Enter your message above.";
+    return {
+      subject,
+      ...render("winner", subject, body, [], "preview"),
+    };
+  },
+});
+
+/** Sends a test copy of a direct winner email to the signed-in super admin only. */
+export const sendWinnerEmailTest = mutation({
+  args: { subject: v.string(), body: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const email = await requireSuperAdmin(ctx);
+    requireKeyIfLive();
+    const copy = cleanCopy(args.subject, args.body);
+    await deliver(ctx, {
+      email,
+      kind: "winner",
+      logKind: "test",
+      subject: "[Test] " + copy.subject,
+      body: copy.body,
+      perks: [],
+    });
+    return null;
+  },
+});
+
+/**
+ * Sends a customized notification email directly to a picked winner (and optionally their
+ * teammate) via Resend. Marks winnerFulfillment.winnerNotifiedAt when live.
+ */
+export const sendWinnerEmail = mutation({
+  args: {
+    submissionId: v.id("submissions"),
+    subject: v.string(),
+    body: v.string(),
+    includeTeammate: v.boolean(),
+  },
+  returns: v.object({
+    recipients: v.array(v.string()),
+    dryRun: v.boolean(),
+  }),
+  handler: async (ctx, args) => {
+    await requireSuperAdmin(ctx);
+    requireKeyIfLive();
+    const copy = cleanCopy(args.subject, args.body);
+    const sub = await ctx.db.get("submissions", args.submissionId);
+    if (sub === null) throw fail("That submission no longer exists.");
+    if (!sub.weeklyWinner && !sub.grandWinner) {
+      throw fail("Pick this submission as a winner before sending a winner email.");
+    }
+
+    const recipients: Array<string> = [];
+    const seen = new Set<string>();
+    const contact = await ctx.db
+      .query("userContacts")
+      .withIndex("by_userId", (q) => q.eq("userId", sub.userId))
+      .first();
+    if (contact?.email) {
+      const addr = contact.email.trim().toLowerCase();
+      if (addr && !seen.has(addr)) {
+        seen.add(addr);
+        recipients.push(addr);
+      }
+    }
+    if (args.includeTeammate && sub.teammateEmail) {
+      const mate = sub.teammateEmail.trim().toLowerCase();
+      if (mate && !seen.has(mate)) {
+        seen.add(mate);
+        recipients.push(mate);
+      }
+    }
+    if (recipients.length === 0) {
+      throw fail("No email address is on file for this winner.");
+    }
+
+    for (const email of recipients) {
+      await deliver(ctx, {
+        email,
+        kind: "winner",
+        logKind: "winner",
+        subject: copy.subject,
+        body: copy.body,
+        perks: [],
+      });
+    }
+
+    const live = isLive();
+    if (live) {
+      const now = Date.now();
+      const existing = await ctx.db
+        .query("winnerFulfillment")
+        .withIndex("by_submissionId", (q) => q.eq("submissionId", args.submissionId))
+        .first();
+      if (existing !== null) {
+        await ctx.db.patch("winnerFulfillment", existing._id, {
+          winnerNotifiedAt: now,
+          updatedAt: now,
+        });
+      } else {
+        await ctx.db.insert("winnerFulfillment", {
+          submissionId: args.submissionId,
+          winnerNotifiedAt: now,
+          updatedAt: now,
+        });
+      }
+    }
+
+    return { recipients, dryRun: !live };
+  },
+});

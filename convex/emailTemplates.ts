@@ -24,7 +24,7 @@ export type EmailWinner = {
   repoUrl: string;
 };
 
-export type EmailKind = "perks" | "prize" | "welcome";
+export type EmailKind = "perks" | "prize" | "welcome" | "winner";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const MONTHS = [
@@ -193,9 +193,9 @@ function partnersText(): string {
   return `${PARTNERS_HEADING}:\n` + siteContent.partners.map((p) => `- ${p.name}: ${p.href}`).join("\n");
 }
 
-/** Builds the HTML and plain-text versions. Prize emails never carry the perks block. */
+/** Builds the HTML and plain-text versions. Prize and winner emails never carry the perks block. */
 export function renderEmail(args: RenderArgs): { html: string; text: string } {
-  const perks = args.kind === "prize" ? [] : args.perks;
+  const perks = args.kind === "prize" || args.kind === "winner" ? [] : args.perks;
   const winners = args.kind === "prize" ? (args.winners ?? []) : [];
   const perksBlock = perks.length
     ? `<p style="margin:8px 0 12px;font:700 13px Menlo,Consolas,monospace;color:#8a8ab0;letter-spacing:1px;">PARTICIPANT PERKS</p>
@@ -206,6 +206,9 @@ export function renderEmail(args: RenderArgs): { html: string; text: string } {
     ? `<p style="margin:8px 0 12px;font:700 13px Menlo,Consolas,monospace;color:#8a8ab0;letter-spacing:1px;">${winnersHeading}</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${winners.map(winnerHtml).join("")}</table>`
     : "";
+  const ctaHtml = args.kind === "winner"
+    ? ""
+    : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td bgcolor="#00e000" style="border-radius:4px;background-color:#00e000;"><a href="${SITE_URL}/submit" style="display:inline-block;padding:11px 20px;font:700 14px Menlo,Consolas,monospace;color:#09120a;text-decoration:none;">Submit your app</a></td></tr></table>`;
   const address = args.footerAddress ? `<br>${esc(args.footerAddress)}` : "";
 
   const html = `<!doctype html>
@@ -226,7 +229,7 @@ export function renderEmail(args: RenderArgs): { html: string; text: string } {
 ${bodyHtml(args.body)}
 ${winnersBlock}
 ${perksBlock}
-<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td bgcolor="#00e000" style="border-radius:4px;background-color:#00e000;"><a href="${SITE_URL}/submit" style="display:inline-block;padding:11px 20px;font:700 14px Menlo,Consolas,monospace;color:#09120a;text-decoration:none;">Submit your app</a></td></tr></table>
+${ctaHtml}
 </td></tr>
 ${partnersHtml()}
 <tr><td style="padding:18px 4px 0;font:12px/1.6 Menlo,Consolas,monospace;color:#8a8ab0;">
@@ -245,7 +248,7 @@ You're getting this because you signed up for Build Break at <a href="${SITE_URL
     args.body.trim(),
     winners.length ? `${winnersHeading}\n\n` + winners.map(winnerText).join("\n\n") : "",
     perks.length ? "PARTICIPANT PERKS\n\n" + perks.map(perkText).join("\n\n") : "",
-    `Submit your app: ${SITE_URL}/submit`,
+    args.kind === "winner" ? "" : `Submit your app: ${SITE_URL}/submit`,
     partnersText(),
     [
       `You're getting this because you signed up for Build Break at ${SITE_URL}.`,

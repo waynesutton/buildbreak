@@ -183,6 +183,7 @@ export default defineSchema({
       v.literal("perks"),
       v.literal("prize"),
       v.literal("welcome"),
+      v.literal("winner"),
       v.literal("test"),
     ),
     campaignId: v.optional(v.id("emailCampaigns")),

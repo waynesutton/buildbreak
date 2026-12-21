@@ -1,8 +1,12 @@
 import { useState } from "react";
 import { Check } from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
+import { ConvexError } from "convex/values";
 import { LoadingLine, XLink, stackNames, weekLabel } from "./GalleryPages";
 import {
+  emailPreviewWinnerRef,
+  emailSendWinnerRef,
+  emailSendWinnerTestRef,
   judgingListWinnersRef,
   judgingSetWinnerPublishedRef,
   judgingUpdateFulfillmentRef,
@@ -235,6 +239,7 @@ function WinnerSlotCard({
   const w = slot.winner;
   const [notes, setNotes] = useState(w?.fulfillment.opsNotes ?? "");
   const [notesDirty, setNotesDirty] = useState(false);
+  const [showEmailComposer, setShowEmailComposer] = useState(false);
 
   return (
     <section className={"winner-slot-card" + (w ? " winner-slot-picked" : "")}>
@@ -402,6 +407,15 @@ function WinnerSlotCard({
           </div>
 
           <div className="admin-actions">
+            {isSuperAdmin && (w.builderEmail || w.teammateEmail) ? (
+              <button
+                type="button"
+                className="auth-button auth-button-primary"
+                onClick={() => setShowEmailComposer((open) => !open)}
+              >
+                {showEmailComposer ? "Close winner email" : "Send winner email"}
+              </button>
+            ) : null}
             <button type="button" className="auth-button" onClick={onCopy}>
               Copy partner handoff
             </button>
@@ -421,14 +435,212 @@ function WinnerSlotCard({
                   encodeURIComponent(`Build Break ${slotTitle(slot.slotKey)}: ${w.title}`)
                 }
               >
-                Email directly
+                Open in mail app
               </a>
             ) : null}
           </div>
+
+          {isSuperAdmin && showEmailComposer ? (
+            <WinnerEmailComposer
+              slotKey={slot.slotKey}
+              submissionId={w.id}
+              appTitle={w.title}
+              builderName={w.builderName}
+              builderEmail={w.builderEmail}
+              teammateName={w.teammateName}
+              teammateEmail={w.teammateEmail}
+            />
+          ) : null}
         </>
       ) : null}
     </section>
   );
+}
+
+function WinnerEmailComposer({
+  slotKey,
+  submissionId,
+  appTitle,
+  builderName,
+  builderEmail,
+  teammateName,
+  teammateEmail,
+}: {
+  slotKey: string;
+  submissionId: string;
+  appTitle: string;
+  builderName: string;
+  builderEmail: string | null;
+  teammateName: string | null;
+  teammateEmail: string | null;
+}) {
+  const prizeName = slotKey === "grand" ? "Grand Prize" : weekLabel(slotKey);
+  const greeting = teammateName ? `${builderName} and ${teammateName}` : builderName;
+  const [subject, setSubject] = useState(`You won Build Break ${prizeName}!`);
+  const [body, setBody] = useState(
+    [
+      `Congrats ${greeting}!`,
+      `Your project **${appTitle}** was selected as the Build Break ${prizeName} winner.`,
+      "Reply directly to this email so we can coordinate your prize and partner credits.",
+    ].join("\n\n"),
+  );
+  const [includeTeammate, setIncludeTeammate] = useState(Boolean(teammateEmail));
+  const [showPreview, setShowPreview] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+
+  const sendTest = useMutation(emailSendWinnerTestRef);
+  const sendWinner = useMutation(emailSendWinnerRef);
+
+  const recipients = [
+    ...(builderEmail ? [builderEmail] : []),
+    ...(includeTeammate && teammateEmail && teammateEmail.toLowerCase() !== builderEmail?.toLowerCase()
+      ? [teammateEmail]
+      : []),
+  ];
+
+  async function handleTest() {
+    setError(null);
+    setStatus(null);
+    setBusy(true);
+    try {
+      await sendTest({ subject, body });
+      setStatus("Test email sent to your inbox.");
+    } catch (cause) {
+      setError(cause instanceof ConvexError ? String(cause.data) : "Could not send test email.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSend() {
+    setError(null);
+    setStatus(null);
+    setBusy(true);
+    try {
+      const result = await sendWinner({
+        submissionId,
+        subject,
+        body,
+        includeTeammate,
+      });
+      setConfirming(false);
+      setStatus(
+        result.dryRun
+          ? `Dry run logged for ${result.recipients.join(", ")}. No email left the app.`
+          : `Sent to ${result.recipients.join(", ")}. Winner notified checked.`,
+      );
+    } catch (cause) {
+      setError(cause instanceof ConvexError ? String(cause.data) : "Could not send winner email.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="email-form" style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #2c2c4d" }}>
+      <p className="auth-muted">
+        To: <strong>{recipients.join(", ") || "no recipient email"}</strong> (sent via Resend from Build Break, replies go to you).
+      </p>
+      {teammateEmail ? (
+        <label className="checkbox-row">
+          <input
+            className="checkbox-native"
+            type="checkbox"
+            checked={includeTeammate}
+            onChange={(e) => {
+              setIncludeTeammate(e.target.checked);
+              setConfirming(false);
+            }}
+          />
+          <span className={`checkbox-box ${includeTeammate ? "checked" : ""}`} aria-hidden="true">
+            {includeTeammate ? <Check size={12} strokeWidth={3} /> : null}
+          </span>
+          <span className="checkbox-text">Also send to teammate ({teammateEmail})</span>
+        </label>
+      ) : null}
+
+      <label className="field-group">
+        <span className="field-label">Subject</span>
+        <input
+          className="field-input"
+          maxLength={150}
+          value={subject}
+          onChange={(e) => {
+            setSubject(e.target.value);
+            setConfirming(false);
+          }}
+        />
+      </label>
+
+      <label className="field-group">
+        <span className="field-label">
+          Message · blank line for a new paragraph, "- " for a list, **bold**, links as https://
+        </span>
+        <textarea
+          className="field-input field-textarea"
+          rows={6}
+          maxLength={5000}
+          value={body}
+          onChange={(e) => {
+            setBody(e.target.value);
+            setConfirming(false);
+          }}
+        />
+      </label>
+
+      {status ? <p className="submit-saved" role="status">{status}</p> : null}
+      {error ? <p className="form-error" role="alert">{error}</p> : null}
+
+      <div className="admin-actions">
+        <button type="button" className="auth-button" onClick={() => setShowPreview((v) => !v)}>
+          {showPreview ? "Hide preview" : "Preview"}
+        </button>
+        <button type="button" className="auth-button" disabled={busy} onClick={() => void handleTest()}>
+          Send test to me
+        </button>
+        {!confirming ? (
+          <button
+            type="button"
+            className="auth-button auth-button-primary"
+            disabled={busy || recipients.length === 0}
+            onClick={() => setConfirming(true)}
+          >
+            Send email
+          </button>
+        ) : null}
+      </div>
+
+      {confirming ? (
+        <div className="admin-actions email-confirm" role="group" aria-label="Confirm winner email send">
+          <span className="auth-muted">
+            Double check: send &ldquo;{subject.trim()}&rdquo; to <strong>{recipients.join(", ")}</strong> now? This can&apos;t be undone.
+          </span>
+          <button
+            type="button"
+            className="auth-button auth-button-primary"
+            disabled={busy}
+            onClick={() => void handleSend()}
+          >
+            {busy ? "Sending…" : `Yes, send to ${recipients.join(", ")}`}
+          </button>
+          <button type="button" className="auth-button" disabled={busy} onClick={() => setConfirming(false)}>
+            Not yet
+          </button>
+        </div>
+      ) : null}
+
+      {showPreview ? <WinnerEmailPreview subject={subject} body={body} /> : null}
+    </div>
+  );
+}
+
+function WinnerEmailPreview({ subject, body }: { subject: string; body: string }) {
+  const preview = useQuery(emailPreviewWinnerRef, { subject, body });
+  if (preview === undefined) return <LoadingLine />;
+  return <iframe className="email-preview" title={"Preview: " + preview.subject} sandbox="" srcDoc={preview.html} />;
 }
 
 function FulfillmentCheckbox({
