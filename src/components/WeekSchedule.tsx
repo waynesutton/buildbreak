@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { SCHEDULE_WEEKS } from "../data/schedule";
-import { msUntilNextBoundary, weekStates, type WeekState } from "../lib/weekState";
+import { weekStates, type WeekState } from "../lib/weekState";
 import { PrizePanel } from "./PrizePanel";
 import { useQuery } from "convex/react";
 import { prizes } from "../lib/prizeApi";
@@ -19,36 +19,6 @@ const ART_LABEL: Record<WeekState, string> = {
   live: "prize unlocked this week",
   past: "prize announced earlier",
 };
-
-// Dev-only ?now=<ISO> override for previewing states before launch, e.g. ?now=2026-12-29T12:00:00-08:00.
-// Production builds ignore it so visitors always see the real schedule.
-const PREVIEW_NOW = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("now");
-
-function initialNow(): number {
-  if (!PREVIEW_NOW) return Date.now();
-  const param = new URLSearchParams(window.location.search).get("now");
-  const parsed = param ? Date.parse(param) : NaN;
-  return Number.isNaN(parsed) ? Date.now() : parsed;
-}
-
-function useScheduleNow(): number {
-  const [now, setNow] = useState(initialNow);
-  const frozen = PREVIEW_NOW;
-
-  useEffect(() => {
-    if (frozen) return;
-    // Wake at the next unlock or close, and re-check every minute in case the tab slept.
-    const wait = msUntilNextBoundary(SCHEDULE_WEEKS, Date.now());
-    const boundary = wait === null ? undefined : window.setTimeout(() => setNow(Date.now()), Math.min(wait + 500, 2_147_000_000));
-    const tick = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => {
-      if (boundary !== undefined) window.clearTimeout(boundary);
-      window.clearInterval(tick);
-    };
-  }, [now, frozen]);
-
-  return now;
-}
 
 function LockIcon() {
   return (
@@ -92,8 +62,7 @@ function useLidAngle(open: boolean, rest: number): number {
   return angle;
 }
 
-export function WeekSchedule({ connected }: { connected: boolean }) {
-  const now = useScheduleNow();
+export function WeekSchedule({ connected, now }: { connected: boolean; now: number }) {
   return connected ? <ConnectedSchedule now={now} /> : <ScheduleView sheet={null} now={now} />;
 }
 

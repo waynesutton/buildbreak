@@ -16,6 +16,8 @@ import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
 import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
+import { useScheduleNow } from "./lib/useScheduleNow";
+import { homeWeekStatus } from "./lib/weekState";
 
 const primaryPages = [
   { href: "/about", label: "About" },
@@ -92,8 +94,6 @@ export function App({ convexConnected }: AppProps) {
     window.location.replace("/?login=1");
     return null;
   }
-  const openChooser = new URLSearchParams(window.location.search).get("login") === "1";
-
   const page = [...primaryPages, ...footerPages].find(({ href }) => href === path);
 
   if (page) {
@@ -110,6 +110,14 @@ export function App({ convexConnected }: AppProps) {
       </div>
     );
   }
+
+  return <HomePage convexConnected={convexConnected} path={path} />;
+}
+
+function HomePage({ convexConnected, path }: AppProps & { path: string }) {
+  const openChooser = new URLSearchParams(window.location.search).get("login") === "1";
+  const now = useScheduleNow();
+  const { headline, entryHeading } = homeWeekStatus(now);
 
   return (
     <div className="page-shell">
@@ -149,7 +157,7 @@ export function App({ convexConnected }: AppProps) {
                 <span>in prizes and cash</span>
               </div>
             </div>
-            <Countdown />
+            <Countdown now={now} headline={headline} />
             <p className="hero-copy">
               Build with Convex and our partners in a five-week virtual event open to builders
               everywhere. <span>A new prize unlocks every Monday.</span>
@@ -157,7 +165,7 @@ export function App({ convexConnected }: AppProps) {
           </div>
 
           {/* The signup form came off the homepage once Week 1 went live. SignupForm.tsx stays for later. */}
-          <StarterPrompt />
+          <StarterPrompt entryHeading={entryHeading} />
         </section>
 
         {/*
@@ -167,7 +175,7 @@ export function App({ convexConnected }: AppProps) {
           ))}
         </nav>
         */}
-        <WeekSchedule connected={convexConnected} />
+        <WeekSchedule connected={convexConnected} now={now} />
         <PartnerLogos />
         <Judges judges={siteContent.judges} />
         <PartnerDocs />

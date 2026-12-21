@@ -1,19 +1,14 @@
-import { useEffect, useState } from "react";
-import { LAUNCH_TIMESTAMP_MS } from "../data/schedule";
+import { DATE_RANGE_LABEL, LAUNCH_LABEL, LAUNCH_TIMESTAMP_MS } from "../data/schedule";
 
 interface RemainingTime {
   days: number;
   hours: number;
   minutes: number;
   seconds: number;
-  isLive: boolean;
 }
 
 function getRemaining(nowMs: number): RemainingTime {
   const diff = LAUNCH_TIMESTAMP_MS - nowMs;
-  if (diff <= 0) {
-    return { days: 0, hours: 0, minutes: 0, seconds: 0, isLive: true };
-  }
 
   const totalSeconds = Math.floor(diff / 1000);
   const days = Math.floor(totalSeconds / 86400);
@@ -21,36 +16,29 @@ function getRemaining(nowMs: number): RemainingTime {
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
 
-  return { days, hours, minutes, seconds, isLive: false };
+  return { days, hours, minutes, seconds };
 }
 
 function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function Countdown() {
-  const [remaining, setRemaining] = useState<RemainingTime>(() => getRemaining(Date.now()));
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setRemaining(getRemaining(Date.now()));
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, []);
+export function Countdown({ now, headline }: { now: number; headline: string | null }) {
+  const remaining = headline === null ? getRemaining(now) : null;
 
   return (
-    <section className="countdown-panel" aria-label="Event launch countdown">
+    <section className="countdown-panel" aria-label={remaining ? "Event launch countdown" : "Event status"}>
       <div className="date-line">
         <span className="date-range">
-          December 14 - January 15
+          {DATE_RANGE_LABEL}
           <span className="terminal-cursor" aria-hidden="true" />
         </span>
-        <span className="launch-meta">Started Dec 14 · 9:00 AM PT</span>
+        <span className="launch-meta">{remaining ? LAUNCH_LABEL : "Started Dec 14 · 9:00 AM PT"}</span>
       </div>
 
-      {remaining.isLive ? (
+      {!remaining ? (
         <div className="countdown-live" role="status">
-          Week 1 is live. Ship your build by Sunday night.
+          {headline}
         </div>
       ) : (
         <div className="countdown-grid" role="timer" aria-live="off">

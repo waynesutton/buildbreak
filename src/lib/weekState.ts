@@ -1,4 +1,4 @@
-import type { WeekItem } from "../data/schedule";
+import { SCHEDULE_WEEKS, type WeekItem } from "../data/schedule";
 
 export type WeekState = "locked" | "live" | "past";
 
@@ -34,6 +34,25 @@ export function weekUnlockMs(week: WeekItem): number {
   return pacificTimeMs(week.startDate, UNLOCK_HOUR_PT);
 }
 
+// Submissions close before the next prize unlocks. The final Friday ends at 5 PM PT.
+function entryCloseMs(week: WeekItem, final: boolean): number {
+  return pacificTimeMs(week.endDate, final ? 17 : 24);
+}
+
+export function homeWeekStatus(nowMs: number): { headline: string | null; entryHeading: string } {
+  for (const [index, week] of SCHEDULE_WEEKS.entries()) {
+    const final = index === SCHEDULE_WEEKS.length - 1;
+    if (nowMs >= entryCloseMs(week, final)) continue;
+    const deadline = final ? "Friday at 5 PM PT" : "Sunday night";
+    const entryHeading = `Submit by ${deadline}`;
+    if (nowMs < weekUnlockMs(week)) {
+      return { headline: index === 0 ? null : `${week.label} opens Monday at 9 AM PT.`, entryHeading };
+    }
+    return { headline: `${week.label} is live. Ship your build by ${deadline}.`, entryHeading };
+  }
+  return { headline: "Build Break submissions are closed.", entryHeading: "Submissions are closed" };
+}
+
 // A week is live from its unlock until the next week unlocks. The last week has no
 // successor, so it stays live through the end of its endDate in Pacific time.
 export function weekStates(weeks: Array<WeekItem>, nowMs: number): Array<WeekState> {
@@ -48,7 +67,7 @@ export function weekStates(weeks: Array<WeekItem>, nowMs: number): Array<WeekSta
 
 // Milliseconds until the next unlock or close boundary, so the strip flips state on time.
 export function msUntilNextBoundary(weeks: Array<WeekItem>, nowMs: number): number | null {
-  const boundaries = weeks.map(weekUnlockMs);
+  const boundaries = weeks.flatMap((week, i) => [weekUnlockMs(week), entryCloseMs(week, i === weeks.length - 1)]);
   const last = weeks[weeks.length - 1];
   if (last) boundaries.push(pacificTimeMs(last.endDate, 24));
   const upcoming = boundaries.filter((b) => b > nowMs).sort((a, b) => a - b)[0];

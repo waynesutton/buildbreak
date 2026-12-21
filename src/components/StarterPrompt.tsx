@@ -9,7 +9,7 @@ const SKILL_URL = "https://github.com/waynesutton/buildbreak/blob/main/skills/bu
 type CopyState = "idle" | "copied" | "manual";
 
 /** Hero panel: the three steps to enter, with the prompt that installs the Build Break skill. */
-export function StarterPrompt() {
+export function StarterPrompt({ entryHeading }: { entryHeading: string }) {
   const [state, setState] = useState<CopyState>("idle");
   const promptRef = useRef<HTMLPreElement>(null);
   const resetTimer = useRef<number | undefined>(undefined);
@@ -84,7 +84,7 @@ export function StarterPrompt() {
 
         <li className="enter-step">
           <span className="enter-number" aria-hidden="true">3</span>
-          <h3 className="enter-heading">Submit by Sunday night</h3>
+          <h3 className="enter-heading">{entryHeading}</h3>
           <p className="enter-text">One app per person or team each week.</p>
           <div className="enter-action">
             <a href="/submit" className="enter-submit">
