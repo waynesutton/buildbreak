@@ -5,6 +5,7 @@ import auth from "@convex-dev/auth/convex.config.js";
 import authGithub from "@convex-dev/auth/components/github/convex.config.js";
 import authGoogle from "@convex-dev/auth/components/google/convex.config.js";
 import resend from "@convex-dev/resend/convex.config.js";
+import workpool from "@convex-dev/workpool/convex.config.js";
 
 // Serve app HTTP endpoints under /api so @convex-dev/static-hosting owns root "/".
 // The OAuth variables are required on purpose: a deployment without them can't be pushed
@@ -18,6 +19,8 @@ const app = defineApp({
     AUTH_GOOGLE_CLIENT_SECRET: v.string(),
     // Origin of the frontend the sign-in flow returns to. Defaults in auth.ts.
     GITHUB_TOKEN: v.optional(v.string()),
+    // Optional Convex AI Gateway model id (for example "anthropic/claude-sonnet-4-5").
+    AI_JUDGE_MODEL: v.optional(v.string()),
     SITE_URL: v.optional(v.string()),
     // Comma-separated emails that become admins when they sign in with a verified
     // address. Kept in an env var so no address lands in this public repo.
@@ -41,6 +44,7 @@ const app = defineApp({
 app.use(staticHosting, { httpPrefix: "/" });
 app.use(auth);
 app.use(resend);
+app.use(workpool);
 
 // Each httpPrefix plus CONVEX_SITE_URL is the callback URL registered with the provider,
 // for example https://<deployment>.convex.site/oauth/github/callback.

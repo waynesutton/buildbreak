@@ -12,6 +12,7 @@ import {
   stackNames,
 } from "./GalleryPages";
 import { AdminEmail } from "./AdminEmail";
+import { AdminWinners } from "./AdminWinners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
   autoApprovalRef,
@@ -22,17 +23,25 @@ import {
   adminSetAdminRef,
   adminSetSubmissionStatusRef,
   adminSetWinnerRef,
+  judgingRegenerateWeekPickRef,
+  judgingRescanSubmissionRef,
+  judgingStartWeekScanRef,
+  judgingToggleVoteRef,
+  judgingWeekDataRef,
   meRef,
   weekWindowsRef,
   type AdminSubmission,
   type AdminUser,
+  type AiReview,
+  type JudgeVoteSummary,
   type SubmissionStatus,
 } from "../lib/convexApi";
 
-type AdminTab = "submissions" | "users" | "email";
+type AdminTab = "submissions" | "winners" | "users" | "email";
 
 const TAB_LABEL: Record<AdminTab, string> = {
   submissions: "Submissions",
+  winners: "Winners",
   users: "Users",
   email: "Email",
 };
@@ -71,7 +80,10 @@ function AdminBody() {
     <>
       <div className="week-tabs" role="tablist" aria-label="Admin sections">
         {/* Email, perks and admin roles are for super admins. The server enforces it too. */}
-        {(me.isSuperAdmin ? (["submissions", "users", "email"] as const) : (["submissions", "users"] as const)).map((key) => (
+        {(me.isSuperAdmin
+          ? (["submissions", "winners", "users", "email"] as const)
+          : (["submissions", "winners", "users"] as const)
+        ).map((key) => (
           <button
             key={key}
             type="button"
@@ -86,6 +98,8 @@ function AdminBody() {
       </div>
       {tab === "submissions" ? (
         <AdminSubmissions canConfigure={me.isSuperAdmin} />
+      ) : tab === "winners" ? (
+        <AdminWinners isSuperAdmin={me.isSuperAdmin} onOpenEmail={() => setTab("email")} />
       ) : tab === "email" && me.isSuperAdmin ? (
         <AdminEmail />
       ) : (
@@ -116,8 +130,14 @@ function matches(row: AdminSubmission, filter: Filter) {
   return filter === "all" || row.status === filter;
 }
 
+type ViewMode = "cards" | "queue";
+type SortMode = "ai" | "votes" | "newest";
+
 function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [viewMode, setViewMode] = useState<ViewMode>("cards");
+  const [sortMode, setSortMode] = useState<SortMode>("ai");
+  const [selectedQueueId, setSelectedQueueId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const windows = useQuery(weekWindowsRef, {});
   const now = useWeekClock(windows);
@@ -127,20 +147,26 @@ function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
   const setAutoApproval = useMutation(setAutoApprovalRef);
   const open = windows?.weeks.some(w => w.weekId === weekId && now >= w.opensAt && now < w.closesAt);
   const rows = useQuery(adminListSubmissionsRef, weekId ? { weekId } : "skip");
+  const judging = useQuery(judgingWeekDataRef, weekId ? { weekId } : "skip");
   const setStatus = useMutation(adminSetSubmissionStatusRef);
   const check = useMutation(adminCheckEligibilityRef);
   const setWinner = useMutation(adminSetWinnerRef);
+  const startAiScan = useMutation(judgingStartWeekScanRef);
+  const rescanAi = useMutation(judgingRescanSubmissionRef);
+  const regenerateAiPick = useMutation(judgingRegenerateWeekPickRef);
+  const toggleVote = useMutation(judgingToggleVoteRef);
   const [error, setError] = useState<string | null>(null);
+  const [scanMessage, setScanMessage] = useState<string | null>(null);
 
   if (!windows || weekId === null) return <LoadingLine />;
 
-  async function run(action: () => Promise<null>) {
+  async function run(action: () => Promise<unknown>) {
     setError(null);
     try {
       await action();
     } catch (cause) {
       console.error("Admin action failed:", cause);
-      setError("Couldn't save that change. Try again.");
+      setError(cause instanceof Error ? cause.message : "Couldn't save that change. Try again.");
     }
   }
 
@@ -157,12 +183,44 @@ function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
     );
   }
 
+  const reviewById = new Map((judging?.reviews ?? []).map((r) => [r.submissionId, r]));
+  const voteById = new Map((judging?.votes ?? []).map((v) => [v.submissionId, v]));
+  const rowById = new Map((rows ?? []).map((r) => [r.id, r]));
+
   const unchecked = rows?.filter(row => row.status === "pending" && !row.eligibility).length;
   const term = search.trim().toLowerCase();
-  const visible = rows?.filter((row) => {
+  const filtered = rows?.filter((row) => {
     if (!matches(row, filter)) return false;
     return filter !== "rejected" || !term || row.rejectionReason?.toLowerCase().includes(term);
   });
+
+  const visible = filtered ? [...filtered].sort((a, b) => {
+    if (sortMode === "ai") {
+      const aScore = reviewById.get(a.id)?.overallScore ?? -1;
+      const bScore = reviewById.get(b.id)?.overallScore ?? -1;
+      if (bScore !== aScore) return bScore - aScore;
+    } else if (sortMode === "votes") {
+      const aVotes = voteById.get(a.id)?.count ?? 0;
+      const bVotes = voteById.get(b.id)?.count ?? 0;
+      if (bVotes !== aVotes) return bVotes - aVotes;
+    }
+    return b.updatedAt - a.updatedAt;
+  }) : undefined;
+
+  const activeQueueRow =
+    visible && visible.length > 0
+      ? (visible.find((r) => r.id === selectedQueueId) ?? visible[0])
+      : null;
+
+  const aiRunningCount = (judging?.reviews ?? []).filter(
+    (r) => r.status === "queued" || r.status === "running",
+  ).length;
+  const recommendedRow = judging?.summary?.recommendedSubmissionId
+    ? (rowById.get(judging.summary.recommendedSubmissionId) ?? null)
+    : null;
+  const runnerUpRows = (judging?.summary?.runnerUpIds ?? [])
+    .map((id) => rowById.get(id))
+    .filter((r): r is AdminSubmission => r !== undefined);
 
   return (
     <>
@@ -202,6 +260,141 @@ function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
       )}
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
+      {scanMessage ? <p className="submit-saved" role="status">{scanMessage}</p> : null}
+
+      <div className="judging-toolbar">
+        <div className="week-tabs" role="group" aria-label="View mode">
+          <button
+            type="button"
+            aria-pressed={viewMode === "cards"}
+            className={"week-tab" + (viewMode === "cards" ? " week-tab-active" : "")}
+            onClick={() => setViewMode("cards")}
+          >
+            Cards view
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === "queue"}
+            className={"week-tab" + (viewMode === "queue" ? " week-tab-active" : "")}
+            onClick={() => setViewMode("queue")}
+          >
+            Queue view
+          </button>
+        </div>
+        <div className="week-tabs" role="group" aria-label="Sort order">
+          {([
+            ["ai", "AI Rank"],
+            ["votes", "Judge Votes"],
+            ["newest", "Newest"],
+          ] as const).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={sortMode === key}
+              className={"week-tab" + (sortMode === key ? " week-tab-active" : "")}
+              onClick={() => setSortMode(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="admin-actions">
+          <button
+            type="button"
+            className="auth-button auth-button-primary"
+            disabled={aiRunningCount > 0}
+            onClick={() =>
+              void run(async () => {
+                const res = await startAiScan({ weekId });
+                setScanMessage(
+                  res.queued > 0
+                    ? `Queued ${res.queued} ${res.queued === 1 ? "submission" : "submissions"} for AI scan.`
+                    : "All submissions are already scanned; refreshing AI winner pick.",
+                );
+              })
+            }
+          >
+            {aiRunningCount > 0
+              ? `Scanning ${aiRunningCount}…`
+              : `Run AI Scan (${weekLabel(weekId)})`}
+          </button>
+          {(judging?.reviews.length ?? 0) > 0 ? (
+            <button
+              type="button"
+              className="auth-button"
+              onClick={() =>
+                void run(async () => {
+                  await regenerateAiPick({ weekId });
+                  setScanMessage("Refreshing week-level AI winner pick.");
+                })
+              }
+            >
+              Re-run AI Pick
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      {recommendedRow && judging?.summary ? (
+        <section className="ai-pick-banner" aria-label="AI recommended winner">
+          <div className="ai-pick-head">
+            <div className="ai-pick-title-row">
+              <span className="status-chip status-approved">AI recommended winner</span>
+              <strong>{recommendedRow.title}</strong>
+              {reviewById.get(recommendedRow.id)?.overallScore !== null &&
+              reviewById.get(recommendedRow.id)?.overallScore !== undefined ? (
+                <span className="status-chip status-winner">
+                  AI {reviewById.get(recommendedRow.id)!.overallScore}/10
+                </span>
+              ) : null}
+            </div>
+            {recommendedRow.status === "approved" || recommendedRow.weeklyWinner ? (
+              <button
+                type="button"
+                className="auth-button"
+                aria-pressed={recommendedRow.weeklyWinner}
+                onClick={() =>
+                  void run(() =>
+                    setWinner({
+                      id: recommendedRow.id,
+                      kind: "weekly",
+                      value: !recommendedRow.weeklyWinner,
+                    }),
+                  )
+                }
+              >
+                {recommendedRow.weeklyWinner
+                  ? `Clear ${weekLabel(weekId)} winner`
+                  : `Pick as ${weekLabel(weekId)} winner`}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className="auth-button"
+                onClick={() =>
+                  void run(() => setStatus({ id: recommendedRow.id, status: "approved" }))
+                }
+              >
+                Approve first
+              </button>
+            )}
+          </div>
+          {judging.summary.rationale ? (
+            <p className="gallery-card-summary">{judging.summary.rationale}</p>
+          ) : null}
+          {runnerUpRows.length > 0 ? (
+            <p className="auth-muted">
+              Runners-up:{" "}
+              {runnerUpRows
+                .map((r) => {
+                  const score = reviewById.get(r.id)?.overallScore;
+                  return score !== null && score !== undefined ? `${r.title} (${score})` : r.title;
+                })
+                .join(", ")}
+            </p>
+          ) : null}
+        </section>
+      ) : null}
 
       {rows === undefined ? (
         <LoadingLine />
@@ -260,105 +453,86 @@ function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
                 : `No ${filter} submissions for ${weekLabel(weekId)}.`}
             </p>
           )}
-          <ul className="admin-list">
-            {visible?.map((row) => (
-              <li key={row.id} className="admin-row">
-                {row.screenshotUrl ? (
-                  <img className="admin-shot" src={row.screenshotUrl} alt="" loading="lazy" />
-                ) : null}
-                <div className="admin-row-main">
-                  <p className="admin-row-title">
-                    {row.title}
-                    <span className={"status-chip status-" + row.status}>
-                      {row.autoApproved ? "Auto-approved" : STATUS_LABEL[row.status]}
-                    </span>
-                    {row.weeklyWinner ? (
-                      <span className="status-chip status-winner">weekly winner</span>
-                    ) : null}
-                    {row.grandWinner ? (
-                      <span className="status-chip status-winner">grand prize</span>
-                    ) : null}
-                  </p>
-                  <p className="gallery-card-summary">{row.summary}</p>
-                  <p className="gallery-card-links">
-                    <a href={row.demoUrl} target="_blank" rel="noreferrer">Live app</a>
-                    <a href={row.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
-                  </p>
-                  <p className="auth-muted admin-contact">
-                    <span>Builder: {row.builderName}</span>
-                    {row.builderEmail ? (
-                      <a href={"mailto:" + row.builderEmail}>{row.builderEmail}</a>
-                    ) : (
-                      <span>no email from sign-in</span>
-                    )}
-                    {row.builderGithubLogin ? (
-                      <a
-                        href={"https://github.com/" + row.builderGithubLogin}
-                        target="_blank"
-                        rel="noreferrer"
-                      >
-                        GitHub {row.builderGithubLogin}
-                      </a>
-                    ) : null}
-                    {row.xHandle ? <XLink handle={row.xHandle} /> : null}
-                    {row.linkedinUrl ? (
-                      <a href={row.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
-                    ) : null}
-                  </p>
-                  {row.teammateName ? (
-                    <p className="auth-muted admin-contact">
-                      <span>Teammate: {row.teammateName}</span>
-                      {row.teammateEmail ? (
-                        <a href={"mailto:" + row.teammateEmail}>{row.teammateEmail}</a>
-                      ) : null}
-                      {row.teammate ? <XLink handle={row.teammate} /> : null}
-                      {row.teammateLinkedinUrl ? (
-                        <a href={row.teammateLinkedinUrl} target="_blank" rel="noreferrer">
-                          LinkedIn
-                        </a>
-                      ) : null}
-                    </p>
-                  ) : null}
-                  <p className="auth-muted">
-                    Built with: {row.stack.length > 0 ? stackNames(row.stack).join(", ") : "not given"}
-                  </p>
-                  <p className="auth-muted">updated {formatDate(row.updatedAt)}</p>
-                  <EligibilityReview row={row} onCheck={() => void run(() => check({ weekId, id: row.id }))} />
-                  <ReviewActions key={row.status} row={row} approve={statusButton(row, "approved", "Approve")}>
-                    {statusButton(row, "pending", "Back to review")}
-                    {(row.status === "approved" || row.weeklyWinner) && (
-                      <button
-                        type="button"
-                        className="auth-button"
-                        aria-pressed={row.weeklyWinner}
-                        onClick={() =>
-                          void run(() =>
-                            setWinner({ id: row.id, kind: "weekly", value: !row.weeklyWinner }),
-                          )
-                        }
-                      >
-                        {row.weeklyWinner ? "Clear weekly winner" : "Pick as weekly winner"}
-                      </button>
-                    )}
-                    {(row.status === "approved" || row.grandWinner) && (
-                      <button
-                        type="button"
-                        className="auth-button"
-                        aria-pressed={row.grandWinner}
-                        onClick={() =>
-                          void run(() =>
-                            setWinner({ id: row.id, kind: "grand", value: !row.grandWinner }),
-                          )
-                        }
-                      >
-                        {row.grandWinner ? "Clear grand prize" : "Pick for grand prize"}
-                      </button>
-                    )}
-                  </ReviewActions>
-                </div>
-              </li>
-            ))}
-          </ul>
+          {viewMode === "queue" && activeQueueRow ? (
+            <div className="judge-queue-layout">
+              <div className="judge-queue-rail" role="listbox" aria-label="Ranked submissions">
+                {visible?.map((row, idx) => {
+                  const ai = reviewById.get(row.id);
+                  const votes = voteById.get(row.id);
+                  const isSelected = row.id === activeQueueRow.id;
+                  return (
+                    <button
+                      key={row.id}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      className={"judge-queue-item" + (isSelected ? " judge-queue-item-active" : "")}
+                      onClick={() => setSelectedQueueId(row.id)}
+                    >
+                      <div className="judge-queue-item-top">
+                        <strong>
+                          #{idx + 1} {row.title}
+                        </strong>
+                        {ai?.overallScore !== null && ai?.overallScore !== undefined ? (
+                          <span className="status-chip status-approved">AI {ai.overallScore}</span>
+                        ) : ai?.status === "queued" || ai?.status === "running" ? (
+                          <span className="status-chip status-pending">scanning</span>
+                        ) : null}
+                      </div>
+                      <p className="auth-muted">
+                        {STATUS_LABEL[row.status]}
+                        {votes?.count ? ` · ${votes.count} ${votes.count === 1 ? "vote" : "votes"}` : ""}
+                        {row.weeklyWinner ? " · weekly winner" : ""}
+                      </p>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="judge-queue-detail">
+                <SubmissionAdminCard
+                  row={activeQueueRow}
+                  aiReview={reviewById.get(activeQueueRow.id)}
+                  vote={voteById.get(activeQueueRow.id)}
+                  weekId={weekId}
+                  onCheckEligibility={() => void run(() => check({ weekId, id: activeQueueRow.id }))}
+                  onRescanAi={() => void run(() => rescanAi({ submissionId: activeQueueRow.id }))}
+                  onToggleVote={(voteVal, note) =>
+                    void run(() =>
+                      toggleVote({ submissionId: activeQueueRow.id, vote: voteVal, note }),
+                    )
+                  }
+                  approveButton={statusButton(activeQueueRow, "approved", "Approve")}
+                  pendingButton={statusButton(activeQueueRow, "pending", "Back to review")}
+                  onSetWinner={(kind, value) =>
+                    void run(() => setWinner({ id: activeQueueRow.id, kind, value }))
+                  }
+                />
+              </div>
+            </div>
+          ) : (
+            <ul className="admin-list">
+              {visible?.map((row) => (
+                <li key={row.id} className="admin-row">
+                  <SubmissionAdminCard
+                    row={row}
+                    aiReview={reviewById.get(row.id)}
+                    vote={voteById.get(row.id)}
+                    weekId={weekId}
+                    onCheckEligibility={() => void run(() => check({ weekId, id: row.id }))}
+                    onRescanAi={() => void run(() => rescanAi({ submissionId: row.id }))}
+                    onToggleVote={(voteVal, note) =>
+                      void run(() => toggleVote({ submissionId: row.id, vote: voteVal, note }))
+                    }
+                    approveButton={statusButton(row, "approved", "Approve")}
+                    pendingButton={statusButton(row, "pending", "Back to review")}
+                    onSetWinner={(kind, value) =>
+                      void run(() => setWinner({ id: row.id, kind, value }))
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
         </>
       )}
     </>
@@ -593,6 +767,279 @@ function AdminUsers({ canManage }: { canManage: boolean }) {
           </li>
         ))}
       </ul>
+    </>
+  );
+}
+
+function SubmissionAdminCard({
+  row,
+  aiReview,
+  vote,
+  onCheckEligibility,
+  onRescanAi,
+  onToggleVote,
+  approveButton,
+  pendingButton,
+  onSetWinner,
+}: {
+  row: AdminSubmission;
+  aiReview: AiReview | undefined;
+  vote: JudgeVoteSummary | undefined;
+  weekId: string;
+  onCheckEligibility: () => void;
+  onRescanAi: () => void;
+  onToggleVote: (voteVal: boolean, note?: string) => void;
+  approveButton: ReactNode;
+  pendingButton: ReactNode;
+  onSetWinner: (kind: "weekly" | "grand", value: boolean) => void;
+}) {
+  const [showAi, setShowAi] = useState(false);
+  const [editingNote, setEditingNote] = useState(false);
+  const [noteInput, setNoteInput] = useState(vote?.myNote ?? "");
+  const isStale =
+    aiReview !== undefined &&
+    aiReview.status === "completed" &&
+    aiReview.scannedSubmissionUpdatedAt < row.updatedAt;
+
+  return (
+    <>
+      {row.screenshotUrl ? (
+        <img className="admin-shot" src={row.screenshotUrl} alt="" loading="lazy" />
+      ) : null}
+      <div className="admin-row-main">
+        <p className="admin-row-title">
+          {row.title}
+          <span className={"status-chip status-" + row.status}>
+            {row.autoApproved ? "Auto-approved" : STATUS_LABEL[row.status]}
+          </span>
+          {row.weeklyWinner ? (
+            <span className="status-chip status-winner">weekly winner</span>
+          ) : null}
+          {row.grandWinner ? (
+            <span className="status-chip status-winner">grand prize</span>
+          ) : null}
+          {aiReview?.status === "completed" && aiReview.overallScore !== null ? (
+            <span className="status-chip status-approved">AI {aiReview.overallScore}/10</span>
+          ) : aiReview?.status === "queued" || aiReview?.status === "running" ? (
+            <span className="status-chip status-pending">AI scanning…</span>
+          ) : aiReview?.status === "failed" ? (
+            <span className="status-chip status-rejected">AI scan failed</span>
+          ) : null}
+          {isStale ? <span className="status-chip status-pending">AI stale</span> : null}
+          {aiReview?.hasHackathonMd ? (
+            <span className="status-chip status-admin">hackathon.md</span>
+          ) : null}
+        </p>
+        <p className="gallery-card-summary">{row.summary}</p>
+        <p className="gallery-card-links">
+          <a href={row.demoUrl} target="_blank" rel="noreferrer">Live app</a>
+          <a href={row.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
+          {aiReview?.hasHackathonMd ? (
+            <a
+              href={row.repoUrl.replace(/\/+$/, "") + "/blob/HEAD/hackathon.md"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              hackathon.md
+            </a>
+          ) : null}
+        </p>
+        <p className="auth-muted admin-contact">
+          <span>Builder: {row.builderName}</span>
+          {row.builderEmail ? (
+            <a href={"mailto:" + row.builderEmail}>{row.builderEmail}</a>
+          ) : (
+            <span>no email from sign-in</span>
+          )}
+          {row.builderGithubLogin ? (
+            <a
+              href={"https://github.com/" + row.builderGithubLogin}
+              target="_blank"
+              rel="noreferrer"
+            >
+              GitHub {row.builderGithubLogin}
+            </a>
+          ) : null}
+          {row.xHandle ? <XLink handle={row.xHandle} /> : null}
+          {row.linkedinUrl ? (
+            <a href={row.linkedinUrl} target="_blank" rel="noreferrer">LinkedIn</a>
+          ) : null}
+        </p>
+        {row.teammateName ? (
+          <p className="auth-muted admin-contact">
+            <span>Teammate: {row.teammateName}</span>
+            {row.teammateEmail ? (
+              <a href={"mailto:" + row.teammateEmail}>{row.teammateEmail}</a>
+            ) : null}
+            {row.teammate ? <XLink handle={row.teammate} /> : null}
+            {row.teammateLinkedinUrl ? (
+              <a href={row.teammateLinkedinUrl} target="_blank" rel="noreferrer">
+                LinkedIn
+              </a>
+            ) : null}
+          </p>
+        ) : null}
+        <p className="auth-muted">
+          Built with: {row.stack.length > 0 ? stackNames(row.stack).join(", ") : "not given"}
+        </p>
+        <p className="auth-muted">updated {formatDate(row.updatedAt)}</p>
+
+        <EligibilityReview row={row} onCheck={onCheckEligibility} />
+
+        {aiReview && aiReview.status === "completed" ? (
+          <div className="ai-review-box">
+            <div className="admin-actions">
+              <button
+                type="button"
+                className="auth-button"
+                aria-expanded={showAi}
+                onClick={() => setShowAi((v) => !v)}
+              >
+                {showAi ? "Hide AI breakdown" : "Show AI breakdown"}
+              </button>
+              <button type="button" className="auth-button" onClick={onRescanAi}>
+                Rescan AI
+              </button>
+            </div>
+            {showAi ? (
+              <div className="ai-review-drawer">
+                {aiReview.summary ? (
+                  <p className="gallery-card-summary">{aiReview.summary}</p>
+                ) : null}
+                {aiReview.criteriaScores ? (
+                  <div className="ai-rubric-grid">
+                    {(
+                      [
+                        ["Stack & Convex", aiReview.criteriaScores.stack],
+                        ["Idea & Originality", aiReview.criteriaScores.idea],
+                        ["Submission & Log", aiReview.criteriaScores.submission],
+                        ["Quality & Polish", aiReview.criteriaScores.quality],
+                      ] as const
+                    ).map(([label, item]) => (
+                      <div key={label} className="ai-rubric-cell">
+                        <span className="auth-muted">{label}</span>
+                        <strong>{item.score} / 10</strong>
+                        <p className="auth-muted">{item.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+                {aiReview.verifiedPartners.length > 0 ? (
+                  <p className="auth-muted">
+                    Verified partners:{" "}
+                    {aiReview.verifiedPartners
+                      .map((p) => `${stackNames([p.id])[0] ?? p.id} (${p.kind === "build_tooling" ? "tooling" : "code"})`)
+                      .join(", ")}
+                  </p>
+                ) : null}
+                {aiReview.claimedButUnverified.length > 0 ? (
+                  <p className="form-error">
+                    Unverified claims: {stackNames(aiReview.claimedButUnverified).join(", ")}
+                  </p>
+                ) : null}
+                {aiReview.redFlags.length > 0 ? (
+                  <p className="form-error">Flags: {aiReview.redFlags.join(" · ")}</p>
+                ) : null}
+                {aiReview.strengths.length > 0 ? (
+                  <p className="auth-muted">Strengths: {aiReview.strengths.join(" · ")}</p>
+                ) : null}
+              </div>
+            ) : null}
+          </div>
+        ) : aiReview?.status === "failed" ? (
+          <div className="admin-actions">
+            <span className="form-error">AI error: {aiReview.error ?? "Scan failed."}</span>
+            <button type="button" className="auth-button" onClick={onRescanAi}>
+              Retry AI scan
+            </button>
+          </div>
+        ) : (
+          <div className="admin-actions">
+            <button type="button" className="auth-button" onClick={onRescanAi}>
+              Scan with AI
+            </button>
+          </div>
+        )}
+
+        <div className="judge-vote-row">
+          <button
+            type="button"
+            className={"auth-button" + (vote?.myVote ? " auth-button-primary" : "")}
+            aria-pressed={vote?.myVote === true}
+            onClick={() => onToggleVote(!vote?.myVote, vote?.myNote ?? undefined)}
+          >
+            {vote?.myVote
+              ? `Voted (${vote.count})`
+              : `+1 Judge Vote (${vote?.count ?? 0})`}
+          </button>
+          <button
+            type="button"
+            className="auth-button"
+            onClick={() => {
+              setNoteInput(vote?.myNote ?? "");
+              setEditingNote((v) => !v);
+            }}
+          >
+            {vote?.myNote ? "Edit judge note" : "Add judge note"}
+          </button>
+          {vote && vote.notes.length > 0 ? (
+            <span className="auth-muted">
+              Notes: {vote.notes.map((n) => `${n.judgeName}: ${n.note}`).join(" | ")}
+            </span>
+          ) : null}
+        </div>
+        {editingNote ? (
+          <form
+            className="winner-notes-row"
+            onSubmit={(e) => {
+              e.preventDefault();
+              onToggleVote(true, noteInput);
+              setEditingNote(false);
+            }}
+          >
+            <input
+              type="text"
+              className="field-input"
+              maxLength={400}
+              placeholder="Private note for judges (also casts your +1 vote)"
+              value={noteInput}
+              onChange={(e) => setNoteInput(e.target.value)}
+            />
+            <button type="submit" className="auth-button">Save note</button>
+            <button
+              type="button"
+              className="auth-button"
+              onClick={() => setEditingNote(false)}
+            >
+              Cancel
+            </button>
+          </form>
+        ) : null}
+
+        <ReviewActions key={row.status} row={row} approve={approveButton}>
+          {pendingButton}
+          {(row.status === "approved" || row.weeklyWinner) && (
+            <button
+              type="button"
+              className="auth-button"
+              aria-pressed={row.weeklyWinner}
+              onClick={() => onSetWinner("weekly", !row.weeklyWinner)}
+            >
+              {row.weeklyWinner ? "Clear weekly winner" : "Pick as weekly winner"}
+            </button>
+          )}
+          {(row.status === "approved" || row.grandWinner) && (
+            <button
+              type="button"
+              className="auth-button"
+              aria-pressed={row.grandWinner}
+              onClick={() => onSetWinner("grand", !row.grandWinner)}
+            >
+              {row.grandWinner ? "Clear grand prize" : "Pick for grand prize"}
+            </button>
+          )}
+        </ReviewActions>
+      </div>
     </>
   );
 }

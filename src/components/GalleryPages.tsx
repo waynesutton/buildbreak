@@ -12,6 +12,7 @@ import {
   generateUploadUrlRef,
   approvedCountRef,
   listByWeekRef,
+  listPublishedWinnersRef,
   meRef,
   mySubmissionsRef,
   perksListMineRef,
@@ -118,6 +119,7 @@ export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
 function initialGalleryWeek(): string | null {
   if (typeof window === "undefined") return null;
   const param = new URLSearchParams(window.location.search).get("week");
+  if (param === "winners") return "winners";
   return param && SCHEDULE_WEEKS.some((w) => w.id === param) ? param : null;
 }
 
@@ -151,7 +153,9 @@ function GalleryBody() {
   const windows = useQuery(weekWindowsRef, {});
   const now = useWeekClock(windows);
   const [picked, setPicked] = useState<string | null>(initialGalleryWeek);
-  const weekId = picked ?? (windows ? latestStartedWeekId(windows, now) : null);
+  const publishedWinners = useQuery(listPublishedWinnersRef, {});
+  const isWinnersTab = picked === "winners";
+  const weekId = isWinnersTab ? null : (picked ?? (windows ? latestStartedWeekId(windows, now) : null));
   const cards = useQuery(listByWeekRef, weekId ? { weekId } : "skip");
 
   const total = useQuery(approvedCountRef, weekId && cards && cards.length >= 200 ? { weekId } : "skip");
@@ -166,20 +170,33 @@ function GalleryBody() {
     }
   }
 
-  if (!windows || weekId === null) return <LoadingLine />;
+  if (!windows || (!isWinnersTab && weekId === null)) return <LoadingLine />;
+
+  const hasPublishedWinners = (publishedWinners?.length ?? 0) > 0;
 
   return (
     <>
       {!openWeekId(windows, now) && <ClosedNotice windows={windows} now={now} />}
       <div className="gallery-week-row">
         <div className="week-tabs" role="tablist" aria-label="Weeks">
+          {hasPublishedWinners || isWinnersTab ? (
+            <button
+              type="button"
+              role="tab"
+              aria-selected={isWinnersTab}
+              className={"week-tab week-tab-winner" + (isWinnersTab ? " week-tab-active" : "")}
+              onClick={() => selectWeek("winners")}
+            >
+              Winners
+            </button>
+          ) : null}
           {SCHEDULE_WEEKS.map((week) => (
             <button
               key={week.id}
               type="button"
               role="tab"
-              aria-selected={week.id === weekId}
-              className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
+              aria-selected={!isWinnersTab && week.id === weekId}
+              className={"week-tab" + (!isWinnersTab && week.id === weekId ? " week-tab-active" : "")}
               onClick={() => selectWeek(week.id)}
             >
               {week.label}
@@ -187,15 +204,72 @@ function GalleryBody() {
           ))}
         </div>
         <output className="gallery-count" aria-live="polite" aria-atomic="true">
-          {weekLabel(weekId)} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
+          {isWinnersTab ? (
+            <>
+              Winners · <strong>{publishedWinners?.length ?? "…"}</strong> announced
+            </>
+          ) : (
+            <>
+              {weekLabel(weekId!)} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
+            </>
+          )}
         </output>
       </div>
 
-      {cards === undefined ? (
+      {isWinnersTab ? (
+        publishedWinners === undefined ? (
+          <LoadingLine />
+        ) : publishedWinners.length === 0 ? (
+          <div className="gallery-empty">
+            <p className="gallery-empty-title">Winners have not been announced yet</p>
+            <p className="gallery-empty-copy">
+              Published weekly winners and the Grand Prize winner will appear here.
+            </p>
+          </div>
+        ) : (
+          <ul className="gallery-grid">
+            {publishedWinners.map((winner) => (
+              <ProjectCard
+                key={winner.slotKey + "-" + winner.id}
+                project={winner}
+                winnerBadge={
+                  winner.kind === "grand"
+                    ? "Grand Prize Winner"
+                    : `${weekLabel(winner.weekId)} Winner`
+                }
+                byline={
+                  <p className="gallery-card-by">
+                    <img
+                      className="auth-avatar"
+                      src={winner.builderAvatarUrl ?? "/favicon.svg"}
+                      alt=""
+                      width={18}
+                      height={18}
+                      referrerPolicy="no-referrer"
+                    />
+                    <span>
+                      {winner.builderUsername ? (
+                        <a className="builder-link" href={profilePath(winner.builderUsername)}>
+                          {winner.builderName}
+                        </a>
+                      ) : (
+                        winner.builderName
+                      )}
+                      {winner.xHandle ? <> <XLink handle={winner.xHandle} /></> : null}
+                      {winner.teammateName ? " + " + winner.teammateName : ""}
+                      {winner.teammate ? <> <XLink handle={winner.teammate} /></> : null}
+                    </span>
+                  </p>
+                }
+              />
+            ))}
+          </ul>
+        )
+      ) : cards === undefined ? (
         <LoadingLine />
       ) : cards.length === 0 ? (
         <GalleryEmpty
-          weekId={weekId}
+          weekId={weekId!}
           opensAt={windows.weeks.find((w) => w.weekId === weekId)?.opensAt ?? null}
           testOpen={windows.testOpenWeek === weekId}
         />
@@ -205,6 +279,13 @@ function GalleryBody() {
             <ProjectCard
               key={card.id}
               project={card}
+              winnerBadge={
+                card.isGrandWinner
+                  ? "Grand Prize Winner"
+                  : card.isWeeklyWinner
+                    ? `${weekLabel(weekId!)} Winner`
+                    : undefined
+              }
               byline={
                 <p className="gallery-card-by">
                   <img
@@ -254,14 +335,16 @@ interface ProjectCardProps {
   project: ProjectCardProject;
   // Small line above the title, such as the week on a profile.
   eyebrow?: string;
+  // Optional published winner label shown in star gold.
+  winnerBadge?: string;
   // Who built it: the builder on the gallery, the teammate on a profile.
   byline?: ReactNode;
 }
 
 /** One approved project. Shared by the gallery and public profiles so both stay in step. */
-export function ProjectCard({ project, eyebrow, byline }: ProjectCardProps) {
+export function ProjectCard({ project, eyebrow, winnerBadge, byline }: ProjectCardProps) {
   return (
-    <li className="gallery-card">
+    <li className={"gallery-card" + (winnerBadge ? " gallery-card-winner" : "")}>
       {project.screenshotUrl ? (
         <img className="gallery-shot" src={project.screenshotUrl} alt="" loading="lazy" />
       ) : (
@@ -269,6 +352,7 @@ export function ProjectCard({ project, eyebrow, byline }: ProjectCardProps) {
           {Array.from(project.title).slice(0, 2).join("").toUpperCase()}
         </span>
       )}
+      {winnerBadge ? <span className="status-chip status-winner gallery-winner-badge">{winnerBadge}</span> : null}
       {eyebrow ? <p className="gallery-card-eyebrow">{eyebrow}</p> : null}
       <h2 className="gallery-card-title">{project.title}</h2>
       <p className="gallery-card-summary">{project.summary}</p>

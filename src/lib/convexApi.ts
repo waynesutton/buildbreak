@@ -203,6 +203,28 @@ export type GalleryCard = {
   builderAvatarUrl: string | null;
   builderGithubLogin: string | null;
   builderUsername: string | null;
+  isWeeklyWinner: boolean;
+  isGrandWinner: boolean;
+};
+
+export type PublishedWinner = {
+  slotKey: string;
+  weekId: string;
+  kind: "weekly" | "grand";
+  id: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  xHandle: string | null;
+  teammateName: string | null;
+  teammate: string | null;
+  stack: Array<string>;
+  screenshotUrl: string | null;
+  builderName: string;
+  builderAvatarUrl: string | null;
+  builderGithubLogin: string | null;
+  builderUsername: string | null;
 };
 
 export type WeekWindows = {
@@ -253,6 +275,12 @@ export const listByWeekRef = makeFunctionReference<
   { weekId: string },
   Array<GalleryCard>
 >("submissions:listByWeek");
+
+export const listPublishedWinnersRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<PublishedWinner>
+>("submissions:listPublishedWinners");
 
 export const mySubmissionsRef = makeFunctionReference<
   "query",
@@ -404,6 +432,155 @@ export const adminSetWinnerRef = makeFunctionReference<
   { id: string; kind: "weekly" | "grand"; value: boolean },
   null
 >("admin:setWinner");
+
+// AI judging, judge votes, and Winners handoff references (admin-only on server).
+export type CriteriaScore = { score: number; reason: string };
+
+export type AiReview = {
+  submissionId: string;
+  scannedSubmissionUpdatedAt: number;
+  status: "queued" | "running" | "completed" | "failed";
+  model: string | null;
+  scannedAt: number;
+  error: string | null;
+  repoStatus: "ok" | "not_found_or_private" | "error" | null;
+  liveUrlStatus: "ok" | "error" | "unknown" | null;
+  liveUrlCode: number | null;
+  hasHackathonMd: boolean;
+  hackathonSummary: string | null;
+  hasBeforeBuildBreakEntry: boolean;
+  earliestCommitAt: string | null;
+  preEventWarning: boolean;
+  verifiedPartners: Array<{ id: string; kind: "app_code" | "build_tooling" }>;
+  claimedButUnverified: Array<string>;
+  detectedButUnclaimed: Array<string>;
+  criteriaScores: {
+    stack: CriteriaScore;
+    idea: CriteriaScore;
+    submission: CriteriaScore;
+    quality: CriteriaScore;
+  } | null;
+  overallScore: number | null;
+  summary: string | null;
+  strengths: Array<string>;
+  redFlags: Array<string>;
+};
+
+export type WeekAiSummary = {
+  recommendedSubmissionId: string | null;
+  runnerUpIds: Array<string>;
+  rationale: string | null;
+  model: string | null;
+  generatedAt: number | null;
+  submissionCount: number;
+  autoScanTriggeredAt: number | null;
+};
+
+export type JudgeVoteSummary = {
+  submissionId: string;
+  count: number;
+  myVote: boolean;
+  myNote: string | null;
+  notes: Array<{ judgeName: string; note: string }>;
+};
+
+export type WeekJudgingData = {
+  reviews: Array<AiReview>;
+  summary: WeekAiSummary | null;
+  votes: Array<JudgeVoteSummary>;
+  winnerPublished: boolean;
+  grandPublished: boolean;
+};
+
+export type AdminWinnerSlot = {
+  slotKey: string;
+  kind: "weekly" | "grand";
+  published: boolean;
+  publishedAt: number | null;
+  winner: {
+    id: string;
+    weekId: string;
+    title: string;
+    summary: string;
+    demoUrl: string;
+    repoUrl: string;
+    screenshotUrl: string | null;
+    stack: Array<string>;
+    builderName: string;
+    builderEmail: string | null;
+    builderGithubLogin: string | null;
+    xHandle: string | null;
+    linkedinUrl: string | null;
+    teammateName: string | null;
+    teammateEmail: string | null;
+    teammate: string | null;
+    teammateLinkedinUrl: string | null;
+    aiScore: number | null;
+    aiSummary: string | null;
+    hasHackathonMd: boolean;
+    verifiedPartners: Array<string>;
+    fulfillment: {
+      winnerNotifiedAt: number | null;
+      convexPrizeSentAt: number | null;
+      partnerCreditsSentAt: number | null;
+      opsNotes: string;
+    };
+  } | null;
+};
+
+export const judgingWeekDataRef = makeFunctionReference<
+  "query",
+  { weekId: string },
+  WeekJudgingData
+>("judging:getWeekJudgingData");
+
+export const judgingToggleVoteRef = makeFunctionReference<
+  "mutation",
+  { submissionId: string; vote: boolean; note?: string },
+  null
+>("judging:toggleVote");
+
+export const judgingStartWeekScanRef = makeFunctionReference<
+  "mutation",
+  { weekId: string; rescanAll?: boolean },
+  { queued: number }
+>("judging:startWeekAiScan");
+
+export const judgingRescanSubmissionRef = makeFunctionReference<
+  "mutation",
+  { submissionId: string },
+  null
+>("judging:rescanSubmission");
+
+export const judgingRegenerateWeekPickRef = makeFunctionReference<
+  "mutation",
+  { weekId: string },
+  null
+>("judging:regenerateWeekAiPick");
+
+export const judgingListWinnersRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<AdminWinnerSlot>
+>("judging:listWinners");
+
+export const judgingSetWinnerPublishedRef = makeFunctionReference<
+  "mutation",
+  { slotKey: string; published: boolean },
+  null
+>("judging:setWinnerPublished");
+
+export const judgingUpdateFulfillmentRef = makeFunctionReference<
+  "mutation",
+  {
+    submissionId: string;
+    winnerNotified?: boolean;
+    convexPrizeSent?: boolean;
+    partnerCreditsSent?: boolean;
+    opsNotes?: string;
+  },
+  null
+>("judging:updateWinnerFulfillment");
 
 // Email and perks references. Every function behind these checks the caller is a super
 // admin on the server, except perksListMineRef, which any signed-in builder can read.

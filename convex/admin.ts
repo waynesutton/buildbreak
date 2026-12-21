@@ -264,6 +264,25 @@ export const setWinner = mutation({
 
     if (args.kind === "weekly") {
       if (args.value) {
+        // The same app cannot win two weekly prizes, though it stays eligible for the Grand Prize.
+        const normRepo = row.repoUrl.trim().toLowerCase().replace(/\/+$/, "").replace(/\.git$/i, "");
+        const priorWeeklyWinners = await ctx.db
+          .query("submissions")
+          .withIndex("by_weeklyWinner", (q) => q.eq("weeklyWinner", true))
+          .take(20);
+        for (const winner of priorWeeklyWinners) {
+          if (winner._id === row._id || winner.weekId === row.weekId) continue;
+          const winnerRepo = winner.repoUrl
+            .trim()
+            .toLowerCase()
+            .replace(/\/+$/, "")
+            .replace(/\.git$/i, "");
+          if (winnerRepo === normRepo) {
+            throw new Error(
+              `This repo already won ${winner.weekId}. The same app cannot win two weekly prizes, though it remains eligible for the Grand Prize.`,
+            );
+          }
+        }
         const sameWeek = await ctx.db
           .query("submissions")
           .withIndex("by_weekId", (q) => q.eq("weekId", row.weekId))

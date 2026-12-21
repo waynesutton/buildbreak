@@ -14,9 +14,12 @@
     "deploy:static": "npx @convex-dev/static-hosting upload --build --prod"
   },
   "dependencies": {
+    "@convex-dev/ai-sdk-provider": "^0.3.1",
     "@convex-dev/auth": "^2.1.0",
     "@convex-dev/resend": "^0.2.10",
     "@convex-dev/static-hosting": "^0.2.2",
+    "@convex-dev/workpool": "^0.5.1",
+    "ai": "^7.1.16",
     "convex": "^1.31.0",
     "convex-helpers": "^0.1.140",
     "lucide-react": "^0.511.0",

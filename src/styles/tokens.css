@@ -3524,3 +3524,261 @@ a.partner-tile:focus-visible {
     align-items: center;
   }
 }
+
+/* Judging, AI review, Winners handoff, and public gallery winner cards (flat palette, no gradients). */
+.judging-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ai-pick-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid var(--terminal-green);
+  border-radius: 6px;
+  background-color: var(--sky-surface);
+}
+
+.ai-pick-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ai-pick-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+}
+
+.ai-review-box {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.ai-review-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  background-color: var(--sky-inset);
+}
+
+.ai-rubric-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 8px;
+}
+
+.ai-rubric-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  background-color: var(--sky-surface);
+}
+
+.ai-rubric-cell strong {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-primary);
+}
+
+.ai-rubric-cell p {
+  margin: 0;
+}
+
+.judge-vote-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.judge-queue-layout {
+  display: grid;
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+@media (max-width: 820px) {
+  .judge-queue-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.judge-queue-rail {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background-color: var(--sky-surface);
+  overflow: hidden;
+}
+
+.judge-queue-item {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+  border: 0;
+  border-bottom: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.judge-queue-item:last-child {
+  border-bottom: 0;
+}
+
+.judge-queue-item:hover {
+  background-color: var(--sky-surface-hover);
+}
+
+.judge-queue-item-active {
+  background-color: var(--sky-inset);
+  border-left: 3px solid var(--terminal-green);
+}
+
+.judge-queue-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.judge-queue-detail {
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background-color: var(--sky-surface);
+}
+
+.winners-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.winners-admin-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.winners-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 480px) {
+  .winners-admin-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.winner-slot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--border-default);
+  border-radius: 6px;
+  background-color: var(--sky-surface);
+}
+
+.winner-slot-picked {
+  border-color: var(--star-gold);
+}
+
+.winner-slot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.winner-slot-title {
+  margin: 8px 0 0;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--ink-primary);
+}
+
+.winner-contact-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: 4px;
+  background-color: var(--sky-inset);
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.winner-contact-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.winner-contact-line a {
+  color: var(--terminal-green);
+}
+
+.winner-contact-divider {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-default);
+}
+
+.winner-fulfillment {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.winner-notes-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.week-tab-winner {
+  color: var(--star-gold);
+  border-color: var(--star-gold-dim);
+}
+
+.gallery-card-winner {
+  border-color: var(--star-gold);
+}
+
+.gallery-winner-badge {
+  align-self: flex-start;
+}

@@ -274,4 +274,97 @@ export default defineSchema({
     lastPageViewCreatedAt: v.number(),
     lastSessionEndedAt: v.number(),
   }).index("by_key", ["key"]),
+
+  // AI judging evaluation per submission (admin-only).
+  aiReviews: defineTable({
+    submissionId: v.id("submissions"),
+    weekId: v.string(),
+    scannedSubmissionUpdatedAt: v.number(),
+    status: v.union(
+      v.literal("queued"),
+      v.literal("running"),
+      v.literal("completed"),
+      v.literal("failed"),
+    ),
+    model: v.optional(v.string()),
+    scannedAt: v.number(),
+    error: v.optional(v.string()),
+    repoStatus: v.optional(
+      v.union(v.literal("ok"), v.literal("not_found_or_private"), v.literal("error")),
+    ),
+    liveUrlStatus: v.optional(
+      v.union(v.literal("ok"), v.literal("error"), v.literal("unknown")),
+    ),
+    liveUrlCode: v.optional(v.number()),
+    hasHackathonMd: v.optional(v.boolean()),
+    hackathonSummary: v.optional(v.string()),
+    hasBeforeBuildBreakEntry: v.optional(v.boolean()),
+    earliestCommitAt: v.optional(v.string()),
+    preEventWarning: v.optional(v.boolean()),
+    verifiedPartners: v.optional(
+      v.array(
+        v.object({
+          id: v.string(),
+          kind: v.union(v.literal("app_code"), v.literal("build_tooling")),
+        }),
+      ),
+    ),
+    claimedButUnverified: v.optional(v.array(v.string())),
+    detectedButUnclaimed: v.optional(v.array(v.string())),
+    criteriaScores: v.optional(
+      v.object({
+        stack: v.object({ score: v.number(), reason: v.string() }),
+        idea: v.object({ score: v.number(), reason: v.string() }),
+        submission: v.object({ score: v.number(), reason: v.string() }),
+        quality: v.object({ score: v.number(), reason: v.string() }),
+      }),
+    ),
+    overallScore: v.optional(v.number()),
+    summary: v.optional(v.string()),
+    strengths: v.optional(v.array(v.string())),
+    redFlags: v.optional(v.array(v.string())),
+  })
+    .index("by_submissionId", ["submissionId"])
+    .index("by_weekId", ["weekId"]),
+
+  // Week-level AI recommendation and deadline auto-scan state (admin-only).
+  weekAiSummaries: defineTable({
+    weekId: v.string(),
+    recommendedSubmissionId: v.optional(v.id("submissions")),
+    runnerUpIds: v.array(v.id("submissions")),
+    rationale: v.optional(v.string()),
+    model: v.optional(v.string()),
+    generatedAt: v.optional(v.number()),
+    submissionCount: v.number(),
+    autoScanTriggeredAt: v.optional(v.number()),
+  }).index("by_weekId", ["weekId"]),
+
+  // Lightweight async judge signals (+1 vote and optional private note).
+  judgeVotes: defineTable({
+    submissionId: v.id("submissions"),
+    weekId: v.string(),
+    judgeUserId: v.id("users"),
+    note: v.optional(v.string()),
+    updatedAt: v.number(),
+  })
+    .index("by_weekId", ["weekId"])
+    .index("by_submissionId", ["submissionId"])
+    .index("by_judgeUserId_and_submissionId", ["judgeUserId", "submissionId"]),
+
+  // Controls when a week's winner or the grand prize winner becomes visible on /gallery.
+  weekWinnerSettings: defineTable({
+    slotKey: v.string(), // "week-1".."week-5" or "grand"
+    published: v.boolean(),
+    publishedAt: v.optional(v.number()),
+  }).index("by_slotKey", ["slotKey"]),
+
+  // Prize delivery checklist and internal ops notes per winning submission.
+  winnerFulfillment: defineTable({
+    submissionId: v.id("submissions"),
+    winnerNotifiedAt: v.optional(v.number()),
+    convexPrizeSentAt: v.optional(v.number()),
+    partnerCreditsSentAt: v.optional(v.number()),
+    opsNotes: v.optional(v.string()),
+    updatedAt: v.number(),
+  }).index("by_submissionId", ["submissionId"]),
 });

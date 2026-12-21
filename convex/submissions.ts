@@ -366,16 +366,30 @@ export const listByWeek = query({
       builderAvatarUrl: v.union(v.string(), v.null()),
       builderGithubLogin: v.union(v.string(), v.null()),
       builderUsername: v.union(v.string(), v.null()),
+      isWeeklyWinner: v.boolean(),
+      isGrandWinner: v.boolean(),
     }),
   ),
   handler: async (ctx, args) => {
-    const rows = await ctx.db
-      .query("submissions")
-      .withIndex("by_weekId_and_status", (q) =>
-        q.eq("weekId", args.weekId).eq("status", "approved"),
-      )
-      .take(GALLERY_PAGE_LIMIT);
-    return await Promise.all(
+    const [rows, weekPub, grandPub] = await Promise.all([
+      ctx.db
+        .query("submissions")
+        .withIndex("by_weekId_and_status", (q) =>
+          q.eq("weekId", args.weekId).eq("status", "approved"),
+        )
+        .take(GALLERY_PAGE_LIMIT),
+      ctx.db
+        .query("weekWinnerSettings")
+        .withIndex("by_slotKey", (q) => q.eq("slotKey", args.weekId))
+        .unique(),
+      ctx.db
+        .query("weekWinnerSettings")
+        .withIndex("by_slotKey", (q) => q.eq("slotKey", "grand"))
+        .unique(),
+    ]);
+    const showWeekly = weekPub?.published === true;
+    const showGrand = grandPub?.published === true;
+    const cards = await Promise.all(
       rows.map(async (row) => {
         const builder = await ctx.db.get("users", row.userId);
         return {
@@ -394,9 +408,107 @@ export const listByWeek = query({
           builderAvatarUrl: builder?.avatarUrl ?? null,
           builderGithubLogin: builder?.githubLogin ?? null,
           builderUsername: builder?.username ?? null,
+          isWeeklyWinner: showWeekly && row.weeklyWinner === true,
+          isGrandWinner: showGrand && row.grandWinner === true,
         };
       }),
     );
+    // Pin published winners to the top of the week grid.
+    return cards.sort((a, b) => {
+      const aRank = (a.isGrandWinner ? 2 : 0) + (a.isWeeklyWinner ? 1 : 0);
+      const bRank = (b.isGrandWinner ? 2 : 0) + (b.isWeeklyWinner ? 1 : 0);
+      return bRank - aRank;
+    });
+  },
+});
+
+/** Public list of published winners across all weeks and Grand Prize. */
+export const listPublishedWinners = query({
+  args: {},
+  returns: v.array(
+    v.object({
+      slotKey: v.string(),
+      weekId: v.string(),
+      kind: v.union(v.literal("weekly"), v.literal("grand")),
+      id: v.id("submissions"),
+      title: v.string(),
+      summary: v.string(),
+      demoUrl: v.string(),
+      repoUrl: v.string(),
+      xHandle: v.union(v.string(), v.null()),
+      teammateName: v.union(v.string(), v.null()),
+      teammate: v.union(v.string(), v.null()),
+      stack: v.array(v.string()),
+      screenshotUrl: v.union(v.string(), v.null()),
+      builderName: v.string(),
+      builderAvatarUrl: v.union(v.string(), v.null()),
+      builderGithubLogin: v.union(v.string(), v.null()),
+      builderUsername: v.union(v.string(), v.null()),
+    }),
+  ),
+  handler: async (ctx) => {
+    const settings = await ctx.db.query("weekWinnerSettings").take(20);
+    const publishedSlots = new Set(
+      settings.filter((s) => s.published === true).map((s) => s.slotKey),
+    );
+    if (publishedSlots.size === 0) return [];
+
+    const [weeklyRows, grandRows] = await Promise.all([
+      ctx.db
+        .query("submissions")
+        .withIndex("by_weeklyWinner", (q) => q.eq("weeklyWinner", true))
+        .take(20),
+      ctx.db
+        .query("submissions")
+        .withIndex("by_grandWinner", (q) => q.eq("grandWinner", true))
+        .take(5),
+    ]);
+
+    const entries: Array<{
+      slotKey: string;
+      kind: "weekly" | "grand";
+      row: (typeof weeklyRows)[number];
+    }> = [];
+
+    for (const row of grandRows) {
+      if (row.status === "approved" && publishedSlots.has("grand")) {
+        entries.push({ slotKey: "grand", kind: "grand", row });
+      }
+    }
+    for (const row of weeklyRows) {
+      if (row.status === "approved" && publishedSlots.has(row.weekId)) {
+        entries.push({ slotKey: row.weekId, kind: "weekly", row });
+      }
+    }
+
+    const hydrated = await Promise.all(
+      entries.map(async ({ slotKey, kind, row }) => {
+        const builder = await ctx.db.get("users", row.userId);
+        return {
+          slotKey,
+          weekId: row.weekId,
+          kind,
+          id: row._id,
+          title: row.title,
+          summary: row.summary,
+          demoUrl: row.demoUrl,
+          repoUrl: row.repoUrl,
+          xHandle: row.xHandle ?? null,
+          teammateName: row.teammateName ?? null,
+          teammate: row.teammate ?? null,
+          stack: row.stack ?? [],
+          screenshotUrl:
+            row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+          builderName: builder?.name ?? "Builder",
+          builderAvatarUrl: builder?.avatarUrl ?? null,
+          builderGithubLogin: builder?.githubLogin ?? null,
+          builderUsername: builder?.username ?? null,
+        };
+      }),
+    );
+
+    const order = ["grand", "week-1", "week-2", "week-3", "week-4", "week-5"];
+    return hydrated.sort((a, b) => order.indexOf(a.slotKey) - order.indexOf(b.slotKey));
   },
 });
 

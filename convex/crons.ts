@@ -9,4 +9,7 @@ crons.interval("rollup analytics buckets", { minutes: 1 }, internal.analytics.ro
 // Expire idle activeSessions rows after 90 seconds so live globe counts stay fresh without wall-clock query filters.
 crons.interval("prune idle active sessions", { minutes: 1 }, internal.analytics.pruneActiveSessions, {});
 
+// Kick off an AI judging scan once per week right after that week's submission window closes.
+crons.interval("auto scan closed weeks", { minutes: 15 }, internal.judging.runDeadlineAutoScans, {});
+
 export default crons;
