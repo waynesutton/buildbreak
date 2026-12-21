@@ -1,135 +1,137 @@
-import { useEffect, useState } from "react";
-import { useQuery, useMutation } from "convex/react";
+import { useEffect, useRef, useState } from "react";
+import { CalendarClock, CircleCheck, CircleDashed, Upload } from "lucide-react";
+import { useMutation, useQuery } from "convex/react";
+import { closesAt, type PrizeSheet, releaseAt } from "../../convex/prizeModel";
 import { prizes } from "../lib/prizeApi";
-import { releaseAt, closesAt, type PrizeSheet } from "../../convex/prizeModel";
+import { Button, Checkbox, Empty, ErrorText, Loading, PageBar, Segmented, Status, useRun } from "./AdminUi";
 import { ScheduleView } from "./WeekSchedule";
+
+const STATUS = {
+  draft: { label: "Draft", tone: "neutral", icon: CircleDashed },
+  queued: { label: "Queued for 9 AM PT", tone: "warn", icon: CalendarClock },
+  live: { label: "Live on the homepage", tone: "ok", icon: CircleCheck },
+} as const;
 
 export function AdminPrizes() {
   const draft = useQuery(prizes.review);
   const stage = useMutation(prizes.stage);
   const queue = useMutation(prizes.queue);
   const [checked, setChecked] = useState<number>();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
   const [before, setBefore] = useState(false);
   const [, refreshTime] = useState(0);
+  const file = useRef<HTMLInputElement>(null);
+  const { run, error, busy } = useRun();
+
+  // The release buttons change at 9 AM PT and at close, even on an open page.
   useEffect(() => {
     const timers = [releaseAt, closesAt]
       .filter((time) => time > Date.now())
       .map((time) =>
-        window.setTimeout(
-          () => {
-            setChecked(undefined);
-            refreshTime(time);
-          },
-          time - Date.now() + 50,
-        ),
+        window.setTimeout(() => {
+          setChecked(undefined);
+          refreshTime(time);
+        }, time - Date.now() + 50),
       );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
   }, []);
-  async function run(action: () => Promise<unknown>) {
-    setBusy(true);
-    setError("");
-    try {
-      await action();
-      setChecked(undefined);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not update prizes.");
-    } finally {
-      setBusy(false);
-    }
-  }
-  if (draft === undefined) return <p>Loading prizes…</p>;
-  const queued = draft?.status === "queued";
+
+  if (draft === undefined) return <Loading />;
+
   const now = Date.now();
+  const ended = now >= closesAt;
+  const queued = draft?.status === "queued";
+  const status = draft ? STATUS[draft.status] : null;
+  const canLoad = (!draft || draft.status === "draft") && !ended;
+  const fallback = "Couldn't update the prizes. Check the sheet and try again.";
+
   return (
-    <section className="prize-admin">
-      <h2>Week 2 · {draft?.status ?? "No draft"}</h2>
-      <p>Monday, Dec 21, 2026 at 9 AM PT · 17:00 UTC</p>
-      <p>
-        Homepage only. Week 1 closes and Week 2 opens. Email stays separate.
-      </p>
-      {(!draft || draft.status === "draft") && now < closesAt && (
-        <label>
-          Load private prize sheet
-          <input
-            disabled={busy}
-            type="file"
-            accept=".json"
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = "";
-              if (file)
-                void run(async () =>
-                  stage({
-                    sheet: JSON.parse(await file.text()) as PrizeSheet,
-                    revision: draft?.revision ?? 0,
-                  }),
+    <div className="adm-page">
+      <PageBar
+        actions={canLoad ? (
+          <>
+            <input
+              ref={file}
+              hidden
+              type="file"
+              accept=".json"
+              aria-label="Private prize sheet"
+              onChange={(event) => {
+                const picked = event.target.files?.[0];
+                event.target.value = "";
+                if (!picked) return;
+                void run(
+                  async () => {
+                    await stage({
+                      sheet: JSON.parse(await picked.text()) as PrizeSheet,
+                      revision: draft?.revision ?? 0,
+                    });
+                    setChecked(undefined);
+                  },
+                  { done: "Prize sheet loaded. Review it below.", fallback },
                 );
-            }}
-          />
-        </label>
-      )}
-      {error && <p role="alert">{error}</p>}
-      {draft && (
+              }}
+            />
+            <Button icon={Upload} disabled={busy} onClick={() => file.current?.click()}>Load prize sheet</Button>
+          </>
+        ) : null}
+      >
+        <strong>Week 2</strong>
+        {status ? <Status tone={status.tone} icon={status.icon}>{status.label}</Status> : <span className="adm-muted">No draft</span>}
+        <span className="adm-muted">Monday, Dec 21 at 9 AM PT. Changes the homepage only, never email.</span>
+      </PageBar>
+      <ErrorText>{error}</ErrorText>
+
+      {draft ? (
         <>
-          <div className="admin-actions">
-            <button
-              className="auth-button"
-              aria-pressed={before}
-              onClick={() => setBefore(true)}
-            >
-              8:59 AM PT
-            </button>
-            <button
-              className="auth-button"
-              aria-pressed={!before}
-              onClick={() => setBefore(false)}
-            >
-              9 AM PT
-            </button>
+          <div className="adm-toolbar">
+            <Segmented
+              label="Preview time"
+              value={before ? "before" : "after"}
+              options={[{ value: "before", label: "8:59 AM PT" }, { value: "after", label: "9 AM PT" }]}
+              onChange={(value) => setBefore(value === "before")}
+            />
+            <span className="adm-muted">Homepage preview</span>
           </div>
-          <ScheduleView
-            key={String(before) + draft.revision}
-            sheet={before ? null : draft.sheet}
-            now={releaseAt - (before ? 60000 : 0)}
-          />
-          {draft.status === "draft" && now < closesAt && !before && (
-            <label>
-              <input
-                type="checkbox"
-                checked={checked === draft.revision}
-                onChange={(e) =>
-                  setChecked(e.target.checked ? draft.revision : undefined)
-                }
-              />{" "}
-              I reviewed all 5 hardware prizes and 12 offers.
-            </label>
-          )}
-          {draft.status !== "live" &&
-            (queued || (!before && now < closesAt)) && (
-              <button
-                className="auth-button"
+          <div className="adm-sitepreview">
+            <ScheduleView
+              key={String(before) + draft.revision}
+              sheet={before ? null : draft.sheet}
+              now={releaseAt - (before ? 60000 : 0)}
+            />
+          </div>
+          {draft.status !== "live" && (queued || (!before && !ended)) ? (
+            <div className="adm-row">
+              {queued ? null : (
+                <Checkbox
+                  checked={checked === draft.revision}
+                  onChange={(on) => setChecked(on ? draft.revision : undefined)}
+                >
+                  I reviewed all 5 hardware prizes and 12 offers
+                </Checkbox>
+              )}
+              <Button
+                variant={queued ? "default" : "primary"}
                 disabled={busy || (!queued && checked !== draft.revision)}
                 onClick={() =>
-                  void run(() =>
-                    queue({
-                      revision: draft.revision,
-                      cancel: queued,
-                      immediate: now >= releaseAt,
-                    }),
+                  void run(
+                    async () => {
+                      await queue({ revision: draft.revision, cancel: queued, immediate: now >= releaseAt });
+                      setChecked(undefined);
+                    },
+                    { done: queued ? "Queue cancelled" : now >= releaseAt ? "Week 2 is live" : "Week 2 is queued", fallback },
                   )
                 }
               >
-                {queued
-                  ? "Cancel queue"
-                  : now >= releaseAt
-                    ? "Publish Week 2 now"
-                    : "Queue Week 2 for 9 AM PT"}
-              </button>
-            )}
+                {queued ? "Cancel queue" : now >= releaseAt ? "Publish Week 2 now" : "Queue Week 2 for 9 AM PT"}
+              </Button>
+            </div>
+          ) : null}
         </>
+      ) : (
+        <Empty title="No prize sheet loaded">
+          {canLoad ? <p>Load the private JSON sheet to preview it here before it goes public.</p> : null}
+        </Empty>
       )}
-    </section>
+    </div>
   );
 }

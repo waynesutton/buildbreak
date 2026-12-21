@@ -18,6 +18,7 @@
 - `.gitignore` excludes dependencies, build artifacts, local env files, and Convex generated output
 - `icon.png` Threadbear square project icon (`BB` monogram)
 - `README.md` setup, environment variables, content updates, and deployment instructions
+- `DESIGN-ADMIN.md` admin layout, tokens, shared parts and how to add a section
 - `DESIGN.md` shared design tokens, interface patterns and artwork guidelines
 - `task.md` project task tracker
 - `changelog.md` user facing release history
@@ -92,7 +93,7 @@
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
 - `schema.ts` defines `signups`, auth, weekly gallery approval settings and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
-- `analytics.ts` conflict free `trackPageView`, `heartbeat`, public `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
+- `analytics.ts` conflict free `trackPageView`, `heartbeat`, admin-only `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
 - `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs
 - `partnerStack.ts` partner ids builders can pick in the submit form's Built with checklist, read from `src/data/site-content.json`, plus `cleanStack` to drop unknown ids and repeats
@@ -100,12 +101,13 @@
 
 ## src/
 - `main.tsx` React mount wiring `ConvexAuthProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
-- `App.tsx` landing page with the pixel prize total beside the wordmark and a gold Monday announcement, `/gallery`, `/submit`, `/profile`, public `/profile/<username>`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
+- `App.tsx` landing page with the pixel prize total beside the wordmark and a gold Monday announcement, `/gallery`, `/submit`, `/profile`, public `/profile/<username>`, `/admin`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
 - `vite-env.d.ts` Vite client environment type declarations
 
 ## src/lib/
 - `convexApi.ts` typed Convex function references (auth, users, submissions, admin, signups, and analytics) and deployment URL resolver
 - `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
+- `useAdminLocation.ts` admin section, week and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
@@ -123,6 +125,7 @@
 - `prize-cards.css` featured items and partner cards that wrap into extra rows
 - `component-canvas.css` responsive sample grid, zoom viewport and canvas controls
 - `design-guide.css` responsive artwork previews, download controls, swatches and component examples
+- `admin.css` admin light and dark tokens, shell, controls, split view and tables, scoped under `.adm`
 - `tokens.css` flat midnight terminal color tokens, typography scale, and responsive layout rules
 
 ## src/components/
@@ -131,8 +134,14 @@
 - `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
-- `AdminEmail.tsx` super admin Email tab: perks editor, campaign cards with optional winner spotlight checkboxes, preview, test, approve, send and schedule, welcome email with sent-recipient tracking, separate one-time archivable welcome backfill card, and delivery log
-- `AdminPage.tsx` admin-only `/admin` weekly auto-approval, status and eligibility filters, rejection reason search and editing, winner picks and judge access
+- `AdminEmail.tsx` super admin Email section: weekly prize and perks emails, welcome email and backfill, perks editor and delivery log
+- `AdminPage.tsx` `/admin` access gate and section switch, loaded only on that page
+- `AdminShell.tsx` admin sidebar, phone tabs, light and dark theme, account menu and the `ADMIN_NAV` list
+- `AdminUi.tsx` shared admin parts: buttons, fields, status, confirm, split list, record, drawer, toasts and unsaved drafts
+- `AdminSubmissions.tsx` weekly review inbox and table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
+- `AdminSubmissionDetail.tsx` one submission: AI review, eligibility, judge votes, builder contact and the decision buttons
+- `AdminWinners.tsx` winner slots, prize steps, publishing, partner sheets, CSV export and the winner email composer
+- `AdminUsers.tsx` user search, admins filter and role changes
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview
@@ -147,8 +156,8 @@
 - `PartnerDocs.tsx` Docs section: one terminal row per partner with docs and agent prompt links from `site-content.json`
 - `Judges.tsx` responsive roster below Partners with portraits, personal X links, pixel fallbacks and a local preview
 - `Starfield.tsx` lightweight deterministic ASCII sky backdrop
-- `CobeGlobe.tsx` flat midnight terminal Fibonacci dotted globe canvas with live mini laptop SVG visitor nodes, drag rotation, and label/spin toggles
-- `StatsPage.tsx` public `/stats` split command deck with live visitor globe, four KPI tiles, 14 slot traffic pulse chart, nine time range filters, and four breakdown columns
+- `CobeGlobe.tsx` dotted globe of visitors online now for admin site stats, in both admin themes
+- `AdminStats.tsx` admin site stats: figures, traffic chart, ranked lists and visitors online now
 
 - `prds/site-navigation.md` scope for site navigation and loading pages
 

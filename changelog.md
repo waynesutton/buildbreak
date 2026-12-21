@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- `/admin` has a new dashboard layout: a sidebar, a split inbox with keyboard shortcuts, a table view, and bottom tabs on phones. Light is the default and dark keeps the midnight colors. Sections, weeks and open entries have their own links, decisions can be undone, and unsaved text survives switching records. Rules are in `DESIGN-ADMIN.md`.
+- Site stats moved from the public `/stats` page into `/admin`, in the same design. `analytics:getStats` now answers admins only, and `/stats` links redirect to the admin.
 - Week 2 featured prize layout and a super admin preview with scheduled publication and cancellation.
 - Super admins get a separate one-time Welcome backfill email card in `/admin` under Email, pre-filled from the welcome email so it can be customized, tested, approved, sent manually in batches of 40, tracked per recipient, and archived after send without pausing welcome auto-send.
 - Weekly prize emails can optionally include picked weekly or grand prize winners with links to `/gallery?week=...`, their live app, and GitHub, and `/gallery` opens straight to `?week=` links.

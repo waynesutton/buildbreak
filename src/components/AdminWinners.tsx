@@ -1,8 +1,21 @@
 import { useState } from "react";
-import { Check } from "lucide-react";
+import {
+  CircleCheck,
+  CircleDashed,
+  Copy,
+  Crown,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  Github,
+  Link2,
+  Lock,
+  Mail,
+  Send,
+  Trophy,
+} from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
-import { ConvexError } from "convex/values";
-import { LoadingLine, XLink, stackNames, weekLabel } from "./GalleryPages";
 import {
   emailPreviewWinnerRef,
   emailSendWinnerRef,
@@ -12,6 +25,32 @@ import {
   judgingUpdateFulfillmentRef,
   type AdminWinnerSlot,
 } from "../lib/convexApi";
+import type { AdminView } from "../lib/useAdminLocation";
+import { buildLogUrl, contactRows } from "./AdminSubmissionDetail";
+import {
+  Button,
+  Checkbox,
+  Confirm,
+  Detail,
+  Empty,
+  ErrorText,
+  Facts,
+  Field,
+  LinkButton,
+  ListGroup,
+  ListItem,
+  Loading,
+  PageBar,
+  Section,
+  Split,
+  Status,
+  useDraft,
+  useRun,
+  useToast,
+} from "./AdminUi";
+import { stackNames, weekLabel } from "./GalleryPages";
+
+type Winner = NonNullable<AdminWinnerSlot["winner"]>;
 
 function slotTitle(slotKey: string): string {
   return slotKey === "grand" ? "Grand Prize" : `${weekLabel(slotKey)} Winner`;
@@ -110,387 +149,302 @@ function downloadWinnersCsv(slots: Array<AdminWinnerSlot>) {
   URL.revokeObjectURL(url);
 }
 
-export function AdminWinners({
-  isSuperAdmin,
-  onOpenEmail,
-}: {
+function stepsDone(winner: Winner): number {
+  const { winnerNotifiedAt, convexPrizeSentAt, partnerCreditsSentAt } = winner.fulfillment;
+  return [winnerNotifiedAt, convexPrizeSentAt, partnerCreditsSentAt].filter((at) => at !== null).length;
+}
+
+export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
   isSuperAdmin: boolean;
-  onOpenEmail: () => void;
+  item: string | null;
+  onItem: (slotKey: string | null) => void;
+  onNavigate: (view: AdminView) => void;
 }) {
   const slots = useQuery(judgingListWinnersRef, {});
-  const setPublished = useMutation(judgingSetWinnerPublishedRef);
-  const updateFulfillment = useMutation(judgingUpdateFulfillmentRef);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const [copyError, setCopyError] = useState<string | null>(null);
 
-  if (slots === undefined) return <LoadingLine />;
+  if (slots === undefined) return <Loading />;
 
-  const pickedCount = slots.filter((s) => s.winner !== null).length;
-  const publishedCount = slots.filter((s) => s.winner !== null && s.published).length;
+  const filled = slots.filter((slot) => slot.winner !== null);
+  const waiting = slots.filter((slot) => slot.winner === null);
+  const published = filled.filter((slot) => slot.published).length;
+  const opened = slots.find((slot) => slot.slotKey === item);
+  const active = opened ?? filled[0] ?? slots[0];
 
-  async function copyText(text: string, message: string) {
+  async function copy(text: string, message: string) {
     try {
       await navigator.clipboard.writeText(text);
-      setNotice(message);
-      setError(null);
+      setCopyError(null);
+      toast(message);
     } catch {
-      setError("Could not copy to clipboard.");
+      setCopyError("Couldn't copy. Allow clipboard access and try again.");
     }
   }
 
-  async function run(action: () => Promise<null>) {
-    setError(null);
-    try {
-      await action();
-    } catch (cause) {
-      console.error("Winner update failed:", cause);
-      setError(cause instanceof Error ? cause.message : "Could not save change.");
-    }
-  }
+  const row = (slot: AdminWinnerSlot) => {
+    const Icon = slot.kind === "grand" ? Crown : slot.winner ? Trophy : CircleDashed;
+    return (
+      <ListItem
+        key={slot.slotKey}
+        selected={slot.slotKey === active?.slotKey}
+        onSelect={() => onItem(slot.slotKey)}
+        icon={<Icon aria-hidden="true" className={slot.winner ? "adm-tone-ok" : "adm-muted"} />}
+        title={slot.winner?.title ?? slotTitle(slot.slotKey)}
+        meta={slot.winner ? `${slotTitle(slot.slotKey)}, ${slot.winner.builderName}` : "No winner picked yet"}
+        right={slot.winner ? <span className="adm-muted">{stepsDone(slot.winner)} of 3</span> : null}
+      />
+    );
+  };
 
   return (
-    <div className="winners-admin">
-      <div className="winners-admin-bar">
-        <p className="auth-muted">
-          {pickedCount} of {slots.length} winner slots picked · {publishedCount} published on{" "}
-          <a href="/gallery" className="footer-link">/gallery</a>. Unpublished picks stay private to
-          admins.
+    <div className="adm-page adm-page-fill">
+      <PageBar
+        actions={
+          <>
+            <Button
+              icon={Copy}
+              disabled={filled.length === 0}
+              onClick={() => void copy(filled.map(formatHandoffText).join("\n\n---\n\n"), "Copied every partner sheet")}
+            >
+              Copy all partner sheets
+            </Button>
+            <Button icon={Download} disabled={filled.length === 0} onClick={() => downloadWinnersCsv(slots)}>
+              Export CSV
+            </Button>
+          </>
+        }
+      >
+        <p className="adm-secondary">
+          {filled.length} of {slots.length} picked, {published} published in the <a href="/gallery">gallery</a>.
+          Unpublished picks stay private to admins.
         </p>
-        <div className="admin-actions">
-          <button
-            type="button"
-            className="auth-button"
-            disabled={pickedCount === 0}
-            onClick={() => downloadWinnersCsv(slots)}
-          >
-            Export winners CSV
-          </button>
-          <button
-            type="button"
-            className="auth-button"
-            disabled={pickedCount === 0}
-            onClick={() => {
-              const all = slots
-                .filter((s) => s.winner !== null)
-                .map(formatHandoffText)
-                .join("\n\n---\n\n");
-              void copyText(all, "Copied all picked winners to clipboard.");
-            }}
-          >
-            Copy all partner sheets
-          </button>
-        </div>
-      </div>
-
-      {notice ? <p className="submit-saved" role="status">{notice}</p> : null}
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
-
-      <div className="winners-admin-grid">
-        {slots.map((slot) => (
-          <WinnerSlotCard
-            key={slot.slotKey}
-            slot={slot}
+      </PageBar>
+      <ErrorText>{copyError}</ErrorText>
+      <Split
+        label="Winner slots"
+        open={opened !== undefined}
+        list={
+          <>
+            <ListGroup label="Picked" icon={CircleCheck} tone="ok" count={filled.length}>{filled.map(row)}</ListGroup>
+            <ListGroup label="Not picked" icon={CircleDashed} count={waiting.length}>{waiting.map(row)}</ListGroup>
+          </>
+        }
+      >
+        {active ? (
+          <WinnerDetail
+            key={active.slotKey + (active.winner?.id ?? "")}
+            slot={active}
             isSuperAdmin={isSuperAdmin}
-            onCopy={() =>
-              void copyText(
-                formatHandoffText(slot),
-                `Copied ${slotTitle(slot.slotKey)} handoff sheet.`,
-              )
-            }
-            onTogglePublish={() =>
-              void run(() =>
-                setPublished({ slotKey: slot.slotKey, published: !slot.published }),
-              )
-            }
-            onUpdateFulfillment={(patch) => {
-              if (!slot.winner) return;
-              void run(() =>
-                updateFulfillment({ submissionId: slot.winner!.id, ...patch }),
-              );
-            }}
-            onOpenEmail={onOpenEmail}
+            onBack={() => onItem(null)}
+            onCopy={() => void copy(formatHandoffText(active), `Copied the ${slotTitle(active.slotKey)} sheet`)}
+            onNavigate={onNavigate}
           />
-        ))}
-      </div>
+        ) : null}
+      </Split>
     </div>
   );
 }
 
-function WinnerSlotCard({
-  slot,
-  isSuperAdmin,
-  onCopy,
-  onTogglePublish,
-  onUpdateFulfillment,
-  onOpenEmail,
-}: {
+function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
   slot: AdminWinnerSlot;
   isSuperAdmin: boolean;
+  onBack: () => void;
   onCopy: () => void;
-  onTogglePublish: () => void;
-  onUpdateFulfillment: (patch: {
-    winnerNotified?: boolean;
-    convexPrizeSent?: boolean;
-    partnerCreditsSent?: boolean;
-    opsNotes?: string;
-  }) => void;
-  onOpenEmail: () => void;
+  onNavigate: (view: AdminView) => void;
 }) {
-  const w = slot.winner;
-  const [notes, setNotes] = useState(w?.fulfillment.opsNotes ?? "");
-  const [notesDirty, setNotesDirty] = useState(false);
-  const [showEmailComposer, setShowEmailComposer] = useState(false);
+  const setPublished = useMutation(judgingSetWinnerPublishedRef);
+  const updateFulfillment = useMutation(judgingUpdateFulfillmentRef);
+  const { run, error, busy } = useRun();
+  const winner = slot.winner;
+  const [notes, setNotes] = useDraft<string>(`winner-notes:${winner?.id ?? slot.slotKey}`);
+  const [composing, setComposing] = useState(false);
+
+  if (!winner) {
+    return (
+      <Detail title={slotTitle(slot.slotKey)} onBack={onBack}>
+        <Empty title="No winner picked yet">
+          <p>Approve an entry in Submissions, then pick it as the winner.</p>
+          <Button onClick={() => onNavigate("submissions")}>Open submissions</Button>
+        </Empty>
+      </Detail>
+    );
+  }
+
+  const steps = winner.fulfillment;
+  const save = (
+    patch: { winnerNotified?: boolean; convexPrizeSent?: boolean; partnerCreditsSent?: boolean; opsNotes?: string },
+    done?: string,
+  ) => run(() => updateFulfillment({ submissionId: winner.id, ...patch }), { done });
+  const canEmail = isSuperAdmin && Boolean(winner.builderEmail || winner.teammateEmail);
 
   return (
-    <section className={"winner-slot-card" + (w ? " winner-slot-picked" : "")}>
-      <div className="winner-slot-head">
-        <div>
-          <span className={"status-chip " + (w ? "status-winner" : "status-pending")}>
-            {slotTitle(slot.slotKey)}
-          </span>
-          {w ? (
-            <h2 className="winner-slot-title">{w.title}</h2>
-          ) : (
-            <p className="auth-muted" style={{ marginTop: 6 }}>No winner picked yet.</p>
-          )}
-        </div>
-        {w ? (
-          isSuperAdmin ? (
-            <button
-              type="button"
-              className={"auth-button" + (slot.published ? " auth-button-primary" : "")}
-              aria-pressed={slot.published}
-              onClick={onTogglePublish}
-            >
-              {slot.published ? "Published on /gallery" : "Publish to /gallery"}
-            </button>
-          ) : (
-            <span className={"status-chip " + (slot.published ? "status-approved" : "status-pending")}>
-              {slot.published ? "published" : "private"}
-            </span>
-          )
-        ) : null}
-      </div>
-
-      {w ? (
+    <Detail
+      title={winner.title}
+      status={
         <>
-          <p className="gallery-card-summary">{w.summary}</p>
-          <p className="gallery-card-links">
-            <a href={w.demoUrl} target="_blank" rel="noreferrer">Live app</a>
-            <a href={w.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
-            {w.hasHackathonMd ? (
-              <a
-                href={w.repoUrl.replace(/\/+$/, "") + "/blob/HEAD/hackathon.md"}
-                target="_blank"
-                rel="noreferrer"
+          <span className="adm-muted">{slotTitle(slot.slotKey)}</span>
+          <Status tone={slot.published ? "ok" : "neutral"} icon={slot.published ? Eye : Lock}>
+            {slot.published ? "Published" : "Private"}
+          </Status>
+        </>
+      }
+      onBack={onBack}
+      footer={
+        <div className="adm-stack">
+          <ErrorText>{error}</ErrorText>
+          <div className="adm-row">
+            {canEmail ? (
+              <Button
+                variant={composing ? "default" : "primary"}
+                icon={Mail}
+                aria-expanded={composing}
+                onClick={() => setComposing((open) => !open)}
               >
-                hackathon.md
-              </a>
+                {composing ? "Close winner email" : "Email winner"}
+              </Button>
             ) : null}
-          </p>
-          <p className="auth-muted">
-            Stack: {stackNames(w.stack).join(", ") || "not given"}
-            {w.aiScore !== null ? ` · AI ${w.aiScore}/10` : ""}
-          </p>
-          {w.verifiedPartners.length > 0 ? (
-            <p className="auth-muted">
-              Verified in code: {stackNames(w.verifiedPartners).join(", ")}
-            </p>
-          ) : null}
-
-          <div className="winner-contact-box">
-            <p className="winner-contact-line">
-              <span>Builder</span>
-              <strong>{w.builderName}</strong>
-            </p>
-            <p className="winner-contact-line">
-              <span>Email</span>
-              {w.builderEmail ? (
-                <a href={"mailto:" + w.builderEmail}>{w.builderEmail}</a>
-              ) : (
-                <span>no email from sign-in</span>
-              )}
-            </p>
-            {w.builderGithubLogin ? (
-              <p className="winner-contact-line">
-                <span>GitHub</span>
-                <a
-                  href={"https://github.com/" + w.builderGithubLogin}
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  {w.builderGithubLogin}
-                </a>
-              </p>
-            ) : null}
-            {w.xHandle ? (
-              <p className="winner-contact-line">
-                <span>X</span>
-                <XLink handle={w.xHandle} />
-              </p>
-            ) : null}
-            {w.linkedinUrl ? (
-              <p className="winner-contact-line">
-                <span>LinkedIn</span>
-                <a href={w.linkedinUrl} target="_blank" rel="noreferrer">Profile</a>
-              </p>
-            ) : null}
-            {w.teammateName ? (
-              <>
-                <p className="winner-contact-line winner-contact-divider">
-                  <span>Teammate</span>
-                  <strong>{w.teammateName}</strong>
-                </p>
-                {w.teammateEmail ? (
-                  <p className="winner-contact-line">
-                    <span>Teammate Email</span>
-                    <a href={"mailto:" + w.teammateEmail}>{w.teammateEmail}</a>
-                  </p>
-                ) : null}
-                {w.teammate ? (
-                  <p className="winner-contact-line">
-                    <span>Teammate X</span>
-                    <XLink handle={w.teammate} />
-                  </p>
-                ) : null}
-                {w.teammateLinkedinUrl ? (
-                  <p className="winner-contact-line">
-                    <span>Teammate LinkedIn</span>
-                    <a href={w.teammateLinkedinUrl} target="_blank" rel="noreferrer">Profile</a>
-                  </p>
-                ) : null}
-              </>
-            ) : null}
-          </div>
-
-          <div className="winner-fulfillment">
-            <FulfillmentCheckbox
-              label="Winner notified"
-              checked={w.fulfillment.winnerNotifiedAt !== null}
-              onChange={(checked) => onUpdateFulfillment({ winnerNotified: checked })}
-            />
-            <FulfillmentCheckbox
-              label="Convex prize sent"
-              checked={w.fulfillment.convexPrizeSentAt !== null}
-              onChange={(checked) => onUpdateFulfillment({ convexPrizeSent: checked })}
-            />
-            <FulfillmentCheckbox
-              label="Partner credits sent"
-              checked={w.fulfillment.partnerCreditsSentAt !== null}
-              onChange={(checked) => onUpdateFulfillment({ partnerCreditsSent: checked })}
-            />
-          </div>
-
-          <div className="winner-notes-row">
-            <input
-              type="text"
-              className="field-input"
-              placeholder="Internal prize ops notes (e.g. sent Firecrawl + Instabox codes)"
-              value={notesDirty ? notes : w.fulfillment.opsNotes}
-              onChange={(e) => {
-                setNotes(e.target.value);
-                setNotesDirty(true);
-              }}
-            />
-            {notesDirty ? (
-              <button
-                type="button"
-                className="auth-button"
-                onClick={() => {
-                  onUpdateFulfillment({ opsNotes: notes });
-                  setNotesDirty(false);
-                }}
-              >
-                Save note
-              </button>
-            ) : null}
-          </div>
-
-          <div className="admin-actions">
-            {isSuperAdmin && (w.builderEmail || w.teammateEmail) ? (
-              <button
-                type="button"
-                className="auth-button auth-button-primary"
-                onClick={() => setShowEmailComposer((open) => !open)}
-              >
-                {showEmailComposer ? "Close winner email" : "Send winner email"}
-              </button>
-            ) : null}
-            <button type="button" className="auth-button" onClick={onCopy}>
-              Copy partner handoff
-            </button>
             {isSuperAdmin ? (
-              <button type="button" className="auth-button" onClick={onOpenEmail}>
-                Link in Admin &gt; Email
-              </button>
-            ) : null}
-            {w.builderEmail ? (
-              <a
-                className="auth-button"
-                href={
-                  "mailto:" +
-                  encodeURIComponent(w.builderEmail) +
-                  (w.teammateEmail ? "," + encodeURIComponent(w.teammateEmail) : "") +
-                  "?subject=" +
-                  encodeURIComponent(`Build Break ${slotTitle(slot.slotKey)}: ${w.title}`)
+              <Button
+                icon={slot.published ? Lock : Eye}
+                disabled={busy}
+                onClick={() =>
+                  void run(() => setPublished({ slotKey: slot.slotKey, published: !slot.published }), {
+                    done: slot.published ? "Removed from the gallery" : "Published in the gallery",
+                  })
                 }
               >
-                Open in mail app
+                {slot.published ? "Unpublish" : "Publish to gallery"}
+              </Button>
+            ) : null}
+            <Button icon={Copy} onClick={onCopy}>Copy partner sheet</Button>
+          </div>
+        </div>
+      }
+    >
+      <div className="adm-cols">
+        <div className="adm-col">
+          {composing && canEmail ? <WinnerEmailComposer slotKey={slot.slotKey} winner={winner} /> : null}
+          <Section title="Prize steps">
+            <div className="adm-checks">
+              <Checkbox
+                checked={steps.winnerNotifiedAt !== null}
+                disabled={busy}
+                onChange={(on) => void save({ winnerNotified: on })}
+              >
+                Winner notified
+              </Checkbox>
+              <Checkbox
+                checked={steps.convexPrizeSentAt !== null}
+                disabled={busy}
+                onChange={(on) => void save({ convexPrizeSent: on })}
+              >
+                Convex prize sent
+              </Checkbox>
+              <Checkbox
+                checked={steps.partnerCreditsSentAt !== null}
+                disabled={busy}
+                onChange={(on) => void save({ partnerCreditsSent: on })}
+              >
+                Partner credits sent
+              </Checkbox>
+            </div>
+            <Field label="Private prize notes">
+              <textarea
+                className="adm-input"
+                rows={2}
+                placeholder="Codes sent, shipping status"
+                value={notes ?? steps.opsNotes}
+                onChange={(event) => setNotes(event.target.value)}
+              />
+            </Field>
+            {notes !== null && notes !== steps.opsNotes ? (
+              <div className="adm-row">
+                <Button
+                  variant="primary"
+                  disabled={busy}
+                  onClick={() => void save({ opsNotes: notes }, "Note saved").then((ok) => { if (ok) setNotes(null); })}
+                >
+                  Save note
+                </Button>
+                <Button onClick={() => setNotes(null)}>Discard</Button>
+              </div>
+            ) : null}
+          </Section>
+          <Section title="Project">
+            {winner.screenshotUrl ? (
+              <a className="adm-shot" href={winner.screenshotUrl} target="_blank" rel="noreferrer">
+                <img src={winner.screenshotUrl} alt={`Screenshot of ${winner.title}`} />
               </a>
             ) : null}
-          </div>
-
-          {isSuperAdmin && showEmailComposer ? (
-            <WinnerEmailComposer
-              slotKey={slot.slotKey}
-              submissionId={w.id}
-              appTitle={w.title}
-              builderName={w.builderName}
-              builderEmail={w.builderEmail}
-              teammateName={w.teammateName}
-              teammateEmail={w.teammateEmail}
+            <p className="adm-lead">{winner.summary}</p>
+            <div className="adm-row">
+              <LinkButton href={winner.demoUrl} icon={ExternalLink}>Live app</LinkButton>
+              <LinkButton href={winner.repoUrl} icon={Github}>GitHub repo</LinkButton>
+              {winner.hasHackathonMd ? (
+                <LinkButton href={buildLogUrl(winner.repoUrl)} icon={FileText}>Build log</LinkButton>
+              ) : null}
+            </div>
+          </Section>
+        </div>
+        <div className="adm-col">
+          <Section title="Builder"><Facts rows={contactRows(winner)} /></Section>
+          <Section title="Stack">
+            <Facts
+              rows={[
+                ["Built with", stackNames(winner.stack).join(", ") || "Not given"],
+                ["Verified", stackNames(winner.verifiedPartners).join(", ")],
+                ["AI score", winner.aiScore !== null ? `${winner.aiScore} of 10` : null],
+              ]}
             />
-          ) : null}
-        </>
-      ) : null}
-    </section>
+          </Section>
+          <Section title="Other ways to reach them">
+            <div className="adm-row">
+              {winner.builderEmail ? (
+                <LinkButton
+                  icon={Mail}
+                  href={
+                    "mailto:" +
+                    encodeURIComponent(winner.builderEmail) +
+                    (winner.teammateEmail ? "," + encodeURIComponent(winner.teammateEmail) : "") +
+                    "?subject=" +
+                    encodeURIComponent(`Build Break ${slotTitle(slot.slotKey)}: ${winner.title}`)
+                  }
+                >
+                  Open in mail app
+                </LinkButton>
+              ) : null}
+              {isSuperAdmin ? (
+                <Button icon={Link2} onClick={() => onNavigate("email")}>Link in weekly email</Button>
+              ) : null}
+            </div>
+          </Section>
+        </div>
+      </div>
+    </Detail>
   );
 }
 
-function WinnerEmailComposer({
-  slotKey,
-  submissionId,
-  appTitle,
-  builderName,
-  builderEmail,
-  teammateName,
-  teammateEmail,
-}: {
-  slotKey: string;
-  submissionId: string;
-  appTitle: string;
-  builderName: string;
-  builderEmail: string | null;
-  teammateName: string | null;
-  teammateEmail: string | null;
-}) {
+type WinnerDraft = { subject: string; body: string; includeTeammate: boolean };
+
+function WinnerEmailComposer({ slotKey, winner }: { slotKey: string; winner: Winner }) {
+  const { builderEmail, builderName, teammateEmail, teammateName } = winner;
   const prizeName = slotKey === "grand" ? "Grand Prize" : weekLabel(slotKey);
   const greeting = teammateName ? `${builderName} and ${teammateName}` : builderName;
-  const [subject, setSubject] = useState(`You won Build Break ${prizeName}!`);
-  const [body, setBody] = useState(
-    [
+  const [draft, setDraft] = useDraft<WinnerDraft>(`winner-email:${slotKey}:${winner.id}`);
+  const { subject, body, includeTeammate } = draft ?? {
+    subject: `You won Build Break ${prizeName}!`,
+    body: [
       `Congrats ${greeting}!`,
-      `Your project **${appTitle}** was selected as the Build Break ${prizeName} winner.`,
+      `Your project **${winner.title}** was selected as the Build Break ${prizeName} winner.`,
       "Reply directly to this email so we can coordinate your prize and partner credits.",
     ].join("\n\n"),
-  );
-  const [includeTeammate, setIncludeTeammate] = useState(Boolean(teammateEmail));
+    includeTeammate: Boolean(teammateEmail),
+  };
   const [showPreview, setShowPreview] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
-
+  const { run, error, busy } = useRun();
   const sendTest = useMutation(emailSendWinnerTestRef);
   const sendWinner = useMutation(emailSendWinnerRef);
 
@@ -501,169 +455,98 @@ function WinnerEmailComposer({
       : []),
   ];
 
-  async function handleTest() {
-    setError(null);
+  // Any edit closes the confirm step, so you always confirm what is actually sent.
+  function edit(patch: Partial<WinnerDraft>) {
+    setDraft({ subject, body, includeTeammate, ...patch });
+    setConfirming(false);
     setStatus(null);
-    setBusy(true);
-    try {
-      await sendTest({ subject, body });
-      setStatus("Test email sent to your inbox.");
-    } catch (cause) {
-      setError(cause instanceof ConvexError ? String(cause.data) : "Could not send test email.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function handleSend() {
-    setError(null);
-    setStatus(null);
-    setBusy(true);
-    try {
-      const result = await sendWinner({
-        submissionId,
-        subject,
-        body,
-        includeTeammate,
-      });
-      setConfirming(false);
-      setStatus(
-        result.dryRun
-          ? `Dry run logged for ${result.recipients.join(", ")}. No email left the app.`
-          : `Sent to ${result.recipients.join(", ")}. Winner notified checked.`,
-      );
-    } catch (cause) {
-      setError(cause instanceof ConvexError ? String(cause.data) : "Could not send winner email.");
-    } finally {
-      setBusy(false);
-    }
   }
 
   return (
-    <div className="email-form" style={{ marginTop: 14, paddingTop: 14, borderTop: "1px solid #2c2c4d" }}>
-      <p className="auth-muted">
-        To: <strong>{recipients.join(", ") || "no recipient email"}</strong> (sent via Resend from Build Break, replies go to you).
+    <Section title="Winner email">
+      <p className="adm-secondary">
+        To <strong>{recipients.join(", ") || "nobody yet"}</strong>. Sent from Build Break. Replies go to you.
       </p>
       {teammateEmail ? (
-        <label className="checkbox-row">
-          <input
-            className="checkbox-native"
-            type="checkbox"
-            checked={includeTeammate}
-            onChange={(e) => {
-              setIncludeTeammate(e.target.checked);
-              setConfirming(false);
-            }}
-          />
-          <span className={`checkbox-box ${includeTeammate ? "checked" : ""}`} aria-hidden="true">
-            {includeTeammate ? <Check size={12} strokeWidth={3} /> : null}
-          </span>
-          <span className="checkbox-text">Also send to teammate ({teammateEmail})</span>
-        </label>
+        <Checkbox checked={includeTeammate} disabled={busy} onChange={(on) => edit({ includeTeammate: on })}>
+          Also send to {teammateEmail}
+        </Checkbox>
       ) : null}
-
-      <label className="field-group">
-        <span className="field-label">Subject</span>
+      <Field label="Subject">
         <input
-          className="field-input"
+          className="adm-input"
           maxLength={150}
+          disabled={busy}
           value={subject}
-          onChange={(e) => {
-            setSubject(e.target.value);
-            setConfirming(false);
-          }}
+          onChange={(event) => edit({ subject: event.target.value })}
         />
-      </label>
-
-      <label className="field-group">
-        <span className="field-label">
-          Message · blank line for a new paragraph, "- " for a list, **bold**, links as https://
-        </span>
+      </Field>
+      <Field label="Message" hint={'Blank line for a new paragraph, "- " for a list, **bold**'}>
         <textarea
-          className="field-input field-textarea"
-          rows={6}
+          className="adm-input"
+          rows={8}
           maxLength={5000}
+          disabled={busy}
           value={body}
-          onChange={(e) => {
-            setBody(e.target.value);
-            setConfirming(false);
-          }}
+          onChange={(event) => edit({ body: event.target.value })}
         />
-      </label>
-
-      {status ? <p className="submit-saved" role="status">{status}</p> : null}
-      {error ? <p className="form-error" role="alert">{error}</p> : null}
-
-      <div className="admin-actions">
-        <button type="button" className="auth-button" onClick={() => setShowPreview((v) => !v)}>
-          {showPreview ? "Hide preview" : "Preview"}
-        </button>
-        <button type="button" className="auth-button" disabled={busy} onClick={() => void handleTest()}>
-          Send test to me
-        </button>
-        {!confirming ? (
-          <button
-            type="button"
-            className="auth-button auth-button-primary"
-            disabled={busy || recipients.length === 0}
+      </Field>
+      {status ? <p role="status"><Status tone="ok">{status}</Status></p> : null}
+      <ErrorText>{error}</ErrorText>
+      {confirming ? (
+        <Confirm
+          busy={busy}
+          action={`Yes, send to ${recipients.join(", ")}`}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() =>
+            void run(async () => {
+              const result = await sendWinner({ submissionId: winner.id, subject, body, includeTeammate });
+              setDraft(null);
+              setConfirming(false);
+              setStatus(
+                result.dryRun
+                  ? `Dry run logged for ${result.recipients.join(", ")}. No email left the app.`
+                  : `Sent to ${result.recipients.join(", ")}. Winner notified is checked.`,
+              );
+            }, { fallback: "Couldn't confirm the send. Check Email > Delivery log before trying again." })
+          }
+        >
+          Send &ldquo;{subject.trim()}&rdquo; to <strong>{recipients.join(", ")}</strong> now? This can&apos;t be undone.
+        </Confirm>
+      ) : (
+        <div className="adm-row">
+          <Button
+            variant="primary"
+            icon={Send}
+            disabled={busy || recipients.length === 0 || !subject.trim() || !body.trim()}
             onClick={() => setConfirming(true)}
           >
             Send email
-          </button>
-        ) : null}
-      </div>
-
-      {confirming ? (
-        <div className="admin-actions email-confirm" role="group" aria-label="Confirm winner email send">
-          <span className="auth-muted">
-            Double check: send &ldquo;{subject.trim()}&rdquo; to <strong>{recipients.join(", ")}</strong> now? This can&apos;t be undone.
-          </span>
-          <button
-            type="button"
-            className="auth-button auth-button-primary"
+          </Button>
+          <Button
             disabled={busy}
-            onClick={() => void handleSend()}
+            onClick={() =>
+              void run(async () => {
+                await sendTest({ subject, body });
+                setStatus("Test email sent to your inbox.");
+              }, { fallback: "Couldn't send the test email. Try again." })
+            }
           >
-            {busy ? "Sending…" : `Yes, send to ${recipients.join(", ")}`}
-          </button>
-          <button type="button" className="auth-button" disabled={busy} onClick={() => setConfirming(false)}>
-            Not yet
-          </button>
+            Send test to me
+          </Button>
+          <Button aria-expanded={showPreview} onClick={() => setShowPreview((open) => !open)}>
+            {showPreview ? "Hide preview" : "Preview"}
+          </Button>
         </div>
-      ) : null}
-
+      )}
       {showPreview ? <WinnerEmailPreview subject={subject} body={body} /> : null}
-    </div>
+    </Section>
   );
 }
 
 function WinnerEmailPreview({ subject, body }: { subject: string; body: string }) {
   const preview = useQuery(emailPreviewWinnerRef, { subject, body });
-  if (preview === undefined) return <LoadingLine />;
-  return <iframe className="email-preview" title={"Preview: " + preview.subject} sandbox="" srcDoc={preview.html} />;
-}
-
-function FulfillmentCheckbox({
-  label,
-  checked,
-  onChange,
-}: {
-  label: string;
-  checked: boolean;
-  onChange: (checked: boolean) => void;
-}) {
-  return (
-    <label className="checkbox-row">
-      <input
-        className="checkbox-native"
-        type="checkbox"
-        checked={checked}
-        onChange={(e) => onChange(e.target.checked)}
-      />
-      <span className={`checkbox-box ${checked ? "checked" : ""}`} aria-hidden="true">
-        {checked ? <Check size={12} strokeWidth={3} /> : null}
-      </span>
-      <span className="checkbox-text">{label}</span>
-    </label>
-  );
+  if (preview === undefined) return <Loading />;
+  // sandbox="" blocks scripts and navigation, so the preview can only be looked at.
+  return <iframe className="adm-preview" title={"Preview: " + preview.subject} sandbox="" srcDoc={preview.html} />;
 }

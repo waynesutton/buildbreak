@@ -1,5 +1,5 @@
+import { lazy, Suspense } from "react";
 import { UpdateBanner } from "@convex-dev/static-hosting/react";
-import { AdminPage } from "./components/AdminPage";
 import { AuthBar } from "./components/AuthBar";
 import { BuildBreakWordmark } from "./components/BuildBreakWordmark";
 import { CommunityNavLink } from "./components/Community";
@@ -12,12 +12,14 @@ import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
 import { Starfield } from "./components/Starfield";
 import { StarterPrompt } from "./components/StarterPrompt";
-import { StatsPage } from "./components/StatsPage";
 import { WeekSchedule } from "./components/WeekSchedule";
 import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
 import { useScheduleNow } from "./lib/useScheduleNow";
 import { homeWeekStatus } from "./lib/weekState";
+
+// Only admins load this code.
+const AdminPage = lazy(() => import("./components/AdminPage").then((module) => ({ default: module.AdminPage })));
 
 const primaryPages = [
   { href: "/about", label: "About" },
@@ -40,13 +42,10 @@ export function App({ convexConnected }: AppProps) {
   const rawPath = window.location.pathname.replace(/\/$/, "");
   const path = rawPath || "/";
 
+  // Site stats moved into the admin. Old links still land there.
   if (path === "/stats") {
-    return (
-      <>
-        <PageTracker convexConnected={convexConnected} path={path} />
-        <StatsPage convexConnected={convexConnected} />
-      </>
-    );
+    window.location.replace("/admin?view=stats");
+    return null;
   }
 
   // /profile is the signed-in builder's own page; /profile/<username> is public.
@@ -86,7 +85,11 @@ export function App({ convexConnected }: AppProps) {
   }
 
   if (path === "/admin") {
-    return <AdminPage convexConnected={convexConnected} />;
+    return (
+      <Suspense fallback={null}>
+        <AdminPage convexConnected={convexConnected} />
+      </Suspense>
+    );
   }
 
   // /login has no page of its own: it opens the sign-in chooser on the homepage.

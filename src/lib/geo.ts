@@ -130,7 +130,7 @@ const COUNTRY_NAMES: Record<string, string> = {
 
 export function countryLabel(code: string): string {
   const upper = code.toUpperCase();
-  return COUNTRY_NAMES[upper] ? `${upper} · ${COUNTRY_NAMES[upper]}` : upper;
+  return COUNTRY_NAMES[upper] ?? upper;
 }
 
 function geoFromTimezone(): CoarseGeo {

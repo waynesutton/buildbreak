@@ -5,7 +5,10 @@
 ## In Progress
 
 
+
 ## Completed
+
+- [x] 2026-12-21 21:57 UTC Redesign `/admin`. Added `AdminShell.tsx`, `AdminUi.tsx`, `AdminSubmissions.tsx`, `AdminSubmissionDetail.tsx`, `AdminUsers.tsx`, `useAdminLocation.ts`, `admin.css` and `DESIGN-ADMIN.md`; rewrote `AdminPage.tsx`, `AdminWinners.tsx`, `AdminEmail.tsx` and `AdminPrizes.tsx`; removed unused admin rules from `tokens.css`. Moved `/stats` into the admin as `AdminStats.tsx`, removed `StatsPage.tsx`, and gated `analytics:getStats` with `requireAdmin` (needs a Convex deploy with the site). Verified signed-out and non-admin callers are refused. Verified with invented data: app type check, Vite build, both repo test scripts, clicks and shortcuts in BrowserBear, and every section from 320 to 1920px in light and dark. Also opened every section signed in on the dev deployment without changing data. Not checked on a real phone. Released with the Convex functions and static site.
 
 - [x] 2026-12-21 09:12 UTC Deploy the Week 2 prize layout and queue the approved homepage reveal for 17:00 UTC.
 - [x] 2026-12-21 06:22 UTC Fix perk edit validation, add optional weekly email winner spotlight links and `/gallery?week=` deep links, and add a separate one-time Welcome backfill email card (pre-filled from the welcome email, tracked in `welcomeQueue`, archivable after send). `convex/schema.ts`, `convex/email.ts`, `convex/emailTemplates.ts`, `src/components/AdminEmail.tsx`, `src/components/GalleryPages.tsx`, `src/lib/convexApi.ts`. Verified: Convex and app TypeScript checks, Vite production build, `npx convex dev --once`, and `renderEmail` winner spotlight test.

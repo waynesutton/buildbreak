@@ -17,8 +17,8 @@ const statusValidator = v.union(
   v.literal("rejected"),
 );
 
-// Every function in this file calls this first. Identity comes from the session only.
-async function requireAdmin(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
+// Every function in this file and analytics:getStats call this first. Identity comes from the session only.
+export async function requireAdmin(ctx: QueryCtx | MutationCtx): Promise<Id<"users">> {
   const userId = await getAuthUserId(ctx);
   if (userId === null) throw new Error("Sign in first.");
   const user = await ctx.db.get("users", userId);

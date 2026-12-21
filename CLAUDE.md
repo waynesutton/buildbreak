@@ -11,3 +11,5 @@ Convex agent skills for common tasks can be installed by running
 `npx convex ai-files install`.
 
 <!-- convex-ai-end -->
+
+Before changing `/admin`, read `DESIGN-ADMIN.md` for its layout, tokens and shared parts.

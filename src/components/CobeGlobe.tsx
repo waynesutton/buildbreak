@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Laptop, Pause, Play, Tag } from "lucide-react";
 import type { LiveNode } from "../lib/convexApi";
+import { Button } from "./AdminUi";
 
 // Simplified world continent polygons [lon, lat] for crisp zero-dependency dotted sphere rendering.
 const CONTINENTS: Array<Array<[number, number]>> = [
@@ -64,32 +66,6 @@ const SPHERE_DOTS = buildFibonacciSphere(2600);
 const HUB_LAT = (37.5 * Math.PI) / 180;
 const HUB_LON = (-122.5 * Math.PI) / 180;
 
-export function MiniLaptopIcon({ size = 13 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      aria-hidden="true"
-      style={{ flex: "none", display: "block" }}
-    >
-      <rect
-        x="4"
-        y="4"
-        width="16"
-        height="11"
-        rx="1"
-        fill="#0a0a1a"
-        stroke="#00e000"
-        strokeWidth="2.2"
-      />
-      <rect x="7" y="7" width="4" height="2" fill="#f9f964" />
-      <path d="M2 19h20l-2-3.5H4L2 19z" fill="#00e000" />
-    </svg>
-  );
-}
-
 interface ProjectedMarker {
   key: string;
   node: LiveNode;
@@ -147,6 +123,22 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
 
     let rafId = 0;
     let frameTick = 0;
+    // The canvas can't use CSS variables, so read them again when the theme changes.
+    const shell = vp.closest<HTMLElement>(".adm");
+    let theme: string | undefined;
+    let colors = { sphere: "", edge: "", land: "", arc: "" };
+    function readColors() {
+      if (!vp || (theme !== undefined && theme === shell?.dataset.theme)) return;
+      theme = shell?.dataset.theme ?? "";
+      const css = getComputedStyle(vp);
+      const token = (name: string) => css.getPropertyValue(name).trim();
+      colors = {
+        sphere: token("--sunken"),
+        edge: token("--line-strong"),
+        land: token("--chart-1"),
+        arc: token("--chart-2"),
+      };
+    }
 
     function project(lat: number, lon: number, cx: number, cy: number, R: number) {
       const { rotLon, rotLat } = stateRef.current;
@@ -167,6 +159,7 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
 
     function drawFrame() {
       if (!canvas || !vp || !ctx) return;
+      readColors();
       const dpr = window.devicePixelRatio || 1;
       const w = vp.clientWidth;
       const h = vp.clientHeight;
@@ -180,38 +173,32 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
 
         const cx = w / 2;
         const cy = h / 2;
-        const R = Math.min(w, h) * 0.42;
+        const R = Math.min(w, h) * 0.46;
 
-        // Flat midnight sphere disc with crisp terminal border (zero gradients).
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
-        ctx.fillStyle = "#0e0e22";
+        ctx.fillStyle = colors.sphere;
         ctx.fill();
-        ctx.strokeStyle = "rgba(0, 224, 0, 0.42)";
+        ctx.strokeStyle = colors.edge;
         ctx.lineWidth = 1;
         ctx.stroke();
-
-        // Subtle outer dashed orbital ring.
-        ctx.save();
-        ctx.setLineDash([2, 6]);
-        ctx.beginPath();
-        ctx.arc(cx, cy, R + 10, 0, Math.PI * 2);
-        ctx.strokeStyle = "rgba(100, 100, 142, 0.22)";
-        ctx.stroke();
-        ctx.restore();
 
         for (let i = 0; i < SPHERE_DOTS.length; i++) {
           const d = SPHERE_DOTS[i];
           const p = project(d.lat, d.lon, cx, cy, R);
           if (p.z < -0.02) continue;
           if (d.land) {
-            ctx.fillStyle = p.z > 0.55 ? "#00e000" : p.z > 0.2 ? "#088018" : "#085016";
+            ctx.globalAlpha = p.z > 0.55 ? 1 : p.z > 0.2 ? 0.6 : 0.35;
+            ctx.fillStyle = colors.land;
             ctx.fillRect(p.x - 1.3, p.y - 1.3, 2.6, 2.6);
           } else if (p.z > 0.15) {
-            ctx.fillStyle = "rgba(100, 100, 142, 0.24)";
+            ctx.globalAlpha = 0.7;
+            ctx.fillStyle = colors.edge;
             ctx.fillRect(p.x - 0.7, p.y - 0.7, 1.4, 1.4);
           }
         }
+
+        ctx.globalAlpha = 1;
 
         // Cluster live sessions sharing the same coarse city coordinate so markers never stack on top of each other.
         const clustered = new Map<string, { node: LiveNode; count: number }>();
@@ -227,7 +214,7 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
           }
         }
 
-        // Draw subtle gold connector arcs from visible clustered nodes to the Convex hub.
+        // Draw thin connector arcs from visible clustered nodes to the Convex hub.
         const hub = project(HUB_LAT, HUB_LON, cx, cy, R);
         const visible: Array<ProjectedMarker> = [];
 
@@ -241,9 +228,11 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
               const mx = (hub.x + p.x) / 2;
               const my = (hub.y + p.y) / 2 - 22;
               ctx.quadraticCurveTo(mx, my, p.x, p.y);
-              ctx.strokeStyle = "rgba(249, 249, 100, 0.26)";
+              ctx.globalAlpha = 0.6;
+              ctx.strokeStyle = colors.arc;
               ctx.lineWidth = 1;
               ctx.stroke();
+              ctx.globalAlpha = 1;
             }
             visible.push({ key: cKey, node: n, count: entry.count, x: p.x, y: p.y, z: p.z });
           }
@@ -296,87 +285,54 @@ export function CobeGlobe({ nodes }: CobeGlobeProps) {
   }, []);
 
   return (
-    <div className="stats-globe-card">
-      <div className="stats-panel-head">
-        <strong>DOTTED GLOBE · REALTIME COMPUTERS</strong>
-        <span>drag to rotate</span>
-      </div>
-
+    <div className="adm-globe">
       <div
         ref={viewportRef}
-        className="stats-globe-viewport"
+        className="adm-globe-view"
         onPointerDown={(e) => {
-          if ((e.target as HTMLElement).closest(".stats-node-tag")) return;
+          if ((e.target as HTMLElement).closest("button")) return;
           stateRef.current.dragging = true;
           stateRef.current.lastX = e.clientX;
           stateRef.current.lastY = e.clientY;
         }}
       >
-        <canvas ref={canvasRef} className="stats-globe-canvas" aria-label="Interactive live visitor globe" />
-
-        <div className="stats-markers-overlay">
-          {projectedMarkers.map(({ key, node, count, x, y, z }) => (
-            <button
-              key={key}
-              type="button"
-              className={`stats-node-tag${showLabels ? "" : " compact"}`}
-              style={{
-                left: `${x}px`,
-                top: `${y}px`,
-                opacity: z > 0.32 ? 1 : 0.72,
-              }}
-              aria-label={`${node.city}, ${node.country}: ${count} active ${count === 1 ? "session" : "sessions"} on ${node.path}`}
-              onMouseEnter={() => setHoveredNode({ node, count, x, y })}
-              onMouseLeave={() => setHoveredNode(null)}
-              onFocus={() => setHoveredNode({ node, count, x, y })}
-              onBlur={() => setHoveredNode(null)}
-            >
-              <MiniLaptopIcon size={13} />
-              {showLabels ? (
-                <span>
-                  {node.country}
-                  {count > 1 ? ` ×${count}` : ` ${node.path}`}
-                </span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-
+        <canvas ref={canvasRef} role="img" aria-label="Globe with a marker for each place that has a visitor now" />
+        {projectedMarkers.map(({ key, node, count, x, y, z }) => (
+          <button
+            key={key}
+            type="button"
+            className="adm-globe-pin"
+            style={{ left: x, top: y, opacity: z > 0.32 ? 1 : 0.72 }}
+            aria-label={`${node.city}, ${node.country}: ${count} online, on ${node.path}`}
+            onMouseEnter={() => setHoveredNode({ node, count, x, y })}
+            onMouseLeave={() => setHoveredNode(null)}
+            onFocus={() => setHoveredNode({ node, count, x, y })}
+            onBlur={() => setHoveredNode(null)}
+          >
+            <Laptop aria-hidden="true" />
+            {showLabels ? <span>{node.country}{count > 1 ? ` ${count}` : ""}</span> : null}
+          </button>
+        ))}
         {hoveredNode ? (
           <div
-            className="stats-globe-tooltip"
+            className="adm-tip"
             style={{
-              left: `${Math.max(12, Math.min((viewportRef.current?.clientWidth || 400) - 190, hoveredNode.x + 14))}px`,
-              top: `${Math.max(12, hoveredNode.y - 54)}px`,
+              left: Math.max(0, Math.min((viewportRef.current?.clientWidth ?? 300) - 180, hoveredNode.x + 14)),
+              top: Math.max(0, hoveredNode.y - 54),
             }}
           >
-            <div className="stats-tt-city">
-              {hoveredNode.node.city}, {hoveredNode.node.country}
-              {hoveredNode.count > 1 ? ` (${hoveredNode.count} live)` : ""}
-            </div>
-            <div className="stats-tt-path">GET {hoveredNode.node.path}</div>
+            <strong>{hoveredNode.node.city}, {hoveredNode.node.country}</strong>
+            <span>{hoveredNode.count > 1 ? `${hoveredNode.count} online` : hoveredNode.node.path}</span>
           </div>
         ) : null}
       </div>
-
-      <div className="stats-globe-footer">
-        <span>mini laptop icons mark live public sessions · no IP stored</span>
-        <div className="stats-globe-controls">
-          <button
-            type="button"
-            className={`stats-tiny-toggle${showLabels ? " on" : ""}`}
-            onClick={() => setShowLabels((v) => !v)}
-          >
-            LABELS: {showLabels ? "ON" : "OFF"}
-          </button>
-          <button
-            type="button"
-            className={`stats-tiny-toggle${spinning ? " on" : ""}`}
-            onClick={() => setSpinning((v) => !v)}
-          >
-            SPIN: {spinning ? "ON" : "OFF"}
-          </button>
-        </div>
+      <div className="adm-row">
+        <Button variant="quiet" icon={spinning ? Pause : Play} onClick={() => setSpinning((on) => !on)}>
+          {spinning ? "Pause" : "Spin"}
+        </Button>
+        <Button variant="quiet" icon={Tag} aria-pressed={showLabels} onClick={() => setShowLabels((on) => !on)}>
+          {showLabels ? "Hide labels" : "Show labels"}
+        </Button>
       </div>
     </div>
   );

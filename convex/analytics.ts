@@ -1,5 +1,6 @@
 import { internalMutation, mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { requireAdmin } from "./admin";
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 86_400_000;
@@ -525,7 +526,7 @@ const breakdownItemValidator = v.object({
 });
 
 /**
- * Public read-only stats query for /stats.
+ * Admins only: read-only site stats for /admin?view=stats.
  * Reads bounded pre-aggregated buckets plus the small unrolled tail for instant live updates.
  * Never reads Date.now() directly so subscriptions stay reactive and cacheable.
  */
@@ -565,6 +566,7 @@ export const getStats = query({
     ),
   }),
   handler: async (ctx, args) => {
+    await requireAdmin(ctx);
     const { startMs, endMs, useHourly } = resolveWindow(args.range, args.anchorHourMs);
 
     const active = await ctx.db
@@ -631,7 +633,7 @@ export const getStats = query({
       }
     }
 
-    // Merge the bounded tail of recent pageViews not yet rolled up so /stats updates immediately.
+    // Merge the bounded tail of recent pageViews not yet rolled up so the stats update immediately.
     if (args.range !== "yesterday") {
       const tailLower = Math.max(startMs, lastRolledViewTs);
       const unrolled = await ctx.db
