@@ -411,10 +411,20 @@ export type PerkInput = Omit<Perk, "id"> & { id?: string };
 
 export type CampaignStatus = "draft" | "approved" | "scheduled" | "sending" | "sent";
 
+export type EmailWinnerOption = {
+  id: string;
+  weekId: string;
+  label: string;
+  title: string;
+  builder: string;
+  status: SubmissionStatus;
+};
+
 export type EmailCampaign = {
   id: string;
   kind: "perks" | "prize";
   weekId: string | null;
+  winnerSubmissionIds: Array<string>;
   subject: string;
   body: string;
   status: CampaignStatus;
@@ -443,6 +453,7 @@ export type EmailState = {
     queue: Array<{ email: string; name: string; source: "account" | "signup"; createdAt: number }>;
   };
   campaigns: Array<EmailCampaign>;
+  availableWinners: Array<EmailWinnerOption>;
   recent: Array<{ email: string; kind: string; status: string; error: string | null; createdAt: number }>;
   problems: Array<{ email: string; status: string; error: string | null; updatedAt: number }>;
   unsubscribed: number;
@@ -479,6 +490,10 @@ export const emailCreateCampaignRef = makeFunctionReference<
   string
 >("email:createCampaign");
 export const emailUpdateCampaignRef = emailMutation<{ id: string; subject: string; body: string }>("updateCampaign");
+export const emailUpdateCampaignWinnersRef = emailMutation<{
+  id: string;
+  winnerSubmissionIds: Array<string>;
+}>("updateCampaignWinners");
 export const emailDeleteCampaignRef = emailMutation<{ id: string }>("deleteCampaign");
 export const emailSendTestRef = emailMutation<{ id?: string }>("sendTest");
 export const emailApproveCampaignRef = emailMutation<{ id: string }>("approveCampaign");

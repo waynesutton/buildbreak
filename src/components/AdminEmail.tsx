@@ -20,6 +20,7 @@ import {
   emailSetWelcomeAutoSendRef,
   emailStateRef,
   emailUpdateCampaignRef,
+  emailUpdateCampaignWinnersRef,
   emailUpdateWelcomeRef,
   perksListRef,
   perksRemoveRef,
@@ -28,6 +29,7 @@ import {
   type AdminPerk,
   type EmailCampaign,
   type EmailState,
+  type EmailWinnerOption,
   type PerkInput,
 } from "../lib/convexApi";
 
@@ -236,8 +238,18 @@ function PerkForm({ initial, onDone }: { initial: PerkInput; onDone: () => void 
       className="admin-row-main email-form"
       onSubmit={(event) => {
         event.preventDefault();
-        void run(() => save({ ...perk, claimUrl: perk.claimUrl || null, code: perk.code || null }))
-          .then((ok) => { if (ok) onDone(); });
+        // Send only the fields perks:save validates; editing a row starts from AdminPerk,
+        // which also carries approved and updatedAt.
+        void run(() =>
+          save({
+            ...(perk.id ? { id: perk.id } : {}),
+            partner: perk.partner,
+            offer: perk.offer,
+            howToClaim: perk.howToClaim,
+            claimUrl: perk.claimUrl || null,
+            code: perk.code || null,
+          }),
+        ).then((ok) => { if (ok) onDone(); });
       }}
     >
       <label className="field-group">
@@ -413,6 +425,7 @@ function Campaigns({ state, reach }: { state: EmailState; reach: string }) {
           <CampaignCard
             key={campaign.id + campaign.updatedAt}
             campaign={campaign}
+            availableWinners={state.availableWinners}
             reach={reach}
             live={state.live}
           />
@@ -430,8 +443,19 @@ const CAMPAIGN_CHIP: Record<EmailCampaign["status"], string> = {
   sent: "status-approved",
 };
 
-function CampaignCard({ campaign, reach, live }: { campaign: EmailCampaign; reach: string; live: boolean }) {
+function CampaignCard({
+  campaign,
+  availableWinners,
+  reach,
+  live,
+}: {
+  campaign: EmailCampaign;
+  availableWinners: Array<EmailWinnerOption>;
+  reach: string;
+  live: boolean;
+}) {
   const update = useMutation(emailUpdateCampaignRef);
+  const updateWinners = useMutation(emailUpdateCampaignWinnersRef);
   const remove = useMutation(emailDeleteCampaignRef);
   const sendTest = useMutation(emailSendTestRef);
   const approve = useMutation(emailApproveCampaignRef);
@@ -466,6 +490,15 @@ function CampaignCard({ campaign, reach, live }: { campaign: EmailCampaign; reac
         />
         {campaign.kind === "perks" ? (
           <p className="auth-muted">Every approved perk is added under the message automatically.</p>
+        ) : null}
+        {campaign.kind === "prize" ? (
+          <WinnerPicker
+            selectedIds={campaign.winnerSubmissionIds}
+            available={availableWinners}
+            editable={editable}
+            busy={busy}
+            onChange={(nextIds) => void run(() => updateWinners({ id, winnerSubmissionIds: nextIds }))}
+          />
         ) : null}
         {editable ? <Steps tested={campaign.testedAt !== null} approved={status === "approved"} /> : null}
         {status === "scheduled" && campaign.scheduledFor !== null ? (
@@ -580,6 +613,75 @@ function CampaignCard({ campaign, reach, live }: { campaign: EmailCampaign; reac
         {showPreview ? <Preview id={id} /> : null}
       </div>
     </li>
+  );
+}
+
+function WinnerPicker({
+  selectedIds,
+  available,
+  editable,
+  busy,
+  onChange,
+}: {
+  selectedIds: Array<string>;
+  available: Array<EmailWinnerOption>;
+  editable: boolean;
+  busy: boolean;
+  onChange: (nextIds: Array<string>) => void;
+}) {
+  if (!editable) {
+    if (selectedIds.length === 0) return null;
+    const labels = selectedIds
+      .map((id) => available.find((w) => w.id === id))
+      .filter((w): w is EmailWinnerOption => w !== undefined)
+      .map((w) => `${w.label}: ${w.title}`);
+    if (labels.length === 0) return null;
+    return <p className="auth-muted">Included winners: {labels.join(" · ")}</p>;
+  }
+
+  if (available.length === 0) {
+    return (
+      <p className="auth-muted">
+        Optional winner links: no winners picked yet. Pick a winner in Admin &gt; Submissions to include them here.
+      </p>
+    );
+  }
+
+  function toggle(winnerId: string) {
+    const next = selectedIds.includes(winnerId)
+      ? selectedIds.filter((id) => id !== winnerId)
+      : [...selectedIds, winnerId];
+    onChange(next);
+  }
+
+  return (
+    <fieldset className="field-group" style={{ border: "none", padding: 0, margin: 0 }}>
+      <legend className="field-label">Include winners (optional)</legend>
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px", marginTop: "4px" }}>
+        {available.map((winner) => {
+          const checked = selectedIds.includes(winner.id);
+          return (
+            <label key={winner.id} style={{ display: "flex", alignItems: "center", gap: "8px", cursor: "pointer" }}>
+              <input
+                type="checkbox"
+                checked={checked}
+                disabled={busy}
+                onChange={() => toggle(winner.id)}
+              />
+              <span>
+                <strong>{winner.label}:</strong> {winner.title} <span className="auth-muted">by {winner.builder}</span>
+                {winner.status !== "approved" ? (
+                  <span className="auth-muted"> (not yet approved in gallery)</span>
+                ) : null}
+              </span>
+            </label>
+          );
+        })}
+      </div>
+      <span className="auth-muted">
+        Adds each checked winner with links to /gallery?week=…, their live app and GitHub. Changing this resets the test and approval.
+      </span>
+    </fieldset>
   );
 }
 

@@ -13,11 +13,13 @@ import {
 } from "./_generated/server";
 import {
   PERKS_DEFAULT,
+  SITE_URL,
   WELCOME_DEFAULT,
   prizeDefault,
   renderEmail,
   type EmailKind,
   type EmailPerk,
+  type EmailWinner,
 } from "./emailTemplates";
 import { WEEK_WINDOWS } from "./submissions";
 import { requireSuperAdmin } from "./superAdmin";
@@ -117,12 +119,88 @@ function unsubscribeUrl(token: string): string {
   return `${env.CONVEX_SITE_URL}/api/unsubscribe?t=${token}`;
 }
 
-function render(kind: EmailKind, subject: string, body: string, perks: Array<EmailPerk>, token: string) {
+function winnerLabel(weekId: string, grandWinner: boolean | undefined): string {
+  if (grandWinner) return "Grand Prize winner";
+  const index = WEEK_WINDOWS.findIndex((w) => w.weekId === weekId);
+  return index >= 0 ? `Week ${index + 1} winner` : "Weekly winner";
+}
+
+function formatBuilder(name: string, teammateName?: string): string {
+  const mate = teammateName?.trim();
+  return mate ? `${name} & ${mate}` : name;
+}
+
+async function listPickedWinners(ctx: QueryCtx | MutationCtx) {
+  const [weekly, grand] = await Promise.all([
+    ctx.db
+      .query("submissions")
+      .withIndex("by_weeklyWinner", (q) => q.eq("weeklyWinner", true))
+      .take(20),
+    ctx.db
+      .query("submissions")
+      .withIndex("by_grandWinner", (q) => q.eq("grandWinner", true))
+      .take(10),
+  ]);
+  const byId = new Map<Id<"submissions">, Doc<"submissions">>();
+  for (const row of [...weekly, ...grand]) byId.set(row._id, row);
+  const rows = [...byId.values()].sort((a, b) => {
+    if (Boolean(a.grandWinner) !== Boolean(b.grandWinner)) return a.grandWinner ? 1 : -1;
+    return a.weekId.localeCompare(b.weekId);
+  });
+  return await Promise.all(
+    rows.map(async (sub) => {
+      const user = await ctx.db.get("users", sub.userId);
+      const builder = formatBuilder(user?.name ?? "Builder", sub.teammateName);
+      return {
+        id: sub._id,
+        weekId: sub.weekId,
+        label: winnerLabel(sub.weekId, sub.grandWinner),
+        title: sub.title,
+        builder,
+        status: sub.status,
+      };
+    }),
+  );
+}
+
+async function resolveCampaignWinners(
+  ctx: QueryCtx | MutationCtx,
+  ids: Array<Id<"submissions">> | undefined,
+): Promise<Array<EmailWinner>> {
+  if (!ids || ids.length === 0) return [];
+  const winners: Array<EmailWinner> = [];
+  for (const id of ids) {
+    const sub = await ctx.db.get("submissions", id);
+    if (sub === null || (!sub.weeklyWinner && !sub.grandWinner)) continue;
+    const user = await ctx.db.get("users", sub.userId);
+    winners.push({
+      label: winnerLabel(sub.weekId, sub.grandWinner),
+      title: sub.title,
+      summary: sub.summary,
+      builder: formatBuilder(user?.name ?? "Builder", sub.teammateName),
+      builderProfileUrl: user?.username ? `${SITE_URL}/profile/${user.username}` : undefined,
+      galleryUrl: `${SITE_URL}/gallery?week=${encodeURIComponent(sub.weekId)}`,
+      demoUrl: sub.demoUrl,
+      repoUrl: sub.repoUrl,
+    });
+  }
+  return winners;
+}
+
+function render(
+  kind: EmailKind,
+  subject: string,
+  body: string,
+  perks: Array<EmailPerk>,
+  token: string,
+  winners: Array<EmailWinner> = [],
+) {
   return renderEmail({
     kind,
     subject,
     body,
     perks,
+    winners,
     unsubscribeUrl: unsubscribeUrl(token),
     footerAddress: env.EMAIL_FOOTER_ADDRESS,
   });
@@ -139,6 +217,7 @@ async function deliver(
     subject: string;
     body: string;
     perks: Array<EmailPerk>;
+    winners?: Array<EmailWinner>;
   },
 ): Promise<void> {
   const token = crypto.randomUUID();
@@ -155,7 +234,14 @@ async function deliver(
     await ctx.db.insert("emailLog", { ...log, status: "dry_run" });
     return;
   }
-  const { html, text } = render(args.kind, args.subject, args.body, args.perks, token);
+  const { html, text } = render(
+    args.kind,
+    args.subject,
+    args.body,
+    args.perks,
+    token,
+    args.winners ?? [],
+  );
   const url = unsubscribeUrl(token);
   const resendId = await resend.sendEmail(ctx, {
     from: FROM,
@@ -411,6 +497,41 @@ export const updateCampaign = mutation({
   },
 });
 
+/** Picks which weekly or grand winners to spotlight in a weekly prize email (optional). */
+export const updateCampaignWinners = mutation({
+  args: {
+    id: v.id("emailCampaigns"),
+    winnerSubmissionIds: v.array(v.id("submissions")),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireSuperAdmin(ctx);
+    const campaign = await editableCampaign(ctx, args.id);
+    if (campaign.kind !== "prize") throw fail("Only weekly prize emails can include winners.");
+    if (campaign.status !== "draft" && campaign.status !== "approved") {
+      throw fail(campaign.status === "scheduled" ? "Cancel the schedule before editing." : "This email has already gone out.");
+    }
+    if (args.winnerSubmissionIds.length > 10) throw fail("Pick up to 10 winners.");
+    const unique: Array<Id<"submissions">> = [];
+    for (const subId of args.winnerSubmissionIds) {
+      if (unique.includes(subId)) continue;
+      const sub = await ctx.db.get("submissions", subId);
+      if (sub === null || (!sub.weeklyWinner && !sub.grandWinner)) {
+        throw fail("Only picked winners can be included in the email.");
+      }
+      unique.push(subId);
+    }
+    await ctx.db.patch("emailCampaigns", args.id, {
+      winnerSubmissionIds: unique.length > 0 ? unique : undefined,
+      status: "draft",
+      testedAt: undefined,
+      approvedAt: undefined,
+      updatedAt: Date.now(),
+    });
+    return null;
+  },
+});
+
 export const deleteCampaign = mutation({
   args: { id: v.id("emailCampaigns") },
   returns: v.null(),
@@ -450,6 +571,9 @@ export const sendTest = mutation({
     if (campaign.status !== "draft" && campaign.status !== "approved") {
       throw fail("Tests are for emails that haven't been scheduled or sent.");
     }
+    const winners = campaign.kind === "prize"
+      ? await resolveCampaignWinners(ctx, campaign.winnerSubmissionIds)
+      : [];
     // No campaignId on a test row, or it would block the real send to this address.
     await deliver(ctx, {
       email,
@@ -458,6 +582,7 @@ export const sendTest = mutation({
       subject: "[Test] " + campaign.subject,
       body: campaign.body,
       perks,
+      winners,
     });
     await ctx.db.patch("emailCampaigns", args.id, { testedAt: Date.now() });
     return null;
@@ -592,6 +717,9 @@ export const sendBatch = internalMutation({
     if (campaign === null || campaign.status !== "sending") return null;
     const live = isLive();
     const perks = campaign.kind === "perks" ? await approvedPerks(ctx) : [];
+    const winners = campaign.kind === "prize"
+      ? await resolveCampaignWinners(ctx, campaign.winnerSubmissionIds)
+      : [];
     const options = { numItems: BATCH, cursor: args.cursor };
 
     let emails: Array<string>;
@@ -640,6 +768,7 @@ export const sendBatch = internalMutation({
           subject: campaign.subject,
           body: campaign.body,
           perks,
+          winners,
         });
       }
       count += 1;
@@ -781,6 +910,7 @@ export const state = query({
         id: v.id("emailCampaigns"),
         kind: v.union(v.literal("perks"), v.literal("prize")),
         weekId: v.union(v.string(), v.null()),
+        winnerSubmissionIds: v.array(v.id("submissions")),
         subject: v.string(),
         body: v.string(),
         status: v.union(
@@ -797,6 +927,16 @@ export const state = query({
         dryRunAt: vNullableNumber,
         dryRunCount: vNullableNumber,
         updatedAt: v.number(),
+      }),
+    ),
+    availableWinners: v.array(
+      v.object({
+        id: v.id("submissions"),
+        weekId: v.string(),
+        label: v.string(),
+        title: v.string(),
+        builder: v.string(),
+        status: v.union(v.literal("pending"), v.literal("approved"), v.literal("rejected")),
       }),
     ),
     recent: v.array(
@@ -839,6 +979,7 @@ export const state = query({
       )
     ).flat();
     const unsubscribed = await ctx.db.query("unsubscribes").take(1000);
+    const availableWinners = await listPickedWinners(ctx);
     return {
       live: isLive(),
       hasApiKey: !!env.RESEND_API_KEY,
@@ -860,6 +1001,7 @@ export const state = query({
         id: c._id,
         kind: c.kind,
         weekId: c.weekId ?? null,
+        winnerSubmissionIds: c.winnerSubmissionIds ?? [],
         subject: c.subject,
         body: c.body,
         status: c.status,
@@ -884,6 +1026,7 @@ export const state = query({
         error: row.error ?? null,
         updatedAt: row.updatedAt,
       })),
+      availableWinners,
       unsubscribed: unsubscribed.length,
     };
   },
@@ -928,9 +1071,12 @@ export const preview = query({
     }
     const campaign = await ctx.db.get("emailCampaigns", args.id);
     if (campaign === null) return null;
+    const winners = campaign.kind === "prize"
+      ? await resolveCampaignWinners(ctx, campaign.winnerSubmissionIds)
+      : [];
     return {
       subject: campaign.subject,
-      ...render(campaign.kind, campaign.subject, campaign.body, perks, "preview"),
+      ...render(campaign.kind, campaign.subject, campaign.body, perks, "preview", winners),
     };
   },
 });

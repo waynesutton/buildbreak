@@ -72,7 +72,9 @@ export default defineSchema({
     .index("by_userId_and_weekId", ["userId", "weekId"])
     .index("by_weekId", ["weekId"])
     .index("by_weekId_and_status", ["weekId", "status"])
-    .index("by_status", ["status"]),
+    .index("by_status", ["status"])
+    .index("by_weeklyWinner", ["weeklyWinner"])
+    .index("by_grandWinner", ["grandWinner"]),
 
   // Builder signups for Build Break launch alerts and optional partner updates.
   signups: defineTable({
@@ -114,6 +116,8 @@ export default defineSchema({
   emailCampaigns: defineTable({
     kind: v.union(v.literal("perks"), v.literal("prize")),
     weekId: v.optional(v.string()),
+    // Optional winners to spotlight in a weekly prize email (links to /gallery?week=...).
+    winnerSubmissionIds: v.optional(v.array(v.id("submissions"))),
     subject: v.string(),
     body: v.string(),
     status: v.union(

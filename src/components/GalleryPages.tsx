@@ -114,11 +114,26 @@ export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
   );
 }
 
+function initialGalleryWeek(): string | null {
+  if (typeof window === "undefined") return null;
+  const param = new URLSearchParams(window.location.search).get("week");
+  return param && SCHEDULE_WEEKS.some((w) => w.id === param) ? param : null;
+}
+
 function GalleryBody() {
   const windows = useQuery(weekWindowsRef, {});
-  const [picked, setPicked] = useState<string | null>(null);
+  const [picked, setPicked] = useState<string | null>(initialGalleryWeek);
   const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
   const cards = useQuery(listByWeekRef, weekId ? { weekId } : "skip");
+
+  function selectWeek(id: string) {
+    setPicked(id);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("week", id);
+      window.history.replaceState(null, "", url.pathname + url.search);
+    }
+  }
 
   if (!windows || weekId === null) return <LoadingLine />;
 
@@ -132,7 +147,7 @@ function GalleryBody() {
             role="tab"
             aria-selected={week.id === weekId}
             className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
-            onClick={() => setPicked(week.id)}
+            onClick={() => selectWeek(week.id)}
           >
             {week.label}
           </button>

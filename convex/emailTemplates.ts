@@ -13,6 +13,17 @@ export type EmailPerk = {
   code?: string;
 };
 
+export type EmailWinner = {
+  label: string;
+  title: string;
+  summary: string;
+  builder: string;
+  builderProfileUrl?: string;
+  galleryUrl: string;
+  demoUrl: string;
+  repoUrl: string;
+};
+
 export type EmailKind = "perks" | "prize" | "welcome";
 
 const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -119,11 +130,41 @@ function perkText(perk: EmailPerk): string {
   ].filter((line) => line.length > 0).join("\n");
 }
 
+function winnerHtml(winner: EmailWinner): string {
+  const by = winner.builderProfileUrl
+    ? `<a href="${esc(winner.builderProfileUrl)}" style="color:#bcbccc;text-decoration:underline;">${esc(winner.builder)}</a>`
+    : esc(winner.builder);
+  return `<tr><td style="padding:16px;border:1px solid #2c2c4d;border-radius:6px;background-color:#0f0f23;">
+<p style="margin:0;font:700 12px Menlo,Consolas,monospace;color:#f9f964;letter-spacing:1px;">${esc(winner.label.toUpperCase())}</p>
+<p style="margin:6px 0 0;font:700 16px Menlo,Consolas,monospace;color:#ececf4;">${esc(winner.title)}</p>
+<p style="margin:4px 0 0;font:13px/1.5 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#8a8ab0;">By ${by}</p>
+<p style="margin:8px 0 0;font:14px/1.6 -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;color:#bcbccc;">${esc(winner.summary)}</p>
+<p style="margin:12px 0 0;font:700 13px Menlo,Consolas,monospace;">
+<a href="${esc(winner.galleryUrl)}" style="${LINK}">View in gallery</a>
+<span style="color:#55557a;"> &middot; </span>
+<a href="${esc(winner.demoUrl)}" style="${LINK}">Live app</a>
+<span style="color:#55557a;"> &middot; </span>
+<a href="${esc(winner.repoUrl)}" style="${LINK}">GitHub</a>
+</p>
+</td></tr><tr><td style="height:10px;line-height:10px;font-size:10px;">&nbsp;</td></tr>`;
+}
+
+function winnerText(winner: EmailWinner): string {
+  return [
+    `${winner.label.toUpperCase()}: ${winner.title} (by ${winner.builder})`,
+    winner.summary,
+    `Gallery: ${winner.galleryUrl}`,
+    `Live app: ${winner.demoUrl}`,
+    `GitHub: ${winner.repoUrl}`,
+  ].join("\n");
+}
+
 export type RenderArgs = {
   kind: EmailKind;
   subject: string;
   body: string;
   perks: Array<EmailPerk>;
+  winners?: Array<EmailWinner>;
   unsubscribeUrl: string;
   footerAddress?: string;
 };
@@ -155,9 +196,15 @@ function partnersText(): string {
 /** Builds the HTML and plain-text versions. Prize emails never carry the perks block. */
 export function renderEmail(args: RenderArgs): { html: string; text: string } {
   const perks = args.kind === "prize" ? [] : args.perks;
+  const winners = args.kind === "prize" ? (args.winners ?? []) : [];
   const perksBlock = perks.length
     ? `<p style="margin:8px 0 12px;font:700 13px Menlo,Consolas,monospace;color:#8a8ab0;letter-spacing:1px;">PARTICIPANT PERKS</p>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${perks.map(perkHtml).join("")}</table>`
+    : "";
+  const winnersHeading = winners.length === 1 ? "WINNER SPOTLIGHT" : "WINNERS";
+  const winnersBlock = winners.length
+    ? `<p style="margin:8px 0 12px;font:700 13px Menlo,Consolas,monospace;color:#8a8ab0;letter-spacing:1px;">${winnersHeading}</p>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${winners.map(winnerHtml).join("")}</table>`
     : "";
   const address = args.footerAddress ? `<br>${esc(args.footerAddress)}` : "";
 
@@ -177,6 +224,7 @@ export function renderEmail(args: RenderArgs): { html: string; text: string } {
 <tr><td style="padding:28px;border:1px solid #2c2c4d;border-radius:6px;background-color:#14142e;">
 <h1 style="margin:0 0 18px;font:700 20px/1.35 Menlo,Consolas,monospace;color:#ececf4;">${esc(args.subject)}</h1>
 ${bodyHtml(args.body)}
+${winnersBlock}
 ${perksBlock}
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:14px;"><tr><td bgcolor="#00e000" style="border-radius:4px;background-color:#00e000;"><a href="${SITE_URL}/submit" style="display:inline-block;padding:11px 20px;font:700 14px Menlo,Consolas,monospace;color:#09120a;text-decoration:none;">Submit your app</a></td></tr></table>
 </td></tr>
@@ -195,6 +243,7 @@ You're getting this because you signed up for Build Break at <a href="${SITE_URL
     "BUILD BREAK",
     args.subject,
     args.body.trim(),
+    winners.length ? `${winnersHeading}\n\n` + winners.map(winnerText).join("\n\n") : "",
     perks.length ? "PARTICIPANT PERKS\n\n" + perks.map(perkText).join("\n\n") : "",
     `Submit your app: ${SITE_URL}/submit`,
     partnersText(),
