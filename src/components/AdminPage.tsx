@@ -10,8 +10,10 @@ import {
   weekLabel,
   stackNames,
 } from "./GalleryPages";
+import { AdminEmail } from "./AdminEmail";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
+  adminCheckEligibilityRef,
   adminListSubmissionsRef,
   adminListUsersRef,
   adminSetAdminRef,
@@ -24,7 +26,13 @@ import {
   type SubmissionStatus,
 } from "../lib/convexApi";
 
-type AdminTab = "submissions" | "users";
+type AdminTab = "submissions" | "users" | "email";
+
+const TAB_LABEL: Record<AdminTab, string> = {
+  submissions: "Submissions",
+  users: "Users",
+  email: "Email",
+};
 
 function formatDate(ms: number): string {
   return new Intl.DateTimeFormat("en-US", {
@@ -59,7 +67,8 @@ function AdminBody() {
   return (
     <>
       <div className="week-tabs" role="tablist" aria-label="Admin sections">
-        {(["submissions", "users"] as const).map((key) => (
+        {/* Email, perks and admin roles are for super admins. The server enforces it too. */}
+        {(me.isSuperAdmin ? (["submissions", "users", "email"] as const) : (["submissions", "users"] as const)).map((key) => (
           <button
             key={key}
             type="button"
@@ -68,11 +77,17 @@ function AdminBody() {
             className={"week-tab" + (tab === key ? " week-tab-active" : "")}
             onClick={() => setTab(key)}
           >
-            {key === "submissions" ? "Submissions" : "Users"}
+            {TAB_LABEL[key]}
           </button>
         ))}
       </div>
-      {tab === "submissions" ? <AdminSubmissions /> : <AdminUsers />}
+      {tab === "submissions" ? (
+        <AdminSubmissions />
+      ) : tab === "email" && me.isSuperAdmin ? (
+        <AdminEmail />
+      ) : (
+        <AdminUsers canManage={me.isSuperAdmin} />
+      )}
     </>
   );
 }
@@ -80,18 +95,33 @@ function AdminBody() {
 const filters = [
   ["all", "All"],
   ["pending", "Review"],
+  ["flagged", "Flagged"],
+  ["incomplete", "Incomplete"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
 ] as const;
 
+type Filter = (typeof filters)[number][0];
+
+function matches(row: AdminSubmission, filter: Filter) {
+  if (filter === "flagged") {
+    return row.status === "pending" && !!(row.duplicates.length || row.eligibility?.result?.flags.length);
+  }
+  if (filter === "incomplete") {
+    return row.status === "pending" && !!row.eligibility?.result?.incomplete.length;
+  }
+  return filter === "all" || row.status === filter;
+}
+
 function AdminSubmissions() {
-  const [filter, setFilter] = useState<SubmissionStatus | "all">("all");
+  const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const windows = useQuery(weekWindowsRef, {});
   const [picked, setPicked] = useState<string | null>(null);
   const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
   const rows = useQuery(adminListSubmissionsRef, weekId ? { weekId } : "skip");
   const setStatus = useMutation(adminSetSubmissionStatusRef);
+  const check = useMutation(adminCheckEligibilityRef);
   const setWinner = useMutation(adminSetWinnerRef);
   const [error, setError] = useState<string | null>(null);
 
@@ -103,7 +133,7 @@ function AdminSubmissions() {
       await action();
     } catch (cause) {
       console.error("Admin action failed:", cause);
-      setError("That didn't save. Approve a submission before picking it as a winner.");
+      setError("Couldn't save that change. Try again.");
     }
   }
 
@@ -120,9 +150,10 @@ function AdminSubmissions() {
     );
   }
 
+  const unchecked = rows?.filter(row => row.status === "pending" && !row.eligibility).length;
   const term = search.trim().toLowerCase();
   const visible = rows?.filter((row) => {
-    if (filter !== "all" && row.status !== filter) return false;
+    if (!matches(row, filter)) return false;
     return filter !== "rejected" || !term || row.rejectionReason?.toLowerCase().includes(term);
   });
 
@@ -166,10 +197,23 @@ function AdminSubmissions() {
                   setError(null);
                 }}
               >
-                {label} {key === "all" ? rows.length : rows.filter((row) => row.status === key).length}
+                {label} {rows.filter(row => matches(row, key)).length}
               </button>
             ))}
           </div>
+          {!!unchecked && (
+            <div className="admin-actions">
+              <button className="auth-button" type="button" onClick={() => void run(() => check({ weekId }))}>
+                Check {unchecked} unscanned {unchecked === 1 ? "entry" : "entries"} in review
+              </button>
+            </div>
+          )}
+          {(filter === "flagged" || filter === "incomplete") && (
+            <p className="auth-muted">
+              {filter === "flagged" ? "Entries in review with potential eligibility issues."
+                : "Entries in review with checks that could not finish. Retry or verify manually."}
+            </p>
+          )}
           {rows.length === 300 && (
             <p className="auth-muted">Counts and filters cover the newest 300 submissions.</p>
           )}
@@ -188,6 +232,7 @@ function AdminSubmissions() {
             <p className="sub-empty" role="status">
               {term ? "No matching rejection reasons."
                 : !rows.length ? `No submissions for ${weekLabel(weekId)} yet.`
+                : filter === "incomplete" ? "No unfinished checks reported."
                 : filter === "pending" ? "No submissions waiting for review."
                 : `No ${filter} submissions for ${weekLabel(weekId)}.`}
             </p>
@@ -255,6 +300,7 @@ function AdminSubmissions() {
                     Built with: {row.stack.length > 0 ? stackNames(row.stack).join(", ") : "not given"}
                   </p>
                   <p className="auth-muted">updated {formatDate(row.updatedAt)}</p>
+                  <EligibilityReview row={row} onCheck={() => void run(() => check({ weekId, id: row.id }))} />
                   <ReviewActions key={row.status} row={row} approve={statusButton(row, "approved", "Approve")}>
                     {statusButton(row, "pending", "Back to review")}
                     {(row.status === "approved" || row.weeklyWinner) && (
@@ -293,6 +339,41 @@ function AdminSubmissions() {
         </>
       )}
     </>
+  );
+}
+
+function EligibilityReview({ row, onCheck }: { row: AdminSubmission; onCheck: () => void }) {
+  const scan = row.eligibility;
+  const result = scan?.result;
+  const flags = [...row.duplicates, ...(result?.flags ?? [])];
+  const incomplete = result?.incomplete ?? [];
+  const pending = scan && !result;
+  const [retry, setRetry] = useState(false);
+  useEffect(() => {
+    setRetry(false);
+    if (!pending) return;
+    const timer = setTimeout(() => setRetry(true), scan.queuedAt + 600000 - Date.now());
+    return () => clearTimeout(timer);
+  }, [pending, scan?.queuedAt]);
+
+  return (
+    <section className="eligibility-review" aria-label="Eligibility checks">
+      <div className="admin-actions">
+        <strong className={flags.length || incomplete.length ? "status-pending" : ""}>
+          {flags.length ? "Flagged" : incomplete.length ? "Check incomplete"
+            : result ? "No flags found" : pending ? (retry ? "Check delayed" : "Checking…") : "Unchecked"}
+        </strong>
+        {scan?.finishedAt && <span>{formatDate(scan.finishedAt)}</span>}
+        {(!pending || retry) && (
+          <button type="button" className="auth-button" onClick={onCheck}>
+            {scan ? "Recheck" : "Check eligibility"}
+          </button>
+        )}
+      </div>
+      {flags.map(flag => <p key={flag} className="status-pending">{flag}</p>)}
+      {incomplete.map(issue => <p key={issue}>{issue}</p>)}
+      {!!result?.evidence.length && <p>{result.evidence.join(" · ")}</p>}
+    </section>
   );
 }
 
@@ -376,7 +457,12 @@ function ReviewActions({ row, approve, children }: {
   );
 }
 
-function userListStatus(users: AdminUser[] | undefined, term: string, adminsOnly: boolean) {
+function userListStatus(
+  users: AdminUser[] | undefined,
+  term: string,
+  adminsOnly: boolean,
+  canManage: boolean,
+) {
   if (!users) return term ? "Searching…" : "Loading users…";
   const count = users.length;
   if (adminsOnly) {
@@ -389,10 +475,13 @@ function userListStatus(users: AdminUser[] | undefined, term: string, adminsOnly
     return `Showing ${count} matching ${noun}.`;
   }
   const admins = users.filter((user) => user.isAdmin).length;
-  return `Showing ${count} signed-in ${noun}, ${admins} ${admins === 1 ? "admin" : "admins"}. Make a judge an admin after they sign in once.`;
+  const summary = `Showing ${count} signed-in ${noun}, ${admins} ${admins === 1 ? "admin" : "admins"}.`;
+  return canManage
+    ? summary + " Make a judge an admin after they sign in once."
+    : summary + " Only a super admin can add or remove admins.";
 }
 
-function AdminUsers() {
+function AdminUsers({ canManage }: { canManage: boolean }) {
   const [adminsOnly, setAdminsOnly] = useState(false);
   const [input, setInput] = useState("");
   const [search, setSearch] = useState("");
@@ -442,7 +531,7 @@ function AdminUsers() {
         <span className="checkbox-text">Admins only</span>
       </label>
       <p className="auth-muted" role="status">
-        {userListStatus(users, term, adminsOnly)}
+        {userListStatus(users, term, adminsOnly, canManage)}
       </p>
       {error ? <p className="form-error" role="alert">{error}</p> : null}
       <ul className="admin-list">
@@ -469,7 +558,7 @@ function AdminUsers() {
                 {" · joined " + formatDate(user.createdAt)}
               </p>
             </div>
-            {user.isYou ? null : (
+            {user.isYou || !canManage ? null : (
               <button
                 type="button"
                 className="auth-button"

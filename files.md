@@ -17,7 +17,9 @@
 - `files.md` codebase file index
 
 ## scripts/
+- `test-eligibility.mjs` offline checks for eligibility, access, stale jobs and weekly batches
 - `generate-site-artifacts.mjs` build time generator reading `src/data/site-content.json` to emit `index.html`, `public/llms.txt`, `public/llms-full.txt`, `public/index.md`, `public/agent.json`, `public/robots.txt`, and `public/sitemap.xml` on every build and static hosting deploy
+- `build-email-logos.mjs` makes the PNG partner logo tiles for emails in `public/email/partners/` from the SVG logos in `public/logos/`. Run it by hand after adding or changing a partner logo. Needs Google Chrome and ImageMagick
 - `build-partner-print.mjs` builds the Build Break partner tracker Threadbear Print from `src/data/partner-tracker.json`
 
 ## public/
@@ -53,6 +55,10 @@
 - `revyl.svg` monochrome white Revyl logo
 
 ## prds/
+- `public-profiles.md` public builder profiles, username rules, backfill and privacy boundaries
+- `gallery-wide-grid.md` public gallery layout and responsive checks
+- `email-perks-prizes.md` participant perks, the three emails, send rules and deployment variables
+- `submission-eligibility.md` eligibility checks, limits and admin workflow
 - `admin-submission-filters.md` weekly filters, private rejection reasons and verification scope
 - `week-1-revyl.md` Week 1 discount and participant credit checks
 - `build-break-landing-page.md` layout, visual tokens, backend schema, and verification plan
@@ -61,12 +67,20 @@
 - `pixel-crew-judges.md` judge roster placement, visibility and layout checks
 
 ## convex/
+- `profiles.ts` public `byUsername` profile with approved projects only, `mine` and `updateMine` for profile URL, X and LinkedIn, `assignUsername` and the one-time `backfillUsernames`
+- `superAdmin.ts` `SUPER_ADMIN_EMAILS` check against the verified sign-in email, used by email, perks and admin role functions
+- `perks.ts` super admin perk editor (`list`, `save`, `setApproved`, `remove`) and `listMine` for signed-in profiles
+- `email.ts` Resend client, dry-run gate, campaigns (test, approve, send, schedule, cancel, resume), welcome queue, delivery events, unsubscribes and the Admin > Email queries
+- `emailTemplates.ts` pure HTML and text rendering for the perks, welcome and weekly prize emails, plus their starting copy, and the partner logo grid under the Submit your app button built from `src/data/site-content.json`
+- `eligibility.ts` schedules checks, discards stale results and finds duplicate links
+- `eligibilityModel.ts` private submission report validators
+- `scan.ts` checks public demos and GitHub repositories for eligibility signals
 - `convex.config.ts` registers `@convex-dev/static-hosting` at root `/`, `@convex-dev/auth` with GitHub and Google OAuth components at `/oauth/*`, and prefixes app HTTP routes under `/api`
 - `auth.config.ts` Convex Auth JWT provider configuration
 - `auth.ts` GitHub and Google OAuth sign-in, session refresh, and sign-out wiring with exact `SITE_URL` redirect allowlist
-- `users.ts` `createUser` and `onSignIn` internal callbacks, `userContacts` email sync, `ADMIN_EMAILS` bootstrap, and `me` query
-- `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved-only `listByWeek`
-- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
+- `users.ts` `createUser` and `onSignIn` internal callbacks, `userContacts` email sync, `ADMIN_EMAILS` bootstrap, a profile username for every account, and `me` query
+- `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved-only `listByWeek` with each builder's profile username
+- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and eligibility checks, private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
 - `schema.ts` defines `signups`, auth and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
@@ -78,7 +92,7 @@
 
 ## src/
 - `main.tsx` React mount wiring `ConvexAuthProvider` when `VITE_CONVEX_URL` or `.convex.site` is active
-- `App.tsx` landing page with the pixel prize total beside the wordmark, `/gallery`, `/submit`, `/profile`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
+- `App.tsx` landing page with the pixel prize total beside the wordmark, `/gallery`, `/submit`, `/profile`, public `/profile/<username>`, `/admin`, `/stats`, `/brand`, and `/faq` routes, automatic `PageTracker`, and static hosting `UpdateBanner`
 - `vite-env.d.ts` Vite client environment type declarations
 
 ## src/lib/
@@ -87,6 +101,7 @@
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
 ## src/data/
+- `partner-signals.json` shared package, host, file and environment signals for partner detection
 - `site-content.json` site copy, launch dates, five week schedule, partners, judges sorted by first name, signup fields, and AEO/GEO FAQs
 - `partner-tracker.json` canonical partner pipeline list tracking confirmed, not confirmed, and maybe companies for the Threadbear Print
 - `schedule.ts` Dec 14 9am PT launch timestamp and five week Build Break schedule data sourced from `site-content.json`
@@ -105,8 +120,11 @@
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
-- `GalleryPages.tsx` public `/gallery`, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, and private `/profile` page
-- `AdminPage.tsx` admin-only `/admin` weekly status filters, rejection reason search and editing, winner picks and judge access
+- `GalleryPages.tsx` responsive public `/gallery` grid with project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
+- `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
+- `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
+- `AdminEmail.tsx` super admin Email tab: perks editor, campaign cards with preview, test, approve, send and schedule, welcome email and delivery log
+- `AdminPage.tsx` admin-only `/admin` weekly status and eligibility filters, rejection reason search and editing, winner picks and judge access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview

@@ -1,7 +1,10 @@
+import { eligibility } from "./eligibilityModel";
+import { duplicateFlags, enqueue } from "./eligibility";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import { requireSuperAdmin } from "./superAdmin";
 
 const USER_LIST_LIMIT = 500;
 const SEARCH_LIMIT = 50;
@@ -130,6 +133,8 @@ export const setAdmin = mutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const adminId = await requireAdmin(ctx);
+    // Judges review and pick winners. Only a super admin decides who is a judge.
+    await requireSuperAdmin(ctx);
     // Stops the last person in the room from locking everyone out by accident.
     if (args.userId === adminId && !args.isAdmin) {
       throw new Error("You can't remove your own admin access.");
@@ -160,6 +165,8 @@ export const listSubmissions = query({
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
       status: statusValidator,
+      eligibility: v.optional(eligibility),
+      duplicates: v.array(v.string()),
       rejectionReason: v.optional(v.string()),
       weeklyWinner: v.boolean(),
       grandWinner: v.boolean(),
@@ -176,8 +183,9 @@ export const listSubmissions = query({
       .withIndex("by_weekId", (q) => q.eq("weekId", args.weekId))
       .order("desc")
       .take(SUBMISSION_LIST_LIMIT);
+    const duplicates = duplicateFlags(rows);
     return await Promise.all(
-      rows.map(async (row) => {
+      rows.map(async (row, index) => {
         const builder = await ctx.db.get("users", row.userId);
         return {
           id: row._id,
@@ -195,6 +203,8 @@ export const listSubmissions = query({
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
           status: row.status,
+          eligibility: row.eligibility,
+          duplicates: duplicates[index],
           rejectionReason: row.rejectionReason,
           weeklyWinner: row.weeklyWinner === true,
           grandWinner: row.grandWinner === true,
@@ -280,6 +290,27 @@ export const setWinner = mutation({
       }
     }
     await ctx.db.patch("submissions", args.id, { grandWinner: args.value });
+    return null;
+  },
+});
+
+export const checkEligibility = mutation({
+  args: { weekId: v.string(), id: v.optional(v.id("submissions")) },
+  returns: v.null(),
+  handler: async (ctx, { weekId, id }) => {
+    await requireAdmin(ctx);
+    const rows = id ? [await ctx.db.get("submissions", id)] : await ctx.db
+      .query("submissions").withIndex("by_weekId", q => q.eq("weekId", weekId))
+      .order("desc").take(SUBMISSION_LIST_LIMIT);
+    let delay = 0;
+    for (const row of rows) {
+      if (!row || row.weekId !== weekId) continue;
+      const scan = row.eligibility;
+      if (!id && (row.status !== "pending" || scan)) continue;
+      if (scan && !scan.result && Date.now() - scan.queuedAt < 600000) continue;
+      await enqueue(ctx, row._id, scan, delay);
+      delay += 1500;
+    }
     return null;
   },
 });

@@ -7,13 +7,15 @@ import {
   mutation,
   query,
 } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { enqueue } from "./eligibility";
 import { cleanStack } from "./partnerStack";
 
 // Week windows live on the server so a wrong browser clock can't open or extend a week.
 // Pacific is UTC-8 for the whole event (Dec 14, 2026 to Jan 15, 2027), so the UTC values
 // are fixed: weeks open Monday 9:00 AM PT, weeks 1 to 4 close at the end of Sunday PT,
 // and week 5 closes Friday, January 15 at 5:00 PM PT.
-const WEEK_WINDOWS: Array<{ weekId: string; opensAt: number; closesAt: number }> = [
+export const WEEK_WINDOWS: Array<{ weekId: string; opensAt: number; closesAt: number }> = [
   { weekId: "week-1", opensAt: Date.UTC(2026, 11, 14, 17), closesAt: Date.UTC(2026, 11, 21, 8) },
   { weekId: "week-2", opensAt: Date.UTC(2026, 11, 21, 17), closesAt: Date.UTC(2026, 11, 28, 8) },
   { weekId: "week-3", opensAt: Date.UTC(2026, 11, 28, 17), closesAt: Date.UTC(2027, 0, 4, 8) },
@@ -29,8 +31,8 @@ const SCREENSHOT_MAX_BYTES = 5 * 1024 * 1024;
 const GALLERY_PAGE_LIMIT = 200;
 const EMAIL_MAX = 200;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/;
-const LINKEDIN_PROFILE = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s/?#]+\/?$/;
+export const X_HANDLE = /^[A-Za-z0-9_]{1,15}$/;
+export const LINKEDIN_PROFILE = /^https:\/\/([a-z]{2,3}\.)?linkedin\.com\/in\/[^\s/?#]+\/?$/;
 const GITHUB_REPO = /^https:\/\/github\.com\/[A-Za-z0-9-]+\/[A-Za-z0-9._-]+\/?$/;
 
 const statusValidator = v.union(
@@ -46,7 +48,7 @@ function isWeekOpen(weekId: string, now: number): boolean {
 }
 
 // Accepts "@name" or a pasted x.com / twitter.com profile link and keeps the handle.
-function cleanXHandle(value: string | undefined): string {
+export function cleanXHandle(value: string | undefined): string {
   return (value ?? "")
     .trim()
     .replace(/^https?:\/\/(www\.)?(x|twitter)\.com\//i, "")
@@ -55,7 +57,7 @@ function cleanXHandle(value: string | undefined): string {
 }
 
 // Accepts "linkedin.com/in/name" with or without the scheme, and drops tracking params.
-function cleanLinkedinUrl(value: string | undefined): string {
+export function cleanLinkedinUrl(value: string | undefined): string {
   const trimmed = (value ?? "").trim().replace(/[?#].*$/, "");
   if (trimmed.length === 0) return "";
   if (/^https?:\/\//i.test(trimmed)) return trimmed.replace(/^http:/i, "https:");
@@ -221,8 +223,9 @@ export const upsertMySubmission = mutation({
       updatedAt: now,
     };
 
+    let id: Id<"submissions">;
     if (existing === null) {
-      await ctx.db.insert("submissions", {
+      id = await ctx.db.insert("submissions", {
         userId,
         weekId: args.weekId,
         createdAt: now,
@@ -232,6 +235,7 @@ export const upsertMySubmission = mutation({
       if (existing.screenshotId !== undefined && existing.screenshotId !== args.screenshotId) {
         await ctx.storage.delete(existing.screenshotId);
       }
+      id = existing._id;
       // An edit goes back to review, and a pick needs an approved entry, so clear picks too.
       await ctx.db.patch("submissions", existing._id, {
         ...fields,
@@ -240,6 +244,9 @@ export const upsertMySubmission = mutation({
         grandWinner: false,
       });
     }
+    // Coalesce rapid edits before contacting the demo or GitHub.
+    const lastCheck = existing?.eligibility?.queuedAt ?? 0;
+    await enqueue(ctx, id, existing?.eligibility, Math.max(5000, lastCheck + 60000 - now));
     return { status: "saved" as const };
   },
 });
@@ -342,6 +349,7 @@ export const listByWeek = query({
       builderName: v.string(),
       builderAvatarUrl: v.union(v.string(), v.null()),
       builderGithubLogin: v.union(v.string(), v.null()),
+      builderUsername: v.union(v.string(), v.null()),
     }),
   ),
   handler: async (ctx, args) => {
@@ -369,6 +377,7 @@ export const listByWeek = query({
           builderName: builder?.name ?? "Builder",
           builderAvatarUrl: builder?.avatarUrl ?? null,
           builderGithubLogin: builder?.githubLogin ?? null,
+          builderUsername: builder?.username ?? null,
         };
       }),
     );

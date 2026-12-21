@@ -2211,23 +2211,76 @@ a.partner-tile:focus-visible {
   border-color: var(--terminal-green);
 }
 
+/* Only the public gallery uses the full viewport. */
+.gallery-page {
+  max-width: none;
+  padding: 16px clamp(16px, 3vw, 64px) 40px;
+  gap: 16px;
+}
+
+.gallery-page :is(.sub-header, .auth-bar, .sub-nav) {
+  gap: 12px;
+}
+
+.gallery-page .sub-title {
+  font-size: 28px;
+  letter-spacing: -1px;
+  margin-bottom: -12px;
+}
+
+.gallery-page :is(.sub-header a, .community-join, .auth-button, .gallery-card-links a) {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  font-size: 14px;
+}
+
+.gallery-page .community-bar {
+  border: none;
+  background: none;
+  padding: 0;
+  justify-content: flex-start;
+  gap: 0 24px;
+  flex-wrap: wrap;
+}
+
+.gallery-page .community-bar p {
+  font-size: 14px;
+}
+
+.gallery-page .week-tabs {
+  gap: 24px;
+}
+
+.gallery-page .week-tab {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+}
+
+.gallery-page .week-tab-active {
+  text-decoration: underline;
+  text-underline-offset: 9px;
+  text-decoration-thickness: 2px;
+}
+
 .gallery-grid {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(284px, 100%), 1fr));
+  gap: 32px 20px;
 }
 
 .gallery-card {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px;
-  background-color: var(--sky-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  overflow-wrap: anywhere;
   min-width: 0;
 }
 
@@ -2245,12 +2298,24 @@ a.partner-tile:focus-visible {
   max-width: 240px;
 }
 
+.gallery-shot {
+  aspect-ratio: 16 / 9;
+  border: none;
+  margin-bottom: 6px;
+}
+
+.gallery-initials {
+  display: grid;
+  place-items: center;
+  background: var(--sky-surface);
+  color: var(--ink-secondary);
+  font: 700 28px var(--font-mono);
+}
+
 .gallery-card-title {
   margin: 0;
-  font-family: var(--font-mono);
-  font-size: 15px;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+  font: 700 18px/1.3 var(--font-mono);
+  letter-spacing: -0.45px;
 }
 
 .gallery-card-summary {
@@ -2277,6 +2342,67 @@ a.partner-tile:focus-visible {
 .gallery-card-links {
   gap: 14px;
   margin-top: auto;
+}
+
+.gallery-card .gallery-card-summary {
+  font: 400 16px/1.5 var(--font-sans);
+}
+
+.gallery-card :is(.gallery-card-by, .gallery-card-stack, .gallery-card-links) {
+  font-size: 14px;
+  color: var(--ink-secondary);
+  min-width: 0;
+}
+
+.gallery-card .gallery-card-by {
+  align-items: flex-start;
+  flex-wrap: nowrap;
+}
+
+.gallery-card .gallery-card-links {
+  gap: 22px;
+  margin-top: 0;
+}
+
+.gallery-card .gallery-card-links a:last-child:not(:hover):not(:focus-visible) {
+  color: var(--ink-primary);
+}
+
+@media (max-width: 640px) {
+  .gallery-page {
+    gap: 12px;
+  }
+
+  .gallery-page .sub-header {
+    gap: 0 12px;
+    justify-content: space-between;
+  }
+
+  .gallery-page .auth-bar {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .gallery-page .sub-title {
+    margin: 4px 0;
+  }
+
+  .gallery-page .community-bar {
+    align-items: flex-start;
+  }
+
+  .gallery-page .week-tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+
+  .gallery-page .week-tab {
+    letter-spacing: -0.4px;
+  }
+
+  .gallery-grid {
+    grid-template-columns: 100%;
+  }
 }
 
 .profile-who {
@@ -2522,6 +2648,24 @@ a.partner-tile:focus-visible {
   margin: 0;
 }
 
+.eligibility-review {
+  margin: 4px 0;
+  padding: 8px 12px;
+  background: var(--sky-inset);
+  border-radius: var(--radius-sm);
+  color: var(--ink-secondary);
+  font: 12px/1.6 var(--font-mono);
+}
+
+.eligibility-review .admin-actions {
+  align-items: center;
+  margin: 0;
+}
+
+.eligibility-review button {
+  margin-left: auto;
+}
+
 .admin-row-title {
   display: flex;
   align-items: center;
@@ -2548,6 +2692,110 @@ a.partner-tile:focus-visible {
   gap: 8px;
   margin-top: 4px;
 }
+
+/* Admin > Email and the profile perks list */
+.email-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.email-heading {
+  margin: 0;
+  font: 700 14px var(--font-mono);
+  color: var(--ink-primary);
+}
+
+.email-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--star-gold-dim);
+  border-radius: var(--radius-md);
+  background-color: var(--sky-inset);
+  color: var(--ink-secondary);
+  font: 12px/1.6 var(--font-mono);
+}
+
+.email-banner strong { color: var(--star-gold); }
+.email-banner-live { border-color: var(--terminal-green); }
+.email-banner-live strong { color: var(--terminal-green); }
+
+.email-form { gap: 10px; }
+
+.email-form .field-input:disabled {
+  color: var(--ink-tertiary);
+  cursor: not-allowed;
+}
+
+.email-steps {
+  display: flex;
+  gap: 16px;
+}
+
+.email-create,
+.email-schedule,
+.email-confirm {
+  align-items: center;
+}
+
+.email-schedule { align-items: flex-end; }
+
+.email-select {
+  width: auto;
+  height: 30px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.email-code {
+  padding: 1px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  background-color: var(--sky-inset);
+  color: var(--star-gold);
+  font-family: var(--font-mono);
+  user-select: all;
+}
+
+.email-preview {
+  width: 100%;
+  height: 560px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background-color: var(--sky-void);
+}
+
+.email-log {
+  list-style: none;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background-color: var(--sky-inset);
+  color: var(--ink-secondary);
+  font: 12px/1.7 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.email-queue { overflow-wrap: anywhere; }
+
+.profile-perks {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.profile-perk {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.profile-perk-offer { color: var(--terminal-green); }
 
 @media (max-width: 640px) {
   .admin-row { flex-direction: column; }
@@ -3024,4 +3272,157 @@ a.partner-tile:focus-visible {
   outline: 2px solid var(--star-gold);
   outline-offset: 3px;
   border-radius: var(--radius-sm);
+}
+
+/* Public profiles at /profile/<username>. Same narrow column as the private profile,
+   same project card as the gallery. Links stay plain text: no pills, no boxes. */
+.builder-link {
+  color: var(--ink-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 3px;
+}
+
+.builder-link:hover,
+.builder-link:focus-visible {
+  color: var(--terminal-green);
+  text-decoration-color: currentColor;
+}
+
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.profile-avatar {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--sky-inset);
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.profile-hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.profile-path {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-tertiary);
+}
+
+.profile-links {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  font-family: var(--font-mono);
+  font-size: 14px;
+}
+
+.profile-edit {
+  color: var(--ink-secondary);
+}
+
+.profile-edit:hover,
+.profile-edit:focus-visible {
+  color: var(--terminal-green);
+}
+
+.profile-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.profile-section-title {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-secondary);
+}
+
+.gallery-card-eyebrow {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 14px;
+  color: var(--ink-tertiary);
+}
+
+.profile-settings {
+  max-width: 560px;
+  margin-top: 12px;
+}
+
+/* Fixed domain prefix inside the field so builders see the exact URL they're claiming. */
+.url-field {
+  display: flex;
+  align-items: center;
+  height: 36px;
+  background-color: var(--sky-inset);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  transition: border-color 120ms ease;
+}
+
+.url-field:hover {
+  border-color: var(--border-strong);
+}
+
+.url-field:focus-within {
+  border-color: var(--border-focus);
+}
+
+.url-field-prefix {
+  padding-left: 11px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  user-select: none;
+}
+
+.url-field-input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0 11px 0 0;
+  border: 0;
+  background: none;
+  color: var(--ink-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.url-field-input:focus {
+  outline: none;
+}
+
+@media (max-width: 640px) {
+  .profile-hero {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .profile-avatar {
+    width: 48px;
+    height: 48px;
+  }
+
+  .profile-links a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
 }

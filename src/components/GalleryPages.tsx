@@ -2,6 +2,7 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Check } from "lucide-react";
 import { AuthBar } from "./AuthBar";
+import { ProfileSettings } from "./ProfileSettings";
 import { CommunityBar, CommunityNavLink } from "./Community";
 import { Starfield } from "./Starfield";
 import { PARTNERS } from "../data/partners";
@@ -12,6 +13,7 @@ import {
   listByWeekRef,
   meRef,
   mySubmissionsRef,
+  perksListMineRef,
   upsertMySubmissionRef,
   weekWindowsRef,
   type MySubmission,
@@ -61,17 +63,20 @@ function formatPt(ms: number): string {
 }
 
 interface SubPageProps {
+  wide?: boolean;
   title: string;
+  // Replaces the plain title heading, for pages that lead with more than text.
+  heading?: ReactNode;
   convexConnected: boolean;
   children: ReactNode;
 }
 
-export function SubPage({ title, convexConnected, children }: SubPageProps) {
+export function SubPage({ wide, title, heading, convexConnected, children }: SubPageProps) {
   return (
     <div className="page-shell sub-shell">
       <title>{title + " | Build Break"}</title>
       <Starfield />
-      <main className="page-container sub-page">
+      <main className={"page-container sub-page" + (wide ? " gallery-page" : "")}>
         <header className="sub-header">
           <a href="/" className="footer-link">← Build Break</a>
           <nav className="sub-nav" aria-label="Gallery navigation">
@@ -80,7 +85,7 @@ export function SubPage({ title, convexConnected, children }: SubPageProps) {
           </nav>
           {convexConnected ? <AuthBar /> : null}
         </header>
-        <h1 className="sub-title">{title}</h1>
+        {heading ?? <h1 className="sub-title">{title}</h1>}
         {convexConnected ? (
           children
         ) : (
@@ -102,7 +107,7 @@ export function LoadingLine({ text = "loading..." }: { text?: string }) {
 
 export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
   return (
-    <SubPage title="Gallery" convexConnected={convexConnected}>
+    <SubPage wide title="Gallery" convexConnected={convexConnected}>
       <CommunityBar />
       <GalleryBody />
     </SubPage>
@@ -145,40 +150,85 @@ function GalleryBody() {
       ) : (
         <ul className="gallery-grid">
           {cards.map((card) => (
-            <li key={card.id} className="gallery-card">
-              {card.screenshotUrl ? (
-                <img className="gallery-shot" src={card.screenshotUrl} alt="" loading="lazy" />
-              ) : null}
-              <h2 className="gallery-card-title">{card.title}</h2>
-              <p className="gallery-card-summary">{card.summary}</p>
-              <p className="gallery-card-by">
-                <img
-                  className="auth-avatar"
-                  src={card.builderAvatarUrl ?? "/favicon.svg"}
-                  alt=""
-                  width={18}
-                  height={18}
-                  referrerPolicy="no-referrer"
-                />
-                <span>
-                  {card.builderName}
-                  {card.xHandle ? <> <XLink handle={card.xHandle} /></> : null}
-                  {card.teammateName ? " + " + card.teammateName : ""}
-                  {card.teammate ? <> <XLink handle={card.teammate} /></> : null}
-                </span>
-              </p>
-              {card.stack.length > 0 ? (
-                <p className="gallery-card-stack">Built with {stackNames(card.stack).join(", ")}</p>
-              ) : null}
-              <p className="gallery-card-links">
-                <a href={card.demoUrl} target="_blank" rel="noreferrer">Live app</a>
-                <a href={card.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
-              </p>
-            </li>
+            <ProjectCard
+              key={card.id}
+              project={card}
+              byline={
+                <p className="gallery-card-by">
+                  <img
+                    className="auth-avatar"
+                    src={card.builderAvatarUrl ?? "/favicon.svg"}
+                    alt=""
+                    width={18}
+                    height={18}
+                    referrerPolicy="no-referrer"
+                  />
+                  <span>
+                    {card.builderUsername ? (
+                      <a className="builder-link" href={profilePath(card.builderUsername)}>
+                        {card.builderName}
+                      </a>
+                    ) : (
+                      card.builderName
+                    )}
+                    {card.xHandle ? <> <XLink handle={card.xHandle} /></> : null}
+                    {card.teammateName ? " + " + card.teammateName : ""}
+                    {card.teammate ? <> <XLink handle={card.teammate} /></> : null}
+                  </span>
+                </p>
+              }
+            />
           ))}
         </ul>
       )}
     </>
+  );
+}
+
+export function profilePath(username: string): string {
+  return "/profile/" + encodeURIComponent(username);
+}
+
+interface ProjectCardProject {
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  stack: Array<string>;
+  screenshotUrl: string | null;
+}
+
+interface ProjectCardProps {
+  project: ProjectCardProject;
+  // Small line above the title, such as the week on a profile.
+  eyebrow?: string;
+  // Who built it: the builder on the gallery, the teammate on a profile.
+  byline?: ReactNode;
+}
+
+/** One approved project. Shared by the gallery and public profiles so both stay in step. */
+export function ProjectCard({ project, eyebrow, byline }: ProjectCardProps) {
+  return (
+    <li className="gallery-card">
+      {project.screenshotUrl ? (
+        <img className="gallery-shot" src={project.screenshotUrl} alt="" loading="lazy" />
+      ) : (
+        <span className="gallery-shot gallery-initials" aria-hidden="true">
+          {Array.from(project.title).slice(0, 2).join("").toUpperCase()}
+        </span>
+      )}
+      {eyebrow ? <p className="gallery-card-eyebrow">{eyebrow}</p> : null}
+      <h2 className="gallery-card-title">{project.title}</h2>
+      <p className="gallery-card-summary">{project.summary}</p>
+      {byline}
+      {project.stack.length > 0 ? (
+        <p className="gallery-card-stack">Built with {stackNames(project.stack).join(", ")}</p>
+      ) : null}
+      <p className="gallery-card-links">
+        <a href={project.demoUrl} target="_blank" rel="noreferrer">Live app</a>
+        <a href={project.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
+      </p>
+    </li>
   );
 }
 
@@ -234,6 +284,7 @@ function ProfileBody() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const me = useQuery(meRef, isAuthenticated ? {} : "skip");
   const mine = useQuery(mySubmissionsRef, isAuthenticated ? {} : "skip");
+  const perks = useQuery(perksListMineRef, isAuthenticated ? {} : "skip");
 
   if (isLoading) return <LoadingLine />;
   if (!isAuthenticated) {
@@ -285,6 +336,34 @@ function ProfileBody() {
       <a className="auth-button auth-button-primary profile-submit" href="/submit">
         Submit or edit this week's app
       </a>
+      <ProfileSettings />
+      {perks && perks.length > 0 ? (
+        <section className="profile-perks" aria-label="Participant perks">
+          <h2 className="email-heading">Participant perks</h2>
+          <p className="auth-muted">For Build Break participants. Please don't share the codes.</p>
+          <ul className="profile-weeks">
+            {perks.map((perk) => (
+              <li key={perk.id} className="profile-week profile-perk">
+                <span className="profile-week-label">{perk.partner}</span>
+                <span className="profile-perk-offer">{perk.offer}</span>
+                <span className="auth-muted">{perk.howToClaim}</span>
+                {perk.code ? (
+                  <span className="auth-muted">
+                    Code <code className="email-code">{perk.code}</code>
+                  </span>
+                ) : null}
+                {perk.claimUrl ? (
+                  <span className="profile-week-entry">
+                    <a href={perk.claimUrl} target="_blank" rel="noreferrer">
+                      Claim at {perk.claimUrl.replace(/^https:\/\//, "").replace(/\/$/, "")}
+                    </a>
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </>
   );
 }

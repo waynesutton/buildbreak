@@ -3,7 +3,7 @@ title: "Build Break | December 14 to January 15"
 description: "Build Break is a five-week virtual build event, open to builders everywhere during Shipmas and into the new year. A new prize unlocks every Monday, with over $20,000 in prizes from Convex and our partners."
 canonical: "https://buildbreak.sh/"
 launch: "2026-12-14T09:00:00-08:00"
-updated: "2026-12-20"
+updated: "2026-12-21"
 ---
 
 # Build Break

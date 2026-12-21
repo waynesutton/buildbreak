@@ -1,5 +1,6 @@
 import { mutation, query } from "./_generated/server";
 import { v } from "convex/values";
+import { queueWelcome } from "./email";
 
 // Normalize user supplied X/Twitter handles whether entered as "handle", "@handle", or a profile URL.
 function normalizeHandle(raw: string): string {
@@ -79,6 +80,15 @@ export const submitSignup = mutation({
       createdAt: now,
       updatedAt: now,
     });
+
+    // Someone who already has an account isn't new, so they skip the welcome email.
+    const account = await ctx.db
+      .query("userContacts")
+      .withIndex("by_email", (q) => q.eq("email", email))
+      .first();
+    if (account === null && args.notifyUpdates) {
+      await queueWelcome(ctx, { email, name, source: "signup" });
+    }
 
     return {
       status: "created" as const,

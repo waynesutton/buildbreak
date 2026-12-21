@@ -6,6 +6,17 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Every builder has a public profile at `buildbreak.sh/profile/<username>` with their GitHub, X and LinkedIn links and the projects approved for the gallery. Entries in review or not approved never show. Builders set their profile URL, X handle and LinkedIn on `/profile`, and gallery cards link each builder's name to their profile.
+
+- The public gallery now uses nearly the full screen, with larger previews and project initials when a screenshot is missing.
+
+- Super admins get an Email tab in `/admin`: add and approve participant perks, then send a perks email, a welcome email and weekly prize emails through Resend. Each email needs a test and an approval before it can be sent now or scheduled. Nothing sends until the deployment is set to live.
+- Signed-in builders see approved participant perks on `/profile`.
+- Every email has an unsubscribe link, and bounced or spam-reported addresses are skipped from then on.
+- Every email ends with a "Build Break is brought to you by" grid of partner logos, each linked to the partner. The grid follows the homepage partner list.
+
+- Admins can review automated eligibility flags, retry incomplete checks and check older pending entries by week.
+
 - Admins can filter weekly submissions by status and add, edit or search private rejection reasons.
 
 - The homepage shows $20K+ in prizes beside the Build Break wordmark on desktop and mobile.
@@ -32,6 +43,8 @@ All notable changes to Build Break are documented here.
 - Added Entire’s white logo to the partner list.
 
 ### Changed
+
+- Only super admins can add or remove admins. Other admins still review submissions and pick winners.
 
 - The homepage nav is a filled bar with no outline, brighter Gallery link, a new FAQ link and solid Log in and Sign up buttons. Rules and FAQ is open when the page loads.
 - New homepage intro in larger white text, one sentence per line: open during Shipmas and into the new year, a new prize every Monday, over $18,000 in prizes from Convex and partners. The README, page description, social previews and AI feeds use the same text.

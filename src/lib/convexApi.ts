@@ -162,7 +162,9 @@ export type Me = {
   avatarUrl: string | null;
   githubLogin: string | null;
   provider: "github" | "google";
+  username: string | null;
   isAdmin: boolean;
+  isSuperAdmin: boolean;
 };
 
 export type SubmissionStatus = "pending" | "approved" | "rejected";
@@ -200,6 +202,7 @@ export type GalleryCard = {
   builderName: string;
   builderAvatarUrl: string | null;
   builderGithubLogin: string | null;
+  builderUsername: string | null;
 };
 
 export type WeekWindows = {
@@ -265,6 +268,57 @@ export const deleteMySubmissionRef = makeFunctionReference<
   null
 >("submissions:deleteMySubmission");
 
+// Public profiles at /profile/<username>. Only approved projects come back.
+export type ProfileProject = {
+  id: string;
+  weekId: string;
+  title: string;
+  summary: string;
+  demoUrl: string;
+  repoUrl: string;
+  teammateName: string | null;
+  teammate: string | null;
+  stack: Array<string>;
+  screenshotUrl: string | null;
+};
+
+export type PublicProfile = {
+  username: string;
+  name: string;
+  avatarUrl: string | null;
+  githubLogin: string | null;
+  xHandle: string | null;
+  linkedinUrl: string | null;
+  isMe: boolean;
+  projects: Array<ProfileProject>;
+};
+
+export type MyProfileSettings = {
+  username: string | null;
+  xHandle: string | null;
+  linkedinUrl: string | null;
+  suggestedXHandle: string | null;
+  suggestedLinkedinUrl: string | null;
+};
+
+export const profileByUsernameRef = makeFunctionReference<
+  "query",
+  { username: string },
+  PublicProfile | null
+>("profiles:byUsername");
+
+export const myProfileRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  MyProfileSettings | null
+>("profiles:mine");
+
+export const updateMyProfileRef = makeFunctionReference<
+  "mutation",
+  { username: string; xHandle?: string; linkedinUrl?: string },
+  { status: "saved"; username: string } | { status: "error"; message: string }
+>("profiles:updateMine");
+
 // Admin references. Every function behind these checks the caller is an admin on the server.
 export type AdminUser = {
   id: string;
@@ -293,6 +347,8 @@ export type AdminSubmission = {
   stack: Array<string>;
   screenshotUrl: string | null;
   status: SubmissionStatus;
+  eligibility?: import("../../convex/eligibilityModel").Eligibility;
+  duplicates: string[];
   rejectionReason?: string;
   weeklyWinner: boolean;
   grandWinner: boolean;
@@ -320,6 +376,12 @@ export const adminListSubmissionsRef = makeFunctionReference<
   Array<AdminSubmission>
 >("admin:listSubmissions");
 
+export const adminCheckEligibilityRef = makeFunctionReference<
+  "mutation",
+  { weekId: string; id?: string },
+  null
+>("admin:checkEligibility");
+
 export const adminSetSubmissionStatusRef = makeFunctionReference<
   "mutation",
   { id: string; status: SubmissionStatus; rejectionReason?: string },
@@ -331,3 +393,100 @@ export const adminSetWinnerRef = makeFunctionReference<
   { id: string; kind: "weekly" | "grand"; value: boolean },
   null
 >("admin:setWinner");
+
+// Email and perks references. Every function behind these checks the caller is a super
+// admin on the server, except perksListMineRef, which any signed-in builder can read.
+export type Perk = {
+  id: string;
+  partner: string;
+  offer: string;
+  howToClaim: string;
+  claimUrl: string | null;
+  code: string | null;
+};
+
+export type AdminPerk = Perk & { approved: boolean; updatedAt: number };
+
+export type PerkInput = Omit<Perk, "id"> & { id?: string };
+
+export type CampaignStatus = "draft" | "approved" | "scheduled" | "sending" | "sent";
+
+export type EmailCampaign = {
+  id: string;
+  kind: "perks" | "prize";
+  weekId: string | null;
+  subject: string;
+  body: string;
+  status: CampaignStatus;
+  testedAt: number | null;
+  scheduledFor: number | null;
+  sentAt: number | null;
+  sentCount: number | null;
+  dryRunAt: number | null;
+  dryRunCount: number | null;
+  updatedAt: number;
+};
+
+export type EmailState = {
+  live: boolean;
+  hasApiKey: boolean;
+  hasWebhookSecret: boolean;
+  from: string;
+  replyTo: string | null;
+  welcome: {
+    subject: string;
+    body: string;
+    autoSend: boolean;
+    testedAt: number | null;
+    approvedAt: number | null;
+    queued: number;
+    queue: Array<{ email: string; name: string; source: "account" | "signup"; createdAt: number }>;
+  };
+  campaigns: Array<EmailCampaign>;
+  recent: Array<{ email: string; kind: string; status: string; error: string | null; createdAt: number }>;
+  problems: Array<{ email: string; status: string; error: string | null; updatedAt: number }>;
+  unsubscribed: number;
+};
+
+type NoArgs = Record<string, never>;
+const emailMutation = <Args extends Record<string, unknown>>(name: string) =>
+  makeFunctionReference<"mutation", Args, null>("email:" + name);
+
+export const perksListMineRef = makeFunctionReference<"query", NoArgs, Array<Perk>>("perks:listMine");
+export const perksListRef = makeFunctionReference<"query", NoArgs, Array<AdminPerk>>("perks:list");
+export const perksSaveRef = makeFunctionReference<"mutation", PerkInput, null>("perks:save");
+export const perksSetApprovedRef = makeFunctionReference<
+  "mutation",
+  { id: string; approved: boolean },
+  null
+>("perks:setApproved");
+export const perksRemoveRef = makeFunctionReference<"mutation", { id: string }, null>("perks:remove");
+
+export const emailStateRef = makeFunctionReference<"query", NoArgs, EmailState>("email:state");
+export const emailRecipientEstimateRef = makeFunctionReference<
+  "query",
+  NoArgs,
+  { count: number; capped: boolean }
+>("email:recipientEstimate");
+export const emailPreviewRef = makeFunctionReference<
+  "query",
+  { id?: string },
+  { subject: string; html: string; text: string } | null
+>("email:preview");
+export const emailCreateCampaignRef = makeFunctionReference<
+  "mutation",
+  { kind: "perks" | "prize"; weekId?: string },
+  string
+>("email:createCampaign");
+export const emailUpdateCampaignRef = emailMutation<{ id: string; subject: string; body: string }>("updateCampaign");
+export const emailDeleteCampaignRef = emailMutation<{ id: string }>("deleteCampaign");
+export const emailSendTestRef = emailMutation<{ id?: string }>("sendTest");
+export const emailApproveCampaignRef = emailMutation<{ id: string }>("approveCampaign");
+export const emailSendCampaignNowRef = emailMutation<{ id: string }>("sendCampaignNow");
+export const emailScheduleCampaignRef = emailMutation<{ id: string; sendAt: number }>("scheduleCampaign");
+export const emailCancelScheduleRef = emailMutation<{ id: string }>("cancelSchedule");
+export const emailResumeCampaignRef = emailMutation<{ id: string }>("resumeCampaign");
+export const emailUpdateWelcomeRef = emailMutation<{ subject: string; body: string }>("updateWelcome");
+export const emailApproveWelcomeRef = emailMutation<NoArgs>("approveWelcome");
+export const emailSetWelcomeAutoSendRef = emailMutation<{ on: boolean }>("setWelcomeAutoSend");
+export const emailSendQueuedWelcomesRef = emailMutation<NoArgs>("sendQueuedWelcomes");

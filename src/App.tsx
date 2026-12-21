@@ -6,6 +6,7 @@ import { CommunityNavLink } from "./components/Community";
 import { Countdown } from "./components/Countdown";
 import { FaqPage, FaqToggle } from "./components/FaqPage";
 import { PartnerDocs } from "./components/PartnerDocs";
+import { PublicProfilePage } from "./components/ProfilePages";
 import { GalleryPage, ProfilePage, SubmitPage } from "./components/GalleryPages";
 import { Judges } from "./components/Judges";
 import { PartnerLogos } from "./components/PartnerLogos";
@@ -42,6 +43,23 @@ export function App({ convexConnected }: AppProps) {
       <>
         <PageTracker convexConnected={convexConnected} path={path} />
         <StatsPage convexConnected={convexConnected} />
+      </>
+    );
+  }
+
+  // /profile is the signed-in builder's own page; /profile/<username> is public.
+  const profileMatch = /^\/profile\/([^/]+)$/.exec(path);
+  if (profileMatch) {
+    let username = profileMatch[1];
+    try {
+      username = decodeURIComponent(username);
+    } catch {
+      // A malformed escape falls through to the not-found state.
+    }
+    return (
+      <>
+        <PageTracker convexConnected={convexConnected} path={path} />
+        <PublicProfilePage username={username} convexConnected={convexConnected} />
       </>
     );
   }
