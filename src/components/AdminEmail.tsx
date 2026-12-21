@@ -5,9 +5,10 @@ import { ConvexError } from "convex/values";
 import { LoadingLine, weekLabel } from "./GalleryPages";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
+  emailApproveBackfillRef,
   emailApproveCampaignRef,
   emailApproveWelcomeRef,
-  emailBackfillWelcomeAccountsRef,
+  emailArchiveBackfillRef,
   emailCancelScheduleRef,
   emailCreateCampaignRef,
   emailDeleteCampaignRef,
@@ -15,11 +16,13 @@ import {
   emailRecipientEstimateRef,
   emailResumeCampaignRef,
   emailScheduleCampaignRef,
+  emailSendBackfillNowRef,
   emailSendCampaignNowRef,
   emailSendQueuedWelcomesRef,
   emailSendTestRef,
   emailSetWelcomeAutoSendRef,
   emailStateRef,
+  emailUpdateBackfillRef,
   emailUpdateCampaignRef,
   emailUpdateCampaignWinnersRef,
   emailUpdateWelcomeRef,
@@ -116,10 +119,19 @@ export function AdminEmail() {
 
       <Section
         title="Welcome email"
-        note="Auto-sends to new signups going forward, with a one-time backfill option for earlier accounts that have not received it yet."
+        note="Only for people who join from now on. Nobody who was already signed up gets it."
       >
         <Welcome state={state} />
       </Section>
+
+      {!state.backfill.archived ? (
+        <Section
+          title="Welcome backfill email"
+          note="One-time email for earlier accounts that have not received the welcome email yet. Pre-filled from your welcome email so you can customize it without touching auto-send."
+        >
+          <WelcomeBackfill state={state} />
+        </Section>
+      ) : null}
 
       <Section title="Delivery">
         <Delivery state={state} />
@@ -361,8 +373,8 @@ function CopyEditor({ subject, body, locked, onSave }: {
   );
 }
 
-function Preview({ id }: { id?: string }) {
-  const preview = useQuery(emailPreviewRef, id ? { id } : {});
+function Preview({ id, mode }: { id?: string; mode?: "welcome" | "backfill" }) {
+  const preview = useQuery(emailPreviewRef, id ? { id } : mode ? { mode } : {});
   if (preview === undefined) return <LoadingLine />;
   if (preview === null) return null;
   // sandbox="" blocks scripts and navigation, so the preview can only be looked at.
@@ -697,15 +709,12 @@ function Welcome({ state }: { state: EmailState }) {
   const approve = useMutation(emailApproveWelcomeRef);
   const setAuto = useMutation(emailSetWelcomeAutoSendRef);
   const sendQueued = useMutation(emailSendQueuedWelcomesRef);
-  const backfill = useMutation(emailBackfillWelcomeAccountsRef);
   const { run, error, busy } = useRun();
   const [showPreview, setShowPreview] = useState(false);
   const [showSent, setShowSent] = useState(false);
   const [confirming, setConfirming] = useState(false);
-  const [confirmingBackfill, setConfirmingBackfill] = useState(false);
   const approved = welcome.approvedAt !== null;
   const queued = welcome.queued === 500 ? "500+ people" : people(welcome.queued);
-  const backfillLabel = `${welcome.backfillCount} earlier ${welcome.backfillCount === 1 ? "account" : "accounts"}`;
 
   return (
     <div className="admin-row">
@@ -813,33 +822,122 @@ function Welcome({ state }: { state: EmailState }) {
           </div>
         ) : null}
 
-        {welcome.backfillCount > 0 ? (
-          <div className="admin-actions email-confirm">
+        {showPreview ? <Preview /> : null}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// One-time welcome backfill email
+// ---------------------------------------------------------------------------
+
+function WelcomeBackfill({ state }: { state: EmailState }) {
+  const { backfill } = state;
+  const update = useMutation(emailUpdateBackfillRef);
+  const sendTest = useMutation(emailSendTestRef);
+  const approve = useMutation(emailApproveBackfillRef);
+  const sendNow = useMutation(emailSendBackfillNowRef);
+  const archive = useMutation(emailArchiveBackfillRef);
+  const { run, error, busy } = useRun();
+  const [showPreview, setShowPreview] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+
+  const sent = backfill.sentAt !== null;
+  const approved = backfill.approvedAt !== null;
+  const target = `${backfill.eligibleCount} earlier ${backfill.eligibleCount === 1 ? "account" : "accounts"}`;
+
+  return (
+    <div className="admin-row">
+      <div className="admin-row-main email-form">
+        <CopyEditor
+          key={backfill.subject + backfill.body}
+          subject={backfill.subject}
+          body={backfill.body}
+          locked={sent}
+          onSave={(subject, body) => run(() => update({ subject, body }))}
+        />
+        <p className="auth-muted">Every approved perk is added under the message automatically.</p>
+        {!sent ? <Steps tested={backfill.testedAt !== null} approved={approved} /> : null}
+        {sent && backfill.sentAt !== null ? (
+          <p className="auth-muted">
+            Sent to {people(backfill.sentCount ?? 0)} on {formatDate(backfill.sentAt)}. Every recipient is tracked in the welcome log so nobody is emailed twice.
+          </p>
+        ) : (
+          <p className="auth-muted">
+            {backfill.eligibleCount === 0
+              ? "Every verified account has already received the welcome email."
+              : `One-time send to ${target} that have not received the welcome email yet. Queued in batches of 40 and tracked so nobody is emailed twice.`}
+          </p>
+        )}
+        {error ? <p className="form-error" role="alert">{error}</p> : null}
+
+        <div className="admin-actions">
+          <button type="button" className="auth-button" onClick={() => setShowPreview(!showPreview)}>
+            {showPreview ? "Hide preview" : "Preview"}
+          </button>
+          {!sent ? (
+            <button
+              type="button"
+              className="auth-button"
+              disabled={busy}
+              onClick={() => void run(() => sendTest({ mode: "backfill" }))}
+            >
+              {backfill.testedAt === null ? "Send test to me" : "Send test again"}
+            </button>
+          ) : null}
+          {!sent && !approved ? (
+            <button
+              type="button"
+              className="auth-button auth-button-primary"
+              disabled={busy || backfill.testedAt === null}
+              onClick={() => void run(() => approve({}))}
+            >
+              Approve
+            </button>
+          ) : null}
+          {!sent && approved && backfill.eligibleCount > 0 && !confirming ? (
+            <button
+              type="button"
+              className="auth-button auth-button-primary"
+              disabled={busy}
+              onClick={() => setConfirming(true)}
+            >
+              Send one-time backfill to {target}
+            </button>
+          ) : null}
+          {sent ? (
+            <button
+              type="button"
+              className="auth-button"
+              disabled={busy}
+              onClick={() => void run(() => archive({}))}
+            >
+              Archive
+            </button>
+          ) : null}
+        </div>
+
+        {!sent && approved && confirming ? (
+          <div className="admin-actions email-confirm" role="group" aria-label="Confirm backfill send">
             <span className="auth-muted">
-              One-time backfill: {backfillLabel} created before email went live have not received the welcome email yet. Queued in batches of 40 and tracked so nobody is emailed twice.
+              {state.live
+                ? `Send "${backfill.subject}" to ${target} now? This can't be undone.`
+                : `Dry run: count ${target}. Nothing is sent.`}
             </span>
-            {approved ? (
-              confirmingBackfill ? (
-                <>
-                  <button
-                    type="button"
-                    className="auth-button auth-button-primary"
-                    disabled={busy}
-                    onClick={() => void run(() => backfill({})).then(() => setConfirmingBackfill(false))}
-                  >
-                    {state.live ? `Yes, send welcome email to ${backfillLabel}` : "Run dry run"}
-                  </button>
-                  <button type="button" className="auth-button" onClick={() => setConfirmingBackfill(false)}>Not yet</button>
-                </>
-              ) : (
-                <button type="button" className="auth-button" disabled={busy} onClick={() => setConfirmingBackfill(true)}>
-                  Send one-time backfill to {backfillLabel}
-                </button>
-              )
-            ) : null}
+            <button
+              type="button"
+              className="auth-button auth-button-primary"
+              disabled={busy}
+              onClick={() => void run(() => sendNow({})).then(() => setConfirming(false))}
+            >
+              {state.live ? `Yes, send to ${target}` : "Run dry run"}
+            </button>
+            <button type="button" className="auth-button" onClick={() => setConfirming(false)}>Not yet</button>
           </div>
         ) : null}
-        {showPreview ? <Preview /> : null}
+
+        {showPreview ? <Preview mode="backfill" /> : null}
       </div>
     </div>
   );

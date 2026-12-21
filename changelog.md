@@ -6,6 +6,9 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Super admins get a separate one-time Welcome backfill email card in `/admin` under Email, pre-filled from the welcome email so it can be customized, tested, approved, sent manually in batches of 40, tracked per recipient, and archived after send without pausing welcome auto-send.
+- Weekly prize emails can optionally include picked weekly or grand prize winners with links to `/gallery?week=...`, their live app, and GitHub, and `/gallery` opens straight to `?week=` links.
+
 - Every builder has a public profile at `buildbreak.sh/profile/<username>` with their GitHub, X and LinkedIn links and the projects approved for the gallery. Entries in review or not approved never show. Builders set their profile URL, X handle and LinkedIn on `/profile`, and gallery cards link each builder's name to their profile.
 
 - The public gallery now uses nearly the full screen, with larger previews and project initials when a screenshot is missing.
@@ -41,6 +44,10 @@ All notable changes to Build Break are documented here.
 - Combined the design guide and component canvas at `/brand`. The guide appears above the event artwork, wordmark, icons and interactive samples. Old `/design` links still work. Removed the standalone HTML canvas.
 - Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
+
+### Fixed
+
+- Editing an existing participant perk in Admin > Email now saves cleanly instead of failing validation on extra metadata fields.
 
 ### Changed
 

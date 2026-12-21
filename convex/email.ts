@@ -63,7 +63,18 @@ function cleanCopy(subject: string, body: string) {
 
 type Settings = Pick<
   Doc<"emailSettings">,
-  "welcomeSubject" | "welcomeBody" | "welcomeAutoSend" | "welcomeTestedAt" | "welcomeApprovedAt"
+  | "welcomeSubject"
+  | "welcomeBody"
+  | "welcomeAutoSend"
+  | "welcomeTestedAt"
+  | "welcomeApprovedAt"
+  | "backfillSubject"
+  | "backfillBody"
+  | "backfillTestedAt"
+  | "backfillApprovedAt"
+  | "backfillSentAt"
+  | "backfillSentCount"
+  | "backfillArchived"
 >;
 
 async function settingsRow(ctx: QueryCtx | MutationCtx) {
@@ -302,6 +313,9 @@ async function pauseWelcome(ctx: MutationCtx) {
     welcomeAutoSend: false,
     welcomeTestedAt: undefined,
     welcomeApprovedAt: undefined,
+    ...(row.backfillSentAt === undefined
+      ? { backfillTestedAt: undefined, backfillApprovedAt: undefined }
+      : {}),
   });
 }
 
@@ -439,59 +453,142 @@ export const sendQueuedWelcomes = mutation({
 });
 
 /**
- * One-time backfill for verified accounts created before welcome emails were live.
- * Inserts missing accounts into welcomeQueue (deduped by email) and kicks off
- * sendWelcomeBatch, so every recipient is tracked in welcomeQueue and emailed at most once.
+ * Separate one-time backfill email for verified accounts created before welcome emails
+ * went live. Uses the current welcome email as its starting template so Wayne can
+ * customize the copy without touching or pausing the live welcome auto-send.
  */
-export const backfillWelcomeAccounts = mutation({
+export const updateBackfill = mutation({
+  args: { subject: v.string(), body: v.string() },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await requireSuperAdmin(ctx);
+    const settings = await getSettings(ctx);
+    if (settings.backfillSentAt !== undefined) throw fail("The one-time backfill email has already been sent.");
+    const copy = cleanCopy(args.subject, args.body);
+    await patchSettings(ctx, {
+      backfillSubject: copy.subject,
+      backfillBody: copy.body,
+      backfillTestedAt: undefined,
+      backfillApprovedAt: undefined,
+    });
+    return null;
+  },
+});
+
+export const approveBackfill = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
     await requireSuperAdmin(ctx);
     const settings = await getSettings(ctx);
-    if (settings.welcomeApprovedAt === undefined) throw fail("Approve the welcome email first.");
-    requireKeyIfLive();
-    await ctx.scheduler.runAfter(0, internal.email.backfillWelcomeBatch, { cursor: null });
+    if (settings.backfillSentAt !== undefined) throw fail("The one-time backfill email has already been sent.");
+    if (settings.backfillTestedAt === undefined) throw fail("Send yourself a test first.");
+    await patchSettings(ctx, { backfillApprovedAt: Date.now() });
     return null;
   },
 });
 
-export const backfillWelcomeBatch = internalMutation({
-  args: { cursor: v.union(v.string(), v.null()) },
+export const sendBackfillNow = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await requireSuperAdmin(ctx);
+    const settings = await getSettings(ctx);
+    if (settings.backfillSentAt !== undefined) throw fail("The one-time backfill email has already been sent.");
+    if (settings.backfillApprovedAt === undefined) throw fail("Approve the backfill email before sending it.");
+    requireKeyIfLive();
+    const subject = settings.backfillSubject ?? settings.welcomeSubject;
+    const body = settings.backfillBody ?? settings.welcomeBody;
+    if (isLive()) {
+      await patchSettings(ctx, {
+        backfillSubject: subject,
+        backfillBody: body,
+        backfillSentAt: Date.now(),
+        backfillSentCount: 0,
+      });
+    }
+    await ctx.scheduler.runAfter(0, internal.email.sendBackfillBatch, {
+      cursor: null,
+      subject,
+      body,
+    });
+    return null;
+  },
+});
+
+export const archiveBackfill = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await requireSuperAdmin(ctx);
+    const settings = await getSettings(ctx);
+    if (settings.backfillSentAt === undefined) throw fail("Send the backfill email before archiving it.");
+    await patchSettings(ctx, { backfillArchived: true });
+    return null;
+  },
+});
+
+export const sendBackfillBatch = internalMutation({
+  args: {
+    cursor: v.union(v.string(), v.null()),
+    subject: v.string(),
+    body: v.string(),
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const settings = await getSettings(ctx);
-    if (settings.welcomeApprovedAt === undefined) return null;
+    const live = isLive();
+    const perks = await approvedPerks(ctx);
     const page = await ctx.db
       .query("userContacts")
       .paginate({ numItems: BATCH, cursor: args.cursor });
     const now = Date.now();
+    let count = 0;
+    const seen = new Set<string>();
     for (const contact of page.page) {
       if (!contact.emailVerified) continue;
       const email = contact.email.trim().toLowerCase();
-      if (!email) continue;
+      if (!email || seen.has(email)) continue;
+      seen.add(email);
       const existing = await ctx.db
         .query("welcomeQueue")
         .withIndex("by_email", (q) => q.eq("email", email))
         .first();
       if (existing !== null) continue;
       if (await isSuppressed(ctx, email)) continue;
-      const user = await ctx.db.get("users", contact.userId);
-      await ctx.db.insert("welcomeQueue", {
+      await deliver(ctx, {
         email,
-        name: (user?.name ?? "").slice(0, 120),
-        source: "account",
-        status: "queued",
-        createdAt: now,
+        kind: "welcome",
+        logKind: "welcome",
+        subject: args.subject,
+        body: args.body,
+        perks,
+      });
+      if (live) {
+        const user = await ctx.db.get("users", contact.userId);
+        await ctx.db.insert("welcomeQueue", {
+          email,
+          name: (user?.name ?? "").slice(0, 120),
+          source: "account",
+          status: "sent",
+          createdAt: now,
+          sentAt: now,
+        });
+      }
+      count += 1;
+    }
+    if (live && count > 0) {
+      const settings = await getSettings(ctx);
+      await patchSettings(ctx, {
+        backfillSentCount: (settings.backfillSentCount ?? 0) + count,
       });
     }
     if (!page.isDone) {
-      await ctx.scheduler.runAfter(0, internal.email.backfillWelcomeBatch, {
+      await ctx.scheduler.runAfter(0, internal.email.sendBackfillBatch, {
         cursor: page.continueCursor,
+        subject: args.subject,
+        body: args.body,
       });
-      return null;
     }
-    await ctx.scheduler.runAfter(0, internal.email.sendWelcomeBatch, {});
     return null;
   },
 });
@@ -606,7 +703,10 @@ export const deleteCampaign = mutation({
 
 /** Sends the current copy to the signed-in super admin only. */
 export const sendTest = mutation({
-  args: { id: v.optional(v.id("emailCampaigns")) },
+  args: {
+    id: v.optional(v.id("emailCampaigns")),
+    mode: v.optional(v.union(v.literal("welcome"), v.literal("backfill"))),
+  },
   returns: v.null(),
   handler: async (ctx, args) => {
     const email = await requireSuperAdmin(ctx);
@@ -614,6 +714,21 @@ export const sendTest = mutation({
     const perks = await approvedPerks(ctx);
     if (args.id === undefined) {
       const settings = await getSettings(ctx);
+      if (args.mode === "backfill") {
+        if (settings.backfillSentAt !== undefined) throw fail("The one-time backfill email has already been sent.");
+        const subject = settings.backfillSubject ?? settings.welcomeSubject;
+        const body = settings.backfillBody ?? settings.welcomeBody;
+        await deliver(ctx, {
+          email,
+          kind: "welcome",
+          logKind: "test",
+          subject: "[Test] " + subject,
+          body,
+          perks,
+        });
+        await patchSettings(ctx, { backfillTestedAt: Date.now() });
+        return null;
+      }
       await deliver(ctx, {
         email,
         kind: "welcome",
@@ -955,7 +1070,6 @@ export const state = query({
       approvedAt: vNullableNumber,
       queued: v.number(),
       sentCount: v.number(),
-      backfillCount: v.number(),
       queue: v.array(
         v.object({
           email: v.string(),
@@ -970,6 +1084,16 @@ export const state = query({
           sentAt: v.number(),
         }),
       ),
+    }),
+    backfill: v.object({
+      subject: v.string(),
+      body: v.string(),
+      testedAt: vNullableNumber,
+      approvedAt: vNullableNumber,
+      sentAt: vNullableNumber,
+      sentCount: vNullableNumber,
+      archived: v.boolean(),
+      eligibleCount: v.number(),
     }),
     campaigns: v.array(
       v.object({
@@ -1085,11 +1209,20 @@ export const state = query({
         approvedAt: settings.welcomeApprovedAt ?? null,
         queued: queue.length,
         sentCount: sentRows.length,
-        backfillCount: backfillEmails.size,
         queue: queue.slice(0, 50).map(({ email, name, source, createdAt }) => ({
           email, name, source, createdAt,
         })),
         recentSent,
+      },
+      backfill: {
+        subject: settings.backfillSubject ?? settings.welcomeSubject,
+        body: settings.backfillBody ?? settings.welcomeBody,
+        testedAt: settings.backfillTestedAt ?? null,
+        approvedAt: settings.backfillApprovedAt ?? null,
+        sentAt: settings.backfillSentAt ?? null,
+        sentCount: settings.backfillSentCount ?? null,
+        archived: settings.backfillArchived ?? false,
+        eligibleCount: backfillEmails.size,
       },
       campaigns: campaigns.map((c) => ({
         id: c._id,
@@ -1151,16 +1284,25 @@ export const recipientEstimate = query({
 
 /** The exact HTML a recipient would get, for the preview pane. */
 export const preview = query({
-  args: { id: v.optional(v.id("emailCampaigns")) },
+  args: {
+    id: v.optional(v.id("emailCampaigns")),
+    mode: v.optional(v.union(v.literal("welcome"), v.literal("backfill"))),
+  },
   returns: v.union(v.null(), v.object({ subject: v.string(), html: v.string(), text: v.string() })),
   handler: async (ctx, args) => {
     await requireSuperAdmin(ctx);
     const perks = await approvedPerks(ctx);
     if (args.id === undefined) {
       const settings = await getSettings(ctx);
+      const subject = args.mode === "backfill"
+        ? (settings.backfillSubject ?? settings.welcomeSubject)
+        : settings.welcomeSubject;
+      const body = args.mode === "backfill"
+        ? (settings.backfillBody ?? settings.welcomeBody)
+        : settings.welcomeBody;
       return {
-        subject: settings.welcomeSubject,
-        ...render("welcome", settings.welcomeSubject, settings.welcomeBody, perks, "preview"),
+        subject,
+        ...render("welcome", subject, body, perks, "preview"),
       };
     }
     const campaign = await ctx.db.get("emailCampaigns", args.id);

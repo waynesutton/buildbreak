@@ -70,8 +70,8 @@
 - `profiles.ts` public `byUsername` profile with approved projects only, `mine` and `updateMine` for profile URL, X and LinkedIn, `assignUsername` and the one-time `backfillUsernames`
 - `superAdmin.ts` `SUPER_ADMIN_EMAILS` check against the verified sign-in email, used by email, perks and admin role functions
 - `perks.ts` super admin perk editor (`list`, `save`, `setApproved`, `remove`) and `listMine` for signed-in profiles
-- `email.ts` Resend client, dry-run gate, campaigns (test, approve, send, schedule, cancel, resume), welcome queue, delivery events, unsubscribes and the Admin > Email queries
-- `emailTemplates.ts` pure HTML and text rendering for the perks, welcome and weekly prize emails, plus their starting copy, and the partner logo grid under the Submit your app button built from `src/data/site-content.json`
+- `email.ts` Resend client, dry-run gate, campaigns (test, approve, send, schedule, cancel, resume, optional winner spotlights), welcome queue and recipient tracking, separate one-time archivable welcome backfill email, delivery events, unsubscribes and the Admin > Email queries
+- `emailTemplates.ts` pure HTML and text rendering for the perks, welcome and weekly prize emails (including optional winner spotlight cards), plus their starting copy, and the partner logo grid under the Submit your app button built from `src/data/site-content.json`
 - `eligibility.ts` schedules checks, discards stale results and finds duplicate links
 - `eligibilityModel.ts` private submission report validators
 - `scan.ts` checks public demos and GitHub repositories for eligibility signals
@@ -123,7 +123,7 @@
 - `GalleryPages.tsx` responsive public `/gallery` grid with project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
-- `AdminEmail.tsx` super admin Email tab: perks editor, campaign cards with preview, test, approve, send and schedule, welcome email and delivery log
+- `AdminEmail.tsx` super admin Email tab: perks editor, campaign cards with optional winner spotlight checkboxes, preview, test, approve, send and schedule, welcome email with sent-recipient tracking, separate one-time archivable welcome backfill card, and delivery log
 - `AdminPage.tsx` admin-only `/admin` weekly status and eligibility filters, rejection reason search and editing, winner picks and judge access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples

@@ -109,6 +109,14 @@ export default defineSchema({
     welcomeAutoSend: v.boolean(),
     welcomeTestedAt: v.optional(v.number()),
     welcomeApprovedAt: v.optional(v.number()),
+    // Separate one-time backfill email for earlier accounts, seeded from welcome copy.
+    backfillSubject: v.optional(v.string()),
+    backfillBody: v.optional(v.string()),
+    backfillTestedAt: v.optional(v.number()),
+    backfillApprovedAt: v.optional(v.number()),
+    backfillSentAt: v.optional(v.number()),
+    backfillSentCount: v.optional(v.number()),
+    backfillArchived: v.optional(v.boolean()),
   }).index("by_key", ["key"]),
 
   // One row per email blast. Prize copy is typed in the admin and stored here, so an

@@ -451,9 +451,18 @@ export type EmailState = {
     approvedAt: number | null;
     queued: number;
     sentCount: number;
-    backfillCount: number;
     queue: Array<{ email: string; name: string; source: "account" | "signup"; createdAt: number }>;
     recentSent: Array<{ email: string; sentAt: number }>;
+  };
+  backfill: {
+    subject: string;
+    body: string;
+    testedAt: number | null;
+    approvedAt: number | null;
+    sentAt: number | null;
+    sentCount: number | null;
+    archived: boolean;
+    eligibleCount: number;
   };
   campaigns: Array<EmailCampaign>;
   availableWinners: Array<EmailWinnerOption>;
@@ -484,7 +493,7 @@ export const emailRecipientEstimateRef = makeFunctionReference<
 >("email:recipientEstimate");
 export const emailPreviewRef = makeFunctionReference<
   "query",
-  { id?: string },
+  { id?: string; mode?: "welcome" | "backfill" },
   { subject: string; html: string; text: string } | null
 >("email:preview");
 export const emailCreateCampaignRef = makeFunctionReference<
@@ -498,7 +507,7 @@ export const emailUpdateCampaignWinnersRef = emailMutation<{
   winnerSubmissionIds: Array<string>;
 }>("updateCampaignWinners");
 export const emailDeleteCampaignRef = emailMutation<{ id: string }>("deleteCampaign");
-export const emailSendTestRef = emailMutation<{ id?: string }>("sendTest");
+export const emailSendTestRef = emailMutation<{ id?: string; mode?: "welcome" | "backfill" }>("sendTest");
 export const emailApproveCampaignRef = emailMutation<{ id: string }>("approveCampaign");
 export const emailSendCampaignNowRef = emailMutation<{ id: string }>("sendCampaignNow");
 export const emailScheduleCampaignRef = emailMutation<{ id: string; sendAt: number }>("scheduleCampaign");
@@ -508,4 +517,7 @@ export const emailUpdateWelcomeRef = emailMutation<{ subject: string; body: stri
 export const emailApproveWelcomeRef = emailMutation<NoArgs>("approveWelcome");
 export const emailSetWelcomeAutoSendRef = emailMutation<{ on: boolean }>("setWelcomeAutoSend");
 export const emailSendQueuedWelcomesRef = emailMutation<NoArgs>("sendQueuedWelcomes");
-export const emailBackfillWelcomeAccountsRef = emailMutation<NoArgs>("backfillWelcomeAccounts");
+export const emailUpdateBackfillRef = emailMutation<{ subject: string; body: string }>("updateBackfill");
+export const emailApproveBackfillRef = emailMutation<NoArgs>("approveBackfill");
+export const emailSendBackfillNowRef = emailMutation<NoArgs>("sendBackfillNow");
+export const emailArchiveBackfillRef = emailMutation<NoArgs>("archiveBackfill");
