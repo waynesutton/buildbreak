@@ -7,6 +7,7 @@ import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
   emailApproveCampaignRef,
   emailApproveWelcomeRef,
+  emailBackfillWelcomeAccountsRef,
   emailCancelScheduleRef,
   emailCreateCampaignRef,
   emailDeleteCampaignRef,
@@ -115,7 +116,7 @@ export function AdminEmail() {
 
       <Section
         title="Welcome email"
-        note="Only for people who join from now on. Nobody who was already signed up gets it."
+        note="Auto-sends to new signups going forward, with a one-time backfill option for earlier accounts that have not received it yet."
       >
         <Welcome state={state} />
       </Section>
@@ -696,11 +697,15 @@ function Welcome({ state }: { state: EmailState }) {
   const approve = useMutation(emailApproveWelcomeRef);
   const setAuto = useMutation(emailSetWelcomeAutoSendRef);
   const sendQueued = useMutation(emailSendQueuedWelcomesRef);
+  const backfill = useMutation(emailBackfillWelcomeAccountsRef);
   const { run, error, busy } = useRun();
   const [showPreview, setShowPreview] = useState(false);
+  const [showSent, setShowSent] = useState(false);
   const [confirming, setConfirming] = useState(false);
+  const [confirmingBackfill, setConfirmingBackfill] = useState(false);
   const approved = welcome.approvedAt !== null;
   const queued = welcome.queued === 500 ? "500+ people" : people(welcome.queued);
+  const backfillLabel = `${welcome.backfillCount} earlier ${welcome.backfillCount === 1 ? "account" : "accounts"}`;
 
   return (
     <div className="admin-row">
@@ -756,9 +761,29 @@ function Welcome({ state }: { state: EmailState }) {
         </p>
 
         <p className="auth-muted">
+          Received welcome email: {people(welcome.sentCount)}.{" "}
+          {welcome.recentSent.length > 0 ? (
+            <button
+              type="button"
+              className="auth-button"
+              style={{ marginLeft: "6px" }}
+              onClick={() => setShowSent(!showSent)}
+            >
+              {showSent ? "Hide sent list" : "Show recent sent"}
+            </button>
+          ) : null}
+        </p>
+        {showSent && welcome.recentSent.length > 0 ? (
+          <p className="auth-muted email-queue">
+            {welcome.recentSent.map((row) => `${row.email} (${formatDate(row.sentAt)})`).join(" · ")}
+            {welcome.sentCount > welcome.recentSent.length ? " · …" : ""}
+          </p>
+        ) : null}
+
+        <p className="auth-muted">
           {welcome.queued === 0
-            ? "Nobody is waiting for a welcome email."
-            : `${queued} joined since this shipped and ${welcome.queued === 1 ? "is" : "are"} waiting for a welcome email.`}
+            ? "Nobody is waiting in the welcome queue."
+            : `${queued} waiting in the welcome queue.`}
         </p>
         {welcome.queue.length > 0 ? (
           <p className="auth-muted email-queue">
@@ -785,6 +810,33 @@ function Welcome({ state }: { state: EmailState }) {
                 Send welcome email to {queued}
               </button>
             )}
+          </div>
+        ) : null}
+
+        {welcome.backfillCount > 0 ? (
+          <div className="admin-actions email-confirm">
+            <span className="auth-muted">
+              One-time backfill: {backfillLabel} created before email went live have not received the welcome email yet. Queued in batches of 40 and tracked so nobody is emailed twice.
+            </span>
+            {approved ? (
+              confirmingBackfill ? (
+                <>
+                  <button
+                    type="button"
+                    className="auth-button auth-button-primary"
+                    disabled={busy}
+                    onClick={() => void run(() => backfill({})).then(() => setConfirmingBackfill(false))}
+                  >
+                    {state.live ? `Yes, send welcome email to ${backfillLabel}` : "Run dry run"}
+                  </button>
+                  <button type="button" className="auth-button" onClick={() => setConfirmingBackfill(false)}>Not yet</button>
+                </>
+              ) : (
+                <button type="button" className="auth-button" disabled={busy} onClick={() => setConfirmingBackfill(true)}>
+                  Send one-time backfill to {backfillLabel}
+                </button>
+              )
+            ) : null}
           </div>
         ) : null}
         {showPreview ? <Preview /> : null}

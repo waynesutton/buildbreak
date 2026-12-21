@@ -450,7 +450,10 @@ export type EmailState = {
     testedAt: number | null;
     approvedAt: number | null;
     queued: number;
+    sentCount: number;
+    backfillCount: number;
     queue: Array<{ email: string; name: string; source: "account" | "signup"; createdAt: number }>;
+    recentSent: Array<{ email: string; sentAt: number }>;
   };
   campaigns: Array<EmailCampaign>;
   availableWinners: Array<EmailWinnerOption>;
@@ -505,3 +508,4 @@ export const emailUpdateWelcomeRef = emailMutation<{ subject: string; body: stri
 export const emailApproveWelcomeRef = emailMutation<NoArgs>("approveWelcome");
 export const emailSetWelcomeAutoSendRef = emailMutation<{ on: boolean }>("setWelcomeAutoSend");
 export const emailSendQueuedWelcomesRef = emailMutation<NoArgs>("sendQueuedWelcomes");
+export const emailBackfillWelcomeAccountsRef = emailMutation<NoArgs>("backfillWelcomeAccounts");

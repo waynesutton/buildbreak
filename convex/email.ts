@@ -438,6 +438,64 @@ export const sendQueuedWelcomes = mutation({
   },
 });
 
+/**
+ * One-time backfill for verified accounts created before welcome emails were live.
+ * Inserts missing accounts into welcomeQueue (deduped by email) and kicks off
+ * sendWelcomeBatch, so every recipient is tracked in welcomeQueue and emailed at most once.
+ */
+export const backfillWelcomeAccounts = mutation({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await requireSuperAdmin(ctx);
+    const settings = await getSettings(ctx);
+    if (settings.welcomeApprovedAt === undefined) throw fail("Approve the welcome email first.");
+    requireKeyIfLive();
+    await ctx.scheduler.runAfter(0, internal.email.backfillWelcomeBatch, { cursor: null });
+    return null;
+  },
+});
+
+export const backfillWelcomeBatch = internalMutation({
+  args: { cursor: v.union(v.string(), v.null()) },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    const settings = await getSettings(ctx);
+    if (settings.welcomeApprovedAt === undefined) return null;
+    const page = await ctx.db
+      .query("userContacts")
+      .paginate({ numItems: BATCH, cursor: args.cursor });
+    const now = Date.now();
+    for (const contact of page.page) {
+      if (!contact.emailVerified) continue;
+      const email = contact.email.trim().toLowerCase();
+      if (!email) continue;
+      const existing = await ctx.db
+        .query("welcomeQueue")
+        .withIndex("by_email", (q) => q.eq("email", email))
+        .first();
+      if (existing !== null) continue;
+      if (await isSuppressed(ctx, email)) continue;
+      const user = await ctx.db.get("users", contact.userId);
+      await ctx.db.insert("welcomeQueue", {
+        email,
+        name: (user?.name ?? "").slice(0, 120),
+        source: "account",
+        status: "queued",
+        createdAt: now,
+      });
+    }
+    if (!page.isDone) {
+      await ctx.scheduler.runAfter(0, internal.email.backfillWelcomeBatch, {
+        cursor: page.continueCursor,
+      });
+      return null;
+    }
+    await ctx.scheduler.runAfter(0, internal.email.sendWelcomeBatch, {});
+    return null;
+  },
+});
+
 // ---------------------------------------------------------------------------
 // Campaigns: the participant perks email and the weekly prize emails
 // ---------------------------------------------------------------------------
@@ -896,12 +954,20 @@ export const state = query({
       testedAt: vNullableNumber,
       approvedAt: vNullableNumber,
       queued: v.number(),
+      sentCount: v.number(),
+      backfillCount: v.number(),
       queue: v.array(
         v.object({
           email: v.string(),
           name: v.string(),
           source: v.union(v.literal("account"), v.literal("signup")),
           createdAt: v.number(),
+        }),
+      ),
+      recentSent: v.array(
+        v.object({
+          email: v.string(),
+          sentAt: v.number(),
         }),
       ),
     }),
@@ -961,10 +1027,36 @@ export const state = query({
   handler: async (ctx) => {
     await requireSuperAdmin(ctx);
     const settings = await getSettings(ctx);
-    const queue = await ctx.db
-      .query("welcomeQueue")
-      .withIndex("by_status", (q) => q.eq("status", "queued"))
-      .take(500);
+    const [queue, sentRows, skippedRows, contacts, unsubscribed] = await Promise.all([
+      ctx.db
+        .query("welcomeQueue")
+        .withIndex("by_status", (q) => q.eq("status", "queued"))
+        .take(500),
+      ctx.db
+        .query("welcomeQueue")
+        .withIndex("by_status", (q) => q.eq("status", "sent"))
+        .take(ESTIMATE_CAP),
+      ctx.db
+        .query("welcomeQueue")
+        .withIndex("by_status", (q) => q.eq("status", "skipped"))
+        .take(ESTIMATE_CAP),
+      ctx.db.query("userContacts").take(ESTIMATE_CAP),
+      ctx.db.query("unsubscribes").take(1000),
+    ]);
+    const trackedWelcome = new Set<string>();
+    for (const row of [...queue, ...sentRows, ...skippedRows]) trackedWelcome.add(row.email.toLowerCase());
+    const blocked = new Set(unsubscribed.map((row) => row.email.toLowerCase()));
+    const backfillEmails = new Set<string>();
+    for (const contact of contacts) {
+      if (!contact.emailVerified) continue;
+      const email = contact.email.trim().toLowerCase();
+      if (!email || trackedWelcome.has(email) || blocked.has(email)) continue;
+      backfillEmails.add(email);
+    }
+    const recentSent = [...sentRows]
+      .sort((a, b) => (b.sentAt ?? b.createdAt) - (a.sentAt ?? a.createdAt))
+      .slice(0, 20)
+      .map((row) => ({ email: row.email, sentAt: row.sentAt ?? row.createdAt }));
     const campaigns = await ctx.db.query("emailCampaigns").order("desc").take(50);
     const recent = await ctx.db.query("emailLog").order("desc").take(20);
     const problems = (
@@ -978,7 +1070,6 @@ export const state = query({
         ),
       )
     ).flat();
-    const unsubscribed = await ctx.db.query("unsubscribes").take(1000);
     const availableWinners = await listPickedWinners(ctx);
     return {
       live: isLive(),
@@ -993,9 +1084,12 @@ export const state = query({
         testedAt: settings.welcomeTestedAt ?? null,
         approvedAt: settings.welcomeApprovedAt ?? null,
         queued: queue.length,
+        sentCount: sentRows.length,
+        backfillCount: backfillEmails.size,
         queue: queue.slice(0, 50).map(({ email, name, source, createdAt }) => ({
           email, name, source, createdAt,
         })),
+        recentSent,
       },
       campaigns: campaigns.map((c) => ({
         id: c._id,
