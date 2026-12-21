@@ -7,12 +7,15 @@ import {
   SubPage,
   XLink,
   latestStartedWeekId,
+  useWeekClock,
   weekLabel,
   stackNames,
 } from "./GalleryPages";
 import { AdminEmail } from "./AdminEmail";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
+  autoApprovalRef,
+  setAutoApprovalRef,
   adminCheckEligibilityRef,
   adminListSubmissionsRef,
   adminListUsersRef,
@@ -82,7 +85,7 @@ function AdminBody() {
         ))}
       </div>
       {tab === "submissions" ? (
-        <AdminSubmissions />
+        <AdminSubmissions canConfigure={me.isSuperAdmin} />
       ) : tab === "email" && me.isSuperAdmin ? (
         <AdminEmail />
       ) : (
@@ -113,12 +116,16 @@ function matches(row: AdminSubmission, filter: Filter) {
   return filter === "all" || row.status === filter;
 }
 
-function AdminSubmissions() {
+function AdminSubmissions({ canConfigure }: { canConfigure: boolean }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [search, setSearch] = useState("");
   const windows = useQuery(weekWindowsRef, {});
+  const now = useWeekClock(windows);
   const [picked, setPicked] = useState<string | null>(null);
-  const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
+  const weekId = picked ?? (windows ? latestStartedWeekId(windows, now) : null);
+  const enabled = useQuery(autoApprovalRef, weekId ? { weekId } : "skip");
+  const setAutoApproval = useMutation(setAutoApprovalRef);
+  const open = windows?.weeks.some(w => w.weekId === weekId && now >= w.opensAt && now < w.closesAt);
   const rows = useQuery(adminListSubmissionsRef, weekId ? { weekId } : "skip");
   const setStatus = useMutation(adminSetSubmissionStatusRef);
   const check = useMutation(adminCheckEligibilityRef);
@@ -177,6 +184,22 @@ function AdminSubmissions() {
           </button>
         ))}
       </div>
+
+      {open && enabled !== undefined && (
+        <section className="eligibility-review" aria-label="Gallery auto-approval">
+          <div className="admin-actions">
+            <strong>Auto-approve · {weekLabel(weekId)}</strong>
+            <span>{enabled ? "On" : "Off"}</span>
+            {canConfigure && (
+              <button type="button" className="auth-button"
+                onClick={() => void run(() => setAutoApproval({ weekId, enabled: !enabled }))}>
+                {enabled ? "Turn off" : "Turn on for this week"}
+              </button>
+            )}
+          </div>
+          New submissions and edits can go live after a clean scan. Flagged, incomplete and duplicate entries stay in review.
+        </section>
+      )}
 
       {error ? <p className="form-error" role="alert">{error}</p> : null}
 
@@ -247,7 +270,7 @@ function AdminSubmissions() {
                   <p className="admin-row-title">
                     {row.title}
                     <span className={"status-chip status-" + row.status}>
-                      {STATUS_LABEL[row.status]}
+                      {row.autoApproved ? "Auto-approved" : STATUS_LABEL[row.status]}
                     </span>
                     {row.weeklyWinner ? (
                       <span className="status-chip status-winner">weekly winner</span>

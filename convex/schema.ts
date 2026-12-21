@@ -36,8 +36,15 @@ export default defineSchema({
     .index("by_email", ["email"])
     .searchIndex("search_email", { searchField: "email" }),
 
+  galleryApproval: defineTable({
+    weekId: v.string(),
+    closesAt: v.number(),
+  }).index("by_weekId", ["weekId"]),
+
   // Gallery entries: one per builder per week. Only "approved" rows are public.
   submissions: defineTable({
+    approvalWindow: v.optional(v.id("galleryApproval")),
+    autoApproved: v.optional(v.boolean()),
     userId: v.id("users"),
     weekId: v.string(),
     title: v.string(),

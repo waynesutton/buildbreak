@@ -55,6 +55,7 @@
 - `revyl.svg` monochrome white Revyl logo
 
 ## prds/
+- `gallery-overnight.md` weekly auto-approval, live counts, reopening times and previous-week gallery links
 - `public-profiles.md` public builder profiles, username rules, backfill and privacy boundaries
 - `gallery-wide-grid.md` public gallery layout and responsive checks
 - `email-perks-prizes.md` participant perks, the three emails, send rules and deployment variables
@@ -72,17 +73,17 @@
 - `perks.ts` super admin perk editor (`list`, `save`, `setApproved`, `remove`) and `listMine` for signed-in profiles
 - `email.ts` Resend client, dry-run gate, campaigns (test, approve, send, schedule, cancel, resume, optional winner spotlights), welcome queue and recipient tracking, separate one-time archivable welcome backfill email, delivery events, unsubscribes and the Admin > Email queries
 - `emailTemplates.ts` pure HTML and text rendering for the perks, welcome and weekly prize emails (including optional winner spotlight cards), plus their starting copy, and the partner logo grid under the Submit your app button built from `src/data/site-content.json`
-- `eligibility.ts` schedules checks, discards stale results and finds duplicate links
+- `eligibility.ts` schedules checks, discards stale results, checks duplicate links and applies weekly auto-approval
 - `eligibilityModel.ts` private submission report validators
 - `scan.ts` checks public demos and GitHub repositories for eligibility signals
 - `convex.config.ts` registers `@convex-dev/static-hosting` at root `/`, `@convex-dev/auth` with GitHub and Google OAuth components at `/oauth/*`, and prefixes app HTTP routes under `/api`
 - `auth.config.ts` Convex Auth JWT provider configuration
 - `auth.ts` GitHub and Google OAuth sign-in, session refresh, and sign-out wiring with exact `SITE_URL` redirect allowlist
 - `users.ts` `createUser` and `onSignIn` internal callbacks, `userContacts` email sync, `ADMIN_EMAILS` bootstrap, a profile username for every account, and `me` query
-- `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved-only `listByWeek` with each builder's profile username
-- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and eligibility checks, private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
+- `submissions.ts` authenticated screenshot upload URLs, server-validated weekly `upsertMySubmission` and `deleteMySubmission`, private `mySubmissions`, and public approved count and approved-only `listByWeek` with each builder's profile username
+- `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and weekly auto-approval settings, eligibility checks, private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
-- `schema.ts` defines `signups`, auth and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
+- `schema.ts` defines `signups`, auth, weekly gallery approval settings and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
 - `analytics.ts` conflict free `trackPageView`, `heartbeat`, public `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
@@ -120,11 +121,11 @@
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
-- `GalleryPages.tsx` responsive public `/gallery` grid with project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
+- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
 - `AdminEmail.tsx` super admin Email tab: perks editor, campaign cards with optional winner spotlight checkboxes, preview, test, approve, send and schedule, welcome email with sent-recipient tracking, separate one-time archivable welcome backfill card, and delivery log
-- `AdminPage.tsx` admin-only `/admin` weekly status and eligibility filters, rejection reason search and editing, winner picks and judge access
+- `AdminPage.tsx` admin-only `/admin` weekly auto-approval, status and eligibility filters, rejection reason search and editing, winner picks and judge access
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview

@@ -238,6 +238,16 @@ export const weekWindowsRef = makeFunctionReference<
   WeekWindows
 >("submissions:weekWindows");
 
+export const approvedCountRef = makeFunctionReference<"query", { weekId: string }, number>(
+  "submissions:approvedCount",
+);
+export const autoApprovalRef = makeFunctionReference<"query", { weekId: string }, boolean>(
+  "admin:autoApproval",
+);
+export const setAutoApprovalRef = makeFunctionReference<
+  "mutation", { weekId: string; enabled: boolean }, null
+>("admin:setAutoApproval");
+
 export const listByWeekRef = makeFunctionReference<
   "query",
   { weekId: string },
@@ -347,6 +357,7 @@ export type AdminSubmission = {
   stack: Array<string>;
   screenshotUrl: string | null;
   status: SubmissionStatus;
+  autoApproved?: boolean;
   eligibility?: import("../../convex/eligibilityModel").Eligibility;
   duplicates: string[];
   rejectionReason?: string;

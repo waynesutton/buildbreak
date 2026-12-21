@@ -1,5 +1,6 @@
 import { eligibility } from "./eligibilityModel";
-import { duplicateFlags, enqueue } from "./eligibility";
+import { WEEK_WINDOWS } from "./submissions";
+import { approvalWindow, duplicateFlags, enqueue } from "./eligibility";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
@@ -165,6 +166,7 @@ export const listSubmissions = query({
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
       status: statusValidator,
+      autoApproved: v.optional(v.boolean()),
       eligibility: v.optional(eligibility),
       duplicates: v.array(v.string()),
       rejectionReason: v.optional(v.string()),
@@ -203,6 +205,7 @@ export const listSubmissions = query({
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
           status: row.status,
+          autoApproved: row.autoApproved,
           eligibility: row.eligibility,
           duplicates: duplicates[index],
           rejectionReason: row.rejectionReason,
@@ -235,7 +238,7 @@ export const setSubmissionStatus = mutation({
       throw new Error("Enter a rejection reason of 1 to 500 characters.");
     }
     if (row.status === args.status && row.rejectionReason === rejectionReason) return null;
-    await ctx.db.patch("submissions", args.id, { status: args.status, rejectionReason });
+    await ctx.db.patch("submissions", args.id, { status: args.status, rejectionReason, approvalWindow: undefined, autoApproved: undefined });
     return null;
   },
 });
@@ -308,8 +311,38 @@ export const checkEligibility = mutation({
       const scan = row.eligibility;
       if (!id && (row.status !== "pending" || scan)) continue;
       if (scan && !scan.result && Date.now() - scan.queuedAt < 600000) continue;
+      if (row.approvalWindow) await ctx.db.patch("submissions", row._id, { approvalWindow: undefined });
       await enqueue(ctx, row._id, scan, delay);
       delay += 1500;
+    }
+    return null;
+  },
+});
+
+export const autoApproval = query({
+  args: { weekId: v.string() },
+  returns: v.boolean(),
+  handler: async (ctx, { weekId }) => {
+    await requireAdmin(ctx);
+    return (await approvalWindow(ctx, weekId)) !== null;
+  },
+});
+
+export const setAutoApproval = mutation({
+  args: { weekId: v.string(), enabled: v.boolean() },
+  returns: v.null(),
+  handler: async (ctx, { weekId, enabled }) => {
+    await requireAdmin(ctx);
+    await requireSuperAdmin(ctx);
+    const current = await approvalWindow(ctx, weekId);
+    if (enabled === !!current) return null;
+    if (current) {
+      await ctx.db.delete("galleryApproval", current._id);
+    } else {
+      const week = WEEK_WINDOWS.find(w => w.weekId === weekId);
+      const now = Date.now();
+      if (!week || now < week.opensAt || now >= week.closesAt) throw new Error("Week closed.");
+      await ctx.db.insert("galleryApproval", { weekId, closesAt: week.closesAt });
     }
     return null;
   },

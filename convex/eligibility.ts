@@ -1,8 +1,16 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import type { QueryCtx } from "./_generated/server";
 import type { Doc, Id } from "./_generated/dataModel";
 import { report, type Eligibility } from "./eligibilityModel";
+
+export function approvalWindow(ctx: QueryCtx, weekId: string) {
+  return ctx.db
+    .query("galleryApproval")
+    .withIndex("by_weekId", (q) => q.eq("weekId", weekId))
+    .unique();
+}
 
 export async function enqueue(
   ctx: MutationCtx,
@@ -43,8 +51,32 @@ export const finish = internalMutation({
   returns: v.null(),
   handler: async (ctx, { id, queuedAt, result }) => {
     // A newer edit or retry owns the row even if this action finishes last.
-    if (current(await ctx.db.get("submissions", id), queuedAt)) {
+    const row = await ctx.db.get("submissions", id);
+    if (row && current(row, queuedAt)) {
+      let approve = false;
+      // Only a builder save can opt in. Disabling deletes the window, invalidating in-flight jobs.
+      if (
+        row.status === "pending" &&
+        row.approvalWindow &&
+        !result.flags.length &&
+        !result.incomplete.length &&
+        result.evidence.length
+      ) {
+        const window = await ctx.db.get("galleryApproval", row.approvalWindow);
+        if (window && window.weekId === row.weekId && row.updatedAt < window.closesAt) {
+          const peers = await ctx.db
+            .query("submissions")
+            .withIndex("by_weekId", (q) => q.eq("weekId", row.weekId))
+            .take(301);
+          // Leave large weeks for judges if we cannot exclude duplicates in one read.
+          approve =
+            peers.length <= 300 &&
+            duplicateFlags([row, ...peers.filter((peer) => peer._id !== id)])[0].length === 0;
+        }
+      }
       await ctx.db.patch("submissions", id, {
+        approvalWindow: undefined,
+        ...(approve ? { status: "approved" as const, autoApproved: true } : {}),
         eligibility: { queuedAt, result, finishedAt: Date.now() },
       });
     }

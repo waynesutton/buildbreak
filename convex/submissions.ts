@@ -8,7 +8,7 @@ import {
   query,
 } from "./_generated/server";
 import type { Id } from "./_generated/dataModel";
-import { enqueue } from "./eligibility";
+import { approvalWindow, enqueue } from "./eligibility";
 import { cleanStack } from "./partnerStack";
 
 // Week windows live on the server so a wrong browser clock can't open or extend a week.
@@ -205,7 +205,10 @@ export const upsertMySubmission = mutation({
       return { status: "error" as const, message: problem };
     }
 
+    const window = await approvalWindow(ctx, args.weekId);
     const fields = {
+      approvalWindow: window && now < window.closesAt ? window._id : undefined,
+      autoApproved: undefined,
       title,
       summary,
       demoUrl,
@@ -331,6 +334,19 @@ export const mySubmissions = query({
   },
 });
 
+// Only needed when the gallery reaches its card limit.
+export const approvedCount = query({
+  args: { weekId: v.string() },
+  returns: v.number(),
+  handler: async (ctx, { weekId }) => {
+    const entries = ctx.db.query("submissions")
+      .withIndex("by_weekId_and_status", q => q.eq("weekId", weekId).eq("status", "approved"));
+    let count = 0;
+    for await (const _entry of entries) count++;
+    return count;
+  },
+});
+
 /** Public gallery cards for one week. Approved rows and public fields only. */
 export const listByWeek = query({
   args: { weekId: v.string() },
@@ -420,6 +436,8 @@ export const setStatus = internalMutation({
   handler: async (ctx, args) => {
     await ctx.db.patch("submissions", args.id, {
       status: args.status,
+      approvalWindow: undefined,
+      autoApproved: undefined,
       ...(args.status !== "rejected" && { rejectionReason: undefined }),
     });
     return null;

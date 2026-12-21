@@ -8,6 +8,8 @@ All notable changes to Build Break are documented here.
 
 - Super admins get a separate one-time Welcome backfill email card in `/admin` under Email, pre-filled from the welcome email so it can be customized, tested, approved, sent manually in batches of 40, tracked per recipient, and archived after send without pausing welcome auto-send.
 - Weekly prize emails can optionally include picked weekly or grand prize winners with links to `/gallery?week=...`, their live app, and GitHub, and `/gallery` opens straight to `?week=` links.
+- The gallery shows the selected week's live approved count. Between weeks, the submit page shows the next prize announcement and reopening time in PT and links to the previous gallery without requiring sign-in.
+- Super admins can turn on weekly auto-approval for new submissions and edits that pass all checks. Existing pending entries, duplicates and incomplete checks stay in review.
 
 - Every builder has a public profile at `buildbreak.sh/profile/<username>` with their GitHub, X and LinkedIn links and the projects approved for the gallery. Entries in review or not approved never show. Builders set their profile URL, X handle and LinkedIn on `/profile`, and gallery cards link each builder's name to their profile.
 
@@ -45,13 +47,13 @@ All notable changes to Build Break are documented here.
 - Added more space below Partners and a roster of 13 judges with portraits and linked X handles below their names. The Markdown, JSON and LLM feeds include the same handles.
 - Added Entire’s white logo to the partner list.
 
-### Fixed
-
-- Editing an existing participant perk in Admin > Email now saves cleanly instead of failing validation on extra metadata fields.
-
 ### Changed
 
 - The homepage now says “$20K+ in prizes and cash” and highlights the Monday prize announcement in gold below a larger introduction.
+
+### Fixed
+
+- Editing an existing participant perk in Admin > Email now saves cleanly instead of failing validation on extra metadata fields.
 
 - Only super admins can add or remove admins. Other admins still review submissions and pick winners.
 

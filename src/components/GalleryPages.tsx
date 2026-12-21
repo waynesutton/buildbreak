@@ -10,6 +10,7 @@ import { SCHEDULE_WEEKS } from "../data/schedule";
 import {
   deleteMySubmissionRef,
   generateUploadUrlRef,
+  approvedCountRef,
   listByWeekRef,
   meRef,
   mySubmissionsRef,
@@ -120,11 +121,41 @@ function initialGalleryWeek(): string | null {
   return param && SCHEDULE_WEEKS.some((w) => w.id === param) ? param : null;
 }
 
+// Refresh at the next boundary and when a backgrounded tab wakes.
+export function useWeekClock(windows: WeekWindows | undefined) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const refresh = () => setNow(Date.now());
+    const next = windows?.weeks.flatMap(w => [w.opensAt, w.closesAt]).find(at => at > now);
+    const timer = next && window.setTimeout(refresh, Math.min(2147483647, Math.max(1, next - Date.now())));
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [now, windows]);
+  return now;
+}
+
+function ClosedNotice({ windows, now }: { windows: WeekWindows; now: number }) {
+  const next = windows.weeks.find(w => w.opensAt > now);
+  return (
+    <p className="sub-empty" role="status">
+      {next ? `Submissions are closed. ${weekLabel(next.weekId)} opens ${formatPt(next.opensAt)}.`
+        : "Build Break submissions are closed. Thanks for building."}
+    </p>
+  );
+}
+
 function GalleryBody() {
   const windows = useQuery(weekWindowsRef, {});
+  const now = useWeekClock(windows);
   const [picked, setPicked] = useState<string | null>(initialGalleryWeek);
-  const weekId = picked ?? (windows ? latestStartedWeekId(windows, Date.now()) : null);
+  const weekId = picked ?? (windows ? latestStartedWeekId(windows, now) : null);
   const cards = useQuery(listByWeekRef, weekId ? { weekId } : "skip");
+
+  const total = useQuery(approvedCountRef, weekId && cards && cards.length >= 200 ? { weekId } : "skip");
+  const count = cards && cards.length >= 200 ? total : cards?.length;
 
   function selectWeek(id: string) {
     setPicked(id);
@@ -139,19 +170,25 @@ function GalleryBody() {
 
   return (
     <>
-      <div className="week-tabs" role="tablist" aria-label="Weeks">
-        {SCHEDULE_WEEKS.map((week) => (
-          <button
-            key={week.id}
-            type="button"
-            role="tab"
-            aria-selected={week.id === weekId}
-            className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
-            onClick={() => selectWeek(week.id)}
-          >
-            {week.label}
-          </button>
-        ))}
+      {!openWeekId(windows, now) && <ClosedNotice windows={windows} now={now} />}
+      <div className="gallery-week-row">
+        <div className="week-tabs" role="tablist" aria-label="Weeks">
+          {SCHEDULE_WEEKS.map((week) => (
+            <button
+              key={week.id}
+              type="button"
+              role="tab"
+              aria-selected={week.id === weekId}
+              className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
+              onClick={() => selectWeek(week.id)}
+            >
+              {week.label}
+            </button>
+          ))}
+        </div>
+        <output className="gallery-count" aria-live="polite" aria-atomic="true">
+          {weekLabel(weekId)} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
+        </output>
       </div>
 
       {cards === undefined ? (
@@ -391,12 +428,36 @@ export function SubmitPage({ convexConnected }: { convexConnected: boolean }) {
   );
 }
 
+function SubmitClosed({ windows, now }: { windows: WeekWindows; now: number }) {
+  const nextIndex = windows.weeks.findIndex((week) => week.opensAt > now);
+  // Before kickoff and after the finale there is no pair of adjacent weeks.
+  if (nextIndex < 1) return <ClosedNotice windows={windows} now={now} />;
+
+  const previous = windows.weeks[nextIndex - 1];
+  const next = windows.weeks[nextIndex];
+  return (
+    <section className="submit-closed" aria-labelledby="submit-closed-title">
+      <h2 id="submit-closed-title">{weekLabel(previous.weekId)} submissions are closed</h2>
+      <p>
+        We’ll announce the {weekLabel(next.weekId)} prize and reopen submissions on{" "}
+        <time dateTime={new Date(next.opensAt).toISOString()}>{formatPt(next.opensAt)}.</time>
+      </p>
+      <a className="footer-link" href={`/gallery?week=${previous.weekId}`}>
+        Browse {weekLabel(previous.weekId)} projects <span aria-hidden="true">→</span>
+      </a>
+    </section>
+  );
+}
+
 function SubmitBody() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const windows = useQuery(weekWindowsRef, {});
   const mine = useQuery(mySubmissionsRef, isAuthenticated ? {} : "skip");
 
+  const now = useWeekClock(windows);
   if (isLoading || !windows) return <LoadingLine />;
+  const weekId = openWeekId(windows, now);
+  if (!weekId) return <SubmitClosed windows={windows} now={now} />;
   if (!isAuthenticated) {
     return (
       <p className="sub-empty">
@@ -405,19 +466,6 @@ function SubmitBody() {
     );
   }
   if (mine === undefined) return <LoadingLine />;
-
-  const now = Date.now();
-  const weekId = openWeekId(windows, now);
-  if (weekId === null) {
-    const next = windows.weeks.find((w) => w.opensAt > now);
-    return (
-      <p className="sub-empty">
-        {next
-          ? `Submissions are closed right now. ${weekLabel(next.weekId)} opens ${formatPt(next.opensAt)}.`
-          : "Build Break submissions are closed. Thanks for building."}
-      </p>
-    );
-  }
 
   const closesAt = windows.weeks.find((w) => w.weekId === weekId)?.closesAt ?? null;
   const existing = mine.find((s) => s.weekId === weekId) ?? null;

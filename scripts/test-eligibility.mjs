@@ -161,3 +161,110 @@ test("weekly batch only queues unchecked pending rows once and allows individual
   }
   assert.deepEqual(jobs, ["0", "3"]);
 });
+
+test("weekly approval skips historical, manually reviewed, flagged, incomplete and duplicate entries", async () => {
+  const clean = { flags: [], incomplete: [], evidence: ["Public repo", "Convex signal"] };
+  async function finish(overrides = {}, result = clean, other = [], active = true) {
+    const row = {
+      ...entry,
+      _id: "row",
+      eligibility: { queuedAt: 7 },
+      status: "pending",
+      approvalWindow: "window",
+      updatedAt: 9,
+      ...overrides,
+    };
+    const query = { withIndex: () => query, take: async () => [row, ...other] };
+    const ctx = {
+      db: {
+        get: async (table) =>
+          table === "submissions" ? row : active ? { weekId: entry.weekId, closesAt: 10 } : null,
+        query: () => query,
+        patch: async (_, id, patch) => Object.assign(row, patch),
+      },
+    };
+    await eligibility.finish._handler(ctx, { id: "row", queuedAt: 7, result });
+    return row;
+  }
+  assert.equal((await finish()).autoApproved, true);
+  assert.equal((await finish()).status, "approved");
+  assert.equal((await finish({ approvalWindow: undefined })).status, "pending");
+  assert.equal((await finish({ updatedAt: 10 })).status, "pending");
+  assert.equal((await finish({ status: "rejected" })).status, "rejected");
+  assert.equal((await finish({}, clean, [], false)).status, "pending");
+  assert.equal((await finish({}, clean, [entry])).status, "pending");
+  for (const result of [
+    { ...clean, flags: ["flag"] },
+    { ...clean, incomplete: ["unknown"] },
+    { ...clean, evidence: [] },
+  ]) {
+    assert.equal((await finish({}, result)).status, "pending");
+  }
+});
+
+test("super admins alone can enable the open week and disabling invalidates the window", async (t) => {
+  const previous = process.env.SUPER_ADMIN_EMAILS;
+  process.env.SUPER_ADMIN_EMAILS = "reviewer";
+  t.after(() => {
+    if (previous === undefined) delete process.env.SUPER_ADMIN_EMAILS;
+    else process.env.SUPER_ADMIN_EMAILS = previous;
+  });
+  let setting = null,
+    verified = false;
+  const ctx = {
+    auth: { getUserIdentity: async () => ({ subject: "session" }) },
+    runQuery: async () => ({ userId: "admin" }),
+    db: {
+      get: async () => ({ isAdmin: true }),
+      query: (table) => ({
+        withIndex: () => ({
+          unique: async () =>
+            table === "userContacts" ? { emailVerified: verified, email: "reviewer" } : setting,
+        }),
+      }),
+      insert: async (_, fields) => {
+        setting = { ...fields, _id: "window" };
+      },
+      delete: async () => {
+        setting = null;
+      },
+    },
+  };
+  const set = (enabled, weekId = "week-1") =>
+    admin.setAutoApproval._handler(ctx, { enabled, weekId });
+  let now = Date.UTC(2026, 11, 21, 8) - 1;
+  t.mock.method(Date, "now", () => now);
+  await assert.rejects(set(true), /Super admins/);
+  verified = true;
+  await set(true);
+  assert.equal(setting.weekId, "week-1");
+  await set(false);
+  assert.equal(setting, null);
+  now++;
+  await assert.rejects(set(true), /closed/);
+  await assert.rejects(set(true, "week-2"), /closed/);
+  now += 9 * 3600000;
+  await set(true, "week-2");
+  assert.equal(setting.weekId, "week-2");
+});
+
+test("public weekly count includes only approved rows past the card limit", async () => {
+  const filters = {};
+  const index = {
+    eq(key, value) {
+      filters[key] = value;
+      return index;
+    },
+  };
+  const db = {
+    query: () => ({
+      withIndex(name, select) {
+        assert.equal(name, "by_weekId_and_status");
+        select(index);
+        return Array(205).fill({});
+      },
+    }),
+  };
+  assert.equal(await submissions.approvedCount._handler({ db }, { weekId: "week-2" }), 205);
+  assert.deepEqual(filters, { weekId: "week-2", status: "approved" });
+});
