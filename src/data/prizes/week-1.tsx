@@ -52,12 +52,7 @@ export default function WeekOne(props: PrizePreviewProps) {
       {...props}
       featured={featured}
       offers={offers}
-      participantCredits={
-        <>
-          Daytona, Anchor Browser and Photon are providing credits to all participants. Daytona and
-          Anchor Browser will send their credits soon.
-        </>
-      }
+      participantCredits="Daytona, Photon and Anchor Browser credits will be sent via email when you sign up."
     />
   );
 }
