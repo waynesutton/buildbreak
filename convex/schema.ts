@@ -1,8 +1,17 @@
 import { eligibility } from "./eligibilityModel";
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
+import { prizeSheet } from "./prizeModel";
 
 export default defineSchema({
+  prizeReleases: defineTable({
+    week: v.string(),
+    sheet: prizeSheet,
+    revision: v.number(),
+    job: v.optional(v.id("_scheduled_functions")),
+    publishedAt: v.optional(v.number()),
+  }).index("by_week", ["week"]),
+
   // One row per signed-in builder, created by Convex Auth on first sign-in. No email here:
   // the verified email stays inside the auth components.
   users: defineTable({

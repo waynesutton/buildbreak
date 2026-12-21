@@ -1,3 +1,6 @@
+import type { PrizeSheet } from "../../convex/prizeModel";
+import { PrizeCards } from "./PrizeCards";
+import { draw } from "../data/prizes/art";
 import type { ComponentType } from "react";
 import LaterWeekPrizes from "../data/prizes/later-weeks";
 import WeekOnePrizes from "../data/prizes/week-1";
@@ -13,7 +16,7 @@ export interface PrizePreviewProps {
 // Published prize lists by week. A week's list only shows once that week unlocks.
 const PRIZE_LISTS: Partial<Record<string, ComponentType<PrizePreviewProps>>> = {
   "week-1": WeekOnePrizes,
-  "week-2": LaterWeekPrizes,
+
   "week-3": LaterWeekPrizes,
   "week-4": LaterWeekPrizes,
   "week-5": LaterWeekPrizes,
@@ -36,14 +39,25 @@ interface PrizePanelProps extends PrizePreviewProps {
   id: string;
   state: WeekState;
   open: boolean;
+  sheet: PrizeSheet | null;
 }
 
-export function PrizePanel({ id, week, state, open, onClose }: PrizePanelProps) {
+export function PrizePanel({ sheet, id, week, state, open, onClose }: PrizePanelProps) {
   const Prizes = state === "locked" ? undefined : PRIZE_LISTS[week.id];
   return (
     <div className={`prize-panel-wrap ${open ? "open" : ""}`} inert={!open}>
       <div className="prize-panel-clip" id={id}>
-        {Prizes ? (
+        {week.id === "week-2" && state !== "locked" && sheet ? (
+          <PrizeCards week={week} onClose={onClose} offers={sheet.offers} spotlight
+            participantCredits="Daytona, Photon and Anchor Browser credits will be sent via email when you sign up."
+            featured={sheet.hardware.map(item => ({
+              ...item,
+              draw: item.image === "watch" ? angle => draw(2, angle - 18)
+                : item.image === "board" ? angle => draw(3, angle + 20) : undefined,
+              artwork: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.image),
+            }))}
+          />
+        ) : Prizes ? (
           <Prizes week={week} onClose={onClose} />
         ) : (
           <UpcomingPrizes id={id} week={week} state={state} />

@@ -10,10 +10,13 @@ interface FeaturedPrize {
   name: string;
   // Prize-specific page, such as a pricing page. Falls back to the partner site.
   href?: string;
-  draw: (angle: number) => string;
+  teamLimit?: boolean;
+  artwork?: string;
+  draw?: (angle: number) => string;
 }
 
 interface PrizeCardsProps extends PrizePreviewProps {
+  spotlight?: boolean;
   featured: FeaturedPrize[];
   // ReactNode so a week can link to a claim page.
   participantCredits?: ReactNode;
@@ -24,6 +27,8 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
   const [angle, setAngle] = useState(0);
   const drag = useRef({ x: 0, angle: 0, moved: false });
   const frame = useRef(0);
+
+  if (!prize.draw) return <div className="prize-spin prize-still"><img src={prize.artwork} alt="" /></div>;
 
   function turn(degrees: number) {
     cancelAnimationFrame(frame.current);
@@ -82,7 +87,7 @@ function partnerFor(id: string) {
   return partner;
 }
 
-export function PrizeCards({ week, onClose, featured, offers, participantCredits }: PrizeCardsProps) {
+export function PrizeCards({ spotlight, week, onClose, featured, offers, participantCredits }: PrizeCardsProps) {
   return (
     <section className="prize-panel prize-cards" aria-label={`${week.label} prizes`}>
       <header>
@@ -91,7 +96,7 @@ export function PrizeCards({ week, onClose, featured, offers, participantCredits
         <button type="button" onClick={onClose}>Close the box <ChevronUp size={15} /></button>
       </header>
       {featured.length > 0 && (
-        <div className="prize-featured">
+        <div className={spotlight ? "prize-featured spotlight" : "prize-featured"}>
           {featured.map((item) => {
             const partner = partnerFor(item.partner);
             return (
@@ -99,6 +104,7 @@ export function PrizeCards({ week, onClose, featured, offers, participantCredits
                 <a href={item.href ?? partner.href} target="_blank" rel="noreferrer" aria-label={`${partner.name}: ${item.name}`}>
                   <span>{renderPartnerMark(partner)} <ArrowUpRight size={14} /></span>
                   <strong>{item.name}</strong>
+                  {item.teamLimit && <small>Teams of up to 2</small>}
                 </a>
                 <SpinningPrize prize={item} />
               </div>

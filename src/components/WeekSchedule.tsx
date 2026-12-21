@@ -2,10 +2,10 @@ import { useEffect, useRef, useState } from "react";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import { msUntilNextBoundary, weekStates, type WeekState } from "../lib/weekState";
 import { PrizePanel } from "./PrizePanel";
-import { LID_ANGLE, WeekFigureCard } from "./WeekFigureCard";
-
-// The schedule changes the artwork, never the expanded state.
-const OPENABLE_WEEK_IDS = new Set(["week-1"]);
+import { useQuery } from "convex/react";
+import { prizes } from "../lib/prizeApi";
+import type { PrizeSheet } from "../../convex/prizeModel";
+import { WeekFigureCard } from "./WeekFigureCard";
 
 // Labels and accessible names never include a prize name, so locked weeks can't leak one.
 const LABEL: Record<WeekState, string> = {
@@ -92,16 +92,30 @@ function useLidAngle(open: boolean, rest: number): number {
   return angle;
 }
 
-export function WeekSchedule() {
+export function WeekSchedule({ connected }: { connected: boolean }) {
   const now = useScheduleNow();
+  return connected ? <ConnectedSchedule now={now} /> : <ScheduleView sheet={null} now={now} />;
+}
+
+function ConnectedSchedule({ now }: { now: number }) {
+  const sheet = useQuery(prizes.published);
+  return <ScheduleView now={now} sheet={sheet ?? null} />;
+}
+
+export function ScheduleView({ now, sheet }: { now: number; sheet: PrizeSheet | null }) {
   const states = weekStates(SCHEDULE_WEEKS, now);
-  const openableIndex = SCHEDULE_WEEKS.findIndex((w) => OPENABLE_WEEK_IDS.has(w.id));
-  const openableState = openableIndex >= 0 ? states[openableIndex] : "locked";
-  // Once the week is live its prizes start expanded. A locked week stays closed.
-  const [open, setOpen] = useState(openableState !== "locked");
+  // Remount on rollover so a manual toggle from last week cannot suppress the reveal.
+  const active = sheet && states[1] === "live" ? 1 : states[0] === "live" ? 0 : -1;
+  return <Boxes key={active} states={states} active={active} sheet={sheet} />;
+}
+
+function Boxes({ states, active, sheet }: { states: WeekState[]; active: number; sheet: PrizeSheet | null }) {
+  const [openableIndex, select] = useState(Math.max(0, active));
+  const openableState = states[openableIndex];
+  const [open, setOpen] = useState(active >= 0);
   const toggled = useRef(false);
   const toggle = useRef<HTMLButtonElement>(null);
-  const lidAngle = useLidAngle(open, LID_ANGLE[openableState]);
+  const lidAngle = useLidAngle(open, 0);
   const panelId = "week-prizes";
 
   // On phones the cards stack, so the panel opens below Week 5 and off screen. Once it has
@@ -119,14 +133,15 @@ export function WeekSchedule() {
       }
     }, 480);
     return () => window.clearTimeout(timer);
-  }, [open]);
+  }, [open, openableIndex]);
 
   return (
     <>
       <section className="schedule-band" aria-label="Five week prize schedule">
         {SCHEDULE_WEEKS.map((week, i) => {
-          const state = states[i];
-          const openable = i === openableIndex;
+          const state = i === 1 && !sheet ? "locked" : states[i];
+          const openable = state !== "locked" && i <= 1;
+          const expanded = i === openableIndex && open;
           const content = (
             <>
               <span className="week-stars" aria-hidden="true">
@@ -138,7 +153,7 @@ export function WeekSchedule() {
                 <WeekFigureCard
                   state={state}
                   label={`${week.label} ${ART_LABEL[state]}`}
-                  lidAngle={openable ? lidAngle : undefined}
+                  lidAngle={i === openableIndex ? lidAngle : 0}
                 />
               </div>
               <span className={`week-subtitle ${state === "live" ? "live" : ""}`}>
@@ -159,25 +174,27 @@ export function WeekSchedule() {
           return (
             <button
               key={week.id}
-              ref={toggle}
+              ref={i === openableIndex ? toggle : undefined}
               type="button"
               className="week-item week-item-open"
               data-state={state}
-              aria-expanded={open}
+              aria-expanded={expanded}
               aria-controls={panelId}
               onClick={() => {
                 toggled.current = true;
-                setOpen((v) => !v);
+                select(i);
+                setOpen(!expanded);
               }}
             >
               {content}
-              <span className="week-open-cta">{open ? "Close the box" : "Open the box"}</span>
+              <span className="week-open-cta">{expanded ? "Close the box" : "Open the box"}</span>
             </button>
           );
         })}
       </section>
       {openableIndex >= 0 && (
         <PrizePanel
+          sheet={sheet}
           id={panelId}
           week={SCHEDULE_WEEKS[openableIndex]}
           state={openableState}

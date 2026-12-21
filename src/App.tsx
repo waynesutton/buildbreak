@@ -167,7 +167,7 @@ export function App({ convexConnected }: AppProps) {
           ))}
         </nav>
         */}
-        <WeekSchedule />
+        <WeekSchedule connected={convexConnected} />
         <PartnerLogos />
         <Judges judges={siteContent.judges} />
         <PartnerDocs />

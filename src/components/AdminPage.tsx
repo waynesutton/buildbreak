@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useState } from "react";
+import { lazy, Suspense, type ReactNode, useEffect, useState } from "react";
 import { Check } from "lucide-react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import {
@@ -37,13 +37,16 @@ import {
   type SubmissionStatus,
 } from "../lib/convexApi";
 
-type AdminTab = "submissions" | "winners" | "users" | "email";
+const AdminPrizes = lazy(() => import("./AdminPrizes").then(module => ({ default: module.AdminPrizes })));
+
+type AdminTab = "submissions" | "winners" | "users" | "email" | "prizes";
 
 const TAB_LABEL: Record<AdminTab, string> = {
   submissions: "Submissions",
   winners: "Winners",
   users: "Users",
   email: "Email",
+  prizes: "Prizes",
 };
 
 function formatDate(ms: number): string {
@@ -81,7 +84,7 @@ function AdminBody() {
       <div className="week-tabs" role="tablist" aria-label="Admin sections">
         {/* Email, perks and admin roles are for super admins. The server enforces it too. */}
         {(me.isSuperAdmin
-          ? (["submissions", "winners", "users", "email"] as const)
+          ? (["submissions", "winners", "users", "email", "prizes"] as const)
           : (["submissions", "winners", "users"] as const)
         ).map((key) => (
           <button
@@ -100,6 +103,10 @@ function AdminBody() {
         <AdminSubmissions canConfigure={me.isSuperAdmin} />
       ) : tab === "winners" ? (
         <AdminWinners isSuperAdmin={me.isSuperAdmin} onOpenEmail={() => setTab("email")} />
+      ) : tab === "prizes" && me.isSuperAdmin ? (
+        <Suspense fallback={<p>Loading prizes…</p>}>
+          <AdminPrizes />
+        </Suspense>
       ) : tab === "email" && me.isSuperAdmin ? (
         <AdminEmail />
       ) : (

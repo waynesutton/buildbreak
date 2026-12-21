@@ -7,6 +7,7 @@
 
 ## Completed
 
+- [x] 2026-12-21 09:12 UTC Deploy the Week 2 prize layout and queue the approved homepage reveal for 17:00 UTC.
 - [x] 2026-12-21 06:22 UTC Fix perk edit validation, add optional weekly email winner spotlight links and `/gallery?week=` deep links, and add a separate one-time Welcome backfill email card (pre-filled from the welcome email, tracked in `welcomeQueue`, archivable after send). `convex/schema.ts`, `convex/email.ts`, `convex/emailTemplates.ts`, `src/components/AdminEmail.tsx`, `src/components/GalleryPages.tsx`, `src/lib/convexApi.ts`. Verified: Convex and app TypeScript checks, Vite production build, `npx convex dev --once`, and `renderEmail` winner spotlight test.
 
 - [x] 2026-12-21 06:23 UTC Apply reopening notice A between weeks. See `prds/gallery-overnight.md`, `GalleryPages.tsx` and `tokens.css`. Verified all four breaks and reopening times, week link, four widths, Vite, both type checks and 10 tests.

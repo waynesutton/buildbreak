@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Week 2 featured prize layout and a super admin preview with scheduled publication and cancellation.
 - Super admins get a separate one-time Welcome backfill email card in `/admin` under Email, pre-filled from the welcome email so it can be customized, tested, approved, sent manually in batches of 40, tracked per recipient, and archived after send without pausing welcome auto-send.
 - Weekly prize emails can optionally include picked weekly or grand prize winners with links to `/gallery?week=...`, their live app, and GitHub, and `/gallery` opens straight to `?week=` links.
 - The gallery shows the selected week's live approved count. Between weeks, the submit page shows the next prize announcement and reopening time in PT and links to the previous gallery without requiring sign-in.

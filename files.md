@@ -1,5 +1,12 @@
 # Project files
 
+## Weekly prize releases
+
+- `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
+- `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
+- `prds/week-two-release.md` describes the Week 2 handoff.
+
 ## Root
 - `package.json` project scripts, React/Vite dependencies, `convex`, `@convex-dev/auth`, and `@convex-dev/static-hosting`
 - `vite.config.ts` Vite build config with pinned port 5173, `STATIC_HOSTING_BASE_PATH` support, and React/Convex deduplication
