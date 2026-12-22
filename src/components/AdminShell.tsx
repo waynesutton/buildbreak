@@ -9,6 +9,7 @@ import {
   type LucideIcon,
   Mail,
   Moon,
+  Palette,
   PanelLeft,
   Sun,
   Trophy,
@@ -130,6 +131,7 @@ export function AdminShell({ me, view, onNavigate, children }: {
           </nav>
           <div className="adm-side-foot">
             <a className="adm-nav" href="/gallery" title="Gallery"><Images aria-hidden="true" /><span>Gallery</span></a>
+            <a className="adm-nav" href="/brand" title="Brand"><Palette aria-hidden="true" /><span>Brand</span></a>
             <Account me={me} />
           </div>
         </aside>
@@ -197,6 +199,7 @@ function Account({ me }: { me: Me }) {
         <p>{me.isSuperAdmin ? "Super admin" : "Admin"}</p>
         <a href="/"><ExternalLink aria-hidden="true" />View site</a>
         <a href="/gallery"><Images aria-hidden="true" />Gallery</a>
+        <a href="/brand"><Palette aria-hidden="true" />Brand</a>
         <a href="/profile"><UserRound aria-hidden="true" />Profile</a>
         <button type="button" onClick={() => void signOut()}><LogOut aria-hidden="true" />Sign out</button>
       </div>

@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- `/admin` links to the `/brand` guide and downloads from the sidebar and the account menu. The public site still doesn't link to it.
 - Admins can see who voted for what. Each entry lists the judges who voted, when, and any note. Judge ranking shows names on each row, with a switch to hide them, and can show one judge's votes.
 - Every pane in `/admin` can be resized by dragging the line between panes, with the keyboard, or with a click: sidebar, lists, record columns, email preview, table drawer and Site stats. Widths are remembered.
 - Admin > Submissions has separate AI ranking and Judge ranking tabs beside the review queue. Each numbers the week's entries by its own scores or votes, shows the entry's place in the other ranking, and keeps ties on the same place.
