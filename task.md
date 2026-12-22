@@ -8,6 +8,8 @@
 
 ## Completed
 
+- [x] 2026-12-22 21:01 UTC Add on-demand X posts and a weekly prize checklist to Admin > Winners. Added `convex/winnerPosts.ts`, `convex/winnerPostText.ts`, `convex/prizeChecklist.ts`, `scripts/test-winner-posts.ts` and `scripts/test-prize-checklist.ts`; updated `convex/schema.ts`, `convex/aiScanner.ts`, `convex/judging.ts`, `AdminWinners.tsx`, `convexApi.ts` and `admin.css`. Verified: both convex-test scripts, both type checks, Vite build, live AI runs on the dev backend, and light, dark and 375px on sample data. After deploying, run `prizeChecklist:importLists` with the private lists file.
+
 - [x] 2026-12-21 23:28 UTC Show who voted for each entry, filter Judge ranking by judge and add a Show who voted switch. prds/admin-judge-rankings.md. Updated `convex/judging.ts`, `convexApi.ts`, `AdminSubmissions.tsx`, `AdminSubmissionDetail.tsx` and `admin.css`; added `scripts/test-judge-votes.ts`. Verified: convex-test voter checks, both type checks, Vite build, interaction checks, axe-core and 320 to 1920px on sample data.
 
 - [x] 2026-12-21 23:11 UTC Keep AI review text whole, make admin panes resizable, fix the admin on phones and do an accessibility pass. prds/admin-resize-mobile-access.md. Added `convex/aiText.ts`, `AdminResizer.tsx`, `useKeepFocus.ts`, `useMedia.ts`, `useStored.ts` and `scripts/test-ai-text.ts`; updated `convex/aiScanner.ts`, the admin screens and `admin.css`. Verified on sample data: AI text and ranking tests, both type checks, Vite build, interaction checks, axe-core in both themes, and 320 to 1920px.

@@ -582,6 +582,59 @@ export const judgingUpdateFulfillmentRef = makeFunctionReference<
   null
 >("judging:updateWinnerFulfillment");
 
+// X posts for picked winners. Super admins only on the server.
+export type WinnerPost = {
+  slotKey: string;
+  submissionId: string;
+  text: string | null;
+  length: number;
+  startedAt: number | null;
+  error: string | null;
+};
+
+export const winnerPostsListRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<WinnerPost>
+>("winnerPosts:list");
+
+export const winnerPostsWriteRef = makeFunctionReference<
+  "mutation",
+  { submissionId: string },
+  null
+>("winnerPosts:write");
+
+export const winnerPostsWriteMissingRef = makeFunctionReference<
+  "mutation",
+  Record<string, never>,
+  number
+>("winnerPosts:writeMissing");
+
+// Prize checklist per week. Only super admins edit it or see weeks without a winner.
+export type PrizeChecklist = {
+  slotKey: string;
+  submissionId: string | null;
+  items: Array<{ id: string; partner: string; prize: string; sentAt: number | null }>;
+};
+
+export const prizeChecklistListRef = makeFunctionReference<
+  "query",
+  Record<string, never>,
+  Array<PrizeChecklist>
+>("prizeChecklist:list");
+
+export const prizeChecklistSetSentRef = makeFunctionReference<
+  "mutation",
+  { slotKey: string; submissionId: string; itemId: string; sent: boolean },
+  null
+>("prizeChecklist:setSent");
+
+export const prizeChecklistSaveRef = makeFunctionReference<
+  "mutation",
+  { slotKey: string; text: string },
+  null
+>("prizeChecklist:saveList");
+
 // Email and perks references. Every function behind these checks the caller is a super
 // admin on the server, except perksListMineRef, which any signed-in builder can read.
 export type Perk = {

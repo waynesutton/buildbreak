@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Admin > Winners writes a short X post for each picked winner on request: who won, what the app does, and links to the app, code and gallery, with a copy button. "Write missing posts" fills in winners picked earlier. Super admins only, and nothing is posted to X.
+- Admin > Winners has a prize checklist for each week and the Grand Prize, one line per prize a partner sends, with the date it was checked off. Super admins edit the list. Lists stay in the database, and judges only see weeks that have a winner. The CSV export gains a "Prizes Still To Send" column.
 - `/admin` links to the `/brand` guide and downloads from the sidebar and the account menu. The public site still doesn't link to it.
 - Admins can see who voted for what. Each entry lists the judges who voted, when, and any note. Judge ranking shows names on each row, with a switch to hide them, and can show one judge's votes.
 - Every pane in `/admin` can be resized by dragging the line between panes, with the keyboard, or with a click: sidebar, lists, record columns, email preview, table drawer and Site stats. Widths are remembered.

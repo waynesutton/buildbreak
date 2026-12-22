@@ -5,6 +5,8 @@
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
 - `scripts/test-judge-votes.ts` checks voter names, notes, vote times and admin-only access with Bun and convex-test.
+- `scripts/test-winner-posts.ts` checks X post text, length, access, stale runs and backfill with Bun and convex-test.
+- `scripts/test-prize-checklist.ts` checks prize list import, access, private weeks, checkmarks and edits with Bun and convex-test.
 - `scripts/test-ai-text.ts` checks AI review text limits and old cut text with Bun or Node 24.
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
@@ -148,7 +150,7 @@
 - `AdminUi.tsx` shared admin parts: buttons, fields, status, confirm, split list, record, drawer, toasts and unsaved drafts
 - `AdminSubmissions.tsx` weekly review queue, AI ranking and judge ranking as an inbox or table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
 - `AdminSubmissionDetail.tsx` one submission: AI review, eligibility, judge votes, builder contact and the decision buttons
-- `AdminWinners.tsx` winner slots, prize steps, publishing, partner sheets, CSV export and the winner email composer
+- `AdminWinners.tsx` winner slots, X posts, prize checklists, publishing, partner sheets, CSV export and the winner email composer
 - `AdminUsers.tsx` user search, admins filter and role changes
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
@@ -175,5 +177,8 @@
 - `references/log-format.md` the `hackathon.md` format, based on the Convex hackathon skill with a Partner stack field and a Partner evidence section
 - `references/partners.md` generated partner list and detection signals, do not edit by hand
 
+- `winnerPosts.ts` starts, stores and lists the X post for each picked winner, super admins only
+- `winnerPostText.ts` builds the post text, cleans the AI sentence and counts length the way X does
+- `prizeChecklist.ts` prize list per week, what each winner has been sent, and the private CLI import
 - `aiText.ts` fits AI review text to a limit on a full sentence or word, and tidies text older scans cut
 `scripts/generate-site-artifacts.mjs` copies this folder to `public/skills/buildbreak/` and builds `partners.md` from `src/data/site-content.json` and `src/data/partner-signals.json` (package and env var names per partner id).

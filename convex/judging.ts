@@ -22,7 +22,7 @@ const aiScanPool = new Workpool(components.workpool, {
   maxParallelism: 4,
 });
 
-function configuredModel(): string {
+export function configuredModel(): string {
   const value = env.AI_JUDGE_MODEL?.trim();
   return value ? value : FALLBACK_AI_MODEL;
 }

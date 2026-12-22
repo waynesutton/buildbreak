@@ -375,6 +375,22 @@ export default defineSchema({
     convexPrizeSentAt: v.optional(v.number()),
     partnerCreditsSentAt: v.optional(v.number()),
     opsNotes: v.optional(v.string()),
+    // Ids from prizeChecklists that have gone out to this winner.
+    sentPrizes: v.optional(v.array(v.object({ id: v.string(), at: v.number() }))),
     updatedAt: v.number(),
+  }).index("by_submissionId", ["submissionId"]),
+
+  // What each week's winner is owed, one line per prize. Private: later weeks aren't announced.
+  prizeChecklists: defineTable({
+    slotKey: v.string(), // "week-1".."week-5" or "grand"
+    items: v.array(v.object({ id: v.string(), partner: v.string(), prize: v.string() })),
+  }).index("by_slotKey", ["slotKey"]),
+
+  // The AI-written line for a winner's X post. Names and links are added when it is read.
+  winnerPosts: defineTable({
+    submissionId: v.id("submissions"),
+    blurb: v.optional(v.string()),
+    startedAt: v.optional(v.number()), // Set only while the AI is writing.
+    error: v.optional(v.string()),
   }).index("by_submissionId", ["submissionId"]),
 });

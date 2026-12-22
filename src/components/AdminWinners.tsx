@@ -12,7 +12,10 @@ import {
   Link2,
   Lock,
   Mail,
+  Pencil,
+  RefreshCw,
   Send,
+  Sparkles,
   Trophy,
 } from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
@@ -23,7 +26,15 @@ import {
   judgingListWinnersRef,
   judgingSetWinnerPublishedRef,
   judgingUpdateFulfillmentRef,
+  prizeChecklistListRef,
+  prizeChecklistSaveRef,
+  prizeChecklistSetSentRef,
+  winnerPostsListRef,
+  winnerPostsWriteMissingRef,
+  winnerPostsWriteRef,
   type AdminWinnerSlot,
+  type PrizeChecklist,
+  type WinnerPost,
 } from "../lib/convexApi";
 import type { AdminView } from "../lib/useAdminLocation";
 import { buildLogUrl, contactRows } from "./AdminSubmissionDetail";
@@ -37,11 +48,13 @@ import {
   ErrorText,
   Facts,
   Field,
+  formatDate,
   LinkButton,
   ListGroup,
   ListItem,
   Loading,
   PageBar,
+  plural,
   Section,
   Split,
   Status,
@@ -88,7 +101,7 @@ function csvCell(value: string | null | undefined): string {
   return `"${text}"`;
 }
 
-function downloadWinnersCsv(slots: Array<AdminWinnerSlot>) {
+function downloadWinnersCsv(slots: Array<AdminWinnerSlot>, checklists: Array<PrizeChecklist>) {
   const headers = [
     "Slot",
     "Published",
@@ -109,12 +122,19 @@ function downloadWinnersCsv(slots: Array<AdminWinnerSlot>) {
     "Winner Notified",
     "Convex Prize Sent",
     "Partner Credits Sent",
+    "Prizes Still To Send",
     "Ops Notes",
   ];
   const rows = slots
     .filter((s) => s.winner !== null)
     .map((s) => {
       const w = s.winner!;
+      const items = itemsFor(checklists, s.slotKey);
+      const convexItems = items.filter((item) => item.partner === "Convex");
+      const partnerItems = items.filter((item) => item.partner !== "Convex");
+      // A week without a list falls back to the two plain checkboxes.
+      const sent = (group: typeof items, at: number | null) =>
+        (group.length > 0 ? group.every((item) => item.sentAt !== null) : at !== null) ? "Yes" : "No";
       return [
         slotTitle(s.slotKey),
         s.published ? "Yes" : "No",
@@ -133,8 +153,9 @@ function downloadWinnersCsv(slots: Array<AdminWinnerSlot>) {
         w.teammate ? `@${w.teammate}` : "",
         w.teammateLinkedinUrl,
         w.fulfillment.winnerNotifiedAt ? "Yes" : "No",
-        w.fulfillment.convexPrizeSentAt ? "Yes" : "No",
-        w.fulfillment.partnerCreditsSentAt ? "Yes" : "No",
+        sent(convexItems, w.fulfillment.convexPrizeSentAt),
+        sent(partnerItems, w.fulfillment.partnerCreditsSentAt),
+        items.filter((item) => item.sentAt === null).map((item) => `${item.partner}: ${item.prize}`).join("; "),
         w.fulfillment.opsNotes,
       ]
         .map(csvCell)
@@ -150,9 +171,17 @@ function downloadWinnersCsv(slots: Array<AdminWinnerSlot>) {
   URL.revokeObjectURL(url);
 }
 
-function stepsDone(winner: Winner): number {
+function itemsFor(checklists: Array<PrizeChecklist>, slotKey: string): PrizeChecklist["items"] {
+  return checklists.find((list) => list.slotKey === slotKey)?.items ?? [];
+}
+
+/** Telling the winner counts as one step, then one per prize. */
+function progress(winner: Winner, items: PrizeChecklist["items"]): string {
   const { winnerNotifiedAt, convexPrizeSentAt, partnerCreditsSentAt } = winner.fulfillment;
-  return [winnerNotifiedAt, convexPrizeSentAt, partnerCreditsSentAt].filter((at) => at !== null).length;
+  const steps = items.length > 0
+    ? [winnerNotifiedAt, ...items.map((item) => item.sentAt)]
+    : [winnerNotifiedAt, convexPrizeSentAt, partnerCreditsSentAt];
+  return `${steps.filter((at) => at !== null).length} of ${steps.length}`;
 }
 
 export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
@@ -162,14 +191,19 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
   onNavigate: (view: AdminView) => void;
 }) {
   const slots = useQuery(judgingListWinnersRef, {});
+  const checklists = useQuery(prizeChecklistListRef, {});
+  const posts = useQuery(winnerPostsListRef, isSuperAdmin ? {} : "skip");
+  const writeMissing = useMutation(winnerPostsWriteMissingRef);
+  const backfill = useRun();
   const toast = useToast();
   const [copyError, setCopyError] = useState<string | null>(null);
 
-  if (slots === undefined) return <Loading />;
+  if (slots === undefined || checklists === undefined) return <Loading />;
 
   const filled = slots.filter((slot) => slot.winner !== null);
   const waiting = slots.filter((slot) => slot.winner === null);
   const published = filled.filter((slot) => slot.published).length;
+  const missing = (posts ?? []).filter((post) => post.text === null && !isWriting(post)).length;
   const opened = slots.find((slot) => slot.slotKey === item);
   const active = opened ?? filled[0] ?? slots[0];
 
@@ -193,7 +227,7 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
         icon={<Icon aria-hidden="true" className={slot.winner ? "adm-tone-ok" : "adm-muted"} />}
         title={slot.winner?.title ?? slotTitle(slot.slotKey)}
         meta={slot.winner ? `${slotTitle(slot.slotKey)}, ${slot.winner.builderName}` : "No winner picked yet"}
-        right={slot.winner ? <span className="adm-muted">{stepsDone(slot.winner)} of 3</span> : null}
+        right={slot.winner ? <span className="adm-muted">{progress(slot.winner, itemsFor(checklists, slot.slotKey))}</span> : null}
       />
     );
   };
@@ -203,6 +237,15 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
       <PageBar
         actions={
           <>
+            {missing > 0 ? (
+              <Button
+                icon={Sparkles}
+                disabled={backfill.busy}
+                onClick={() => void backfill.run(() => writeMissing({}), { done: "Writing the missing posts" })}
+              >
+                {`Write ${plural(missing, "missing post")}`}
+              </Button>
+            ) : null}
             <Button
               icon={Copy}
               disabled={filled.length === 0}
@@ -210,7 +253,7 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
             >
               Copy all partner sheets
             </Button>
-            <Button icon={Download} disabled={filled.length === 0} onClick={() => downloadWinnersCsv(slots)}>
+            <Button icon={Download} disabled={filled.length === 0} onClick={() => downloadWinnersCsv(slots, checklists)}>
               Export CSV
             </Button>
           </>
@@ -221,7 +264,7 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
           Unpublished picks stay private to admins.
         </p>
       </PageBar>
-      <ErrorText>{copyError}</ErrorText>
+      <ErrorText>{copyError ?? backfill.error}</ErrorText>
       <Split
         label="Winner slots"
         open={opened !== undefined}
@@ -240,6 +283,9 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
             onBack={() => onItem(null)}
             onCopy={() => void copy(formatHandoffText(active), `Copied the ${slotTitle(active.slotKey)} sheet`)}
             onNavigate={onNavigate}
+            items={itemsFor(checklists, active.slotKey)}
+            post={posts?.find((post) => post.slotKey === active.slotKey)}
+            onCopyPost={(text) => void copy(text, "Copied the X post")}
           />
         ) : null}
       </Split>
@@ -247,12 +293,15 @@ export function AdminWinners({ isSuperAdmin, item, onItem, onNavigate }: {
   );
 }
 
-function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
+function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate, items, post, onCopyPost }: {
   slot: AdminWinnerSlot;
   isSuperAdmin: boolean;
   onBack: () => void;
   onCopy: () => void;
   onNavigate: (view: AdminView) => void;
+  items: PrizeChecklist["items"];
+  post: WinnerPost | undefined;
+  onCopyPost: (text: string) => void;
 }) {
   const setPublished = useMutation(judgingSetWinnerPublishedRef);
   const updateFulfillment = useMutation(judgingUpdateFulfillmentRef);
@@ -268,6 +317,7 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
           <p>Approve an entry in Submissions, then pick it as the winner.</p>
           <Button onClick={() => onNavigate("submissions")}>Open submissions</Button>
         </Empty>
+        {isSuperAdmin ? <PrizeListSection slotKey={slot.slotKey} submissionId={null} items={items} canEdit /> : null}
       </Detail>
     );
   }
@@ -326,6 +376,7 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
       <Columns>
         <>
           {composing && canEmail ? <WinnerEmailComposer slotKey={slot.slotKey} winner={winner} /> : null}
+          {post ? <WinnerPostSection post={post} published={slot.published} onCopy={onCopyPost} /> : null}
           <Section title="Prize steps">
             <div className="adm-checks">
               <Checkbox
@@ -335,20 +386,24 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
               >
                 Winner notified
               </Checkbox>
-              <Checkbox
-                checked={steps.convexPrizeSentAt !== null}
-                disabled={busy}
-                onChange={(on) => void save({ convexPrizeSent: on })}
-              >
-                Convex prize sent
-              </Checkbox>
-              <Checkbox
-                checked={steps.partnerCreditsSentAt !== null}
-                disabled={busy}
-                onChange={(on) => void save({ partnerCreditsSent: on })}
-              >
-                Partner credits sent
-              </Checkbox>
+              {items.length === 0 ? (
+                <>
+                  <Checkbox
+                    checked={steps.convexPrizeSentAt !== null}
+                    disabled={busy}
+                    onChange={(on) => void save({ convexPrizeSent: on })}
+                  >
+                    Convex prize sent
+                  </Checkbox>
+                  <Checkbox
+                    checked={steps.partnerCreditsSentAt !== null}
+                    disabled={busy}
+                    onChange={(on) => void save({ partnerCreditsSent: on })}
+                  >
+                    Partner credits sent
+                  </Checkbox>
+                </>
+              ) : null}
             </div>
             <Field label="Private prize notes">
               <textarea
@@ -372,6 +427,9 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
               </div>
             ) : null}
           </Section>
+          {items.length > 0 || isSuperAdmin ? (
+            <PrizeListSection slotKey={slot.slotKey} submissionId={winner.id} items={items} canEdit={isSuperAdmin} />
+          ) : null}
           <Section title="Project">
             {winner.screenshotUrl ? (
               <a className="adm-shot" href={winner.screenshotUrl} target="_blank" rel="noreferrer">
@@ -423,6 +481,138 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate }: {
         </>
       </Columns>
     </Detail>
+  );
+}
+
+function PrizeListSection({ slotKey, submissionId, items, canEdit }: {
+  slotKey: string;
+  // Null until a winner is picked. The list shows without checkboxes.
+  submissionId: string | null;
+  items: PrizeChecklist["items"];
+  canEdit: boolean;
+}) {
+  const setSent = useMutation(prizeChecklistSetSentRef);
+  const saveList = useMutation(prizeChecklistSaveRef);
+  const { run, error, busy } = useRun();
+  const [draft, setDraft] = useDraft<string>(`prize-list:${slotKey}`);
+  const [open, setOpen] = useState(false);
+  const saved = items.map((item) => `${item.partner}: ${item.prize}`).join("\n");
+  const text = draft ?? saved;
+  const editing = open || draft !== null;
+  const close = () => {
+    setDraft(null);
+    setOpen(false);
+  };
+  const sent = items.filter((item) => item.sentAt !== null).length;
+
+  return (
+    <Section
+      title="Prizes to send"
+      action={
+        canEdit && !editing ? (
+          <Button variant="quiet" icon={Pencil} onClick={() => setOpen(true)}>Edit list</Button>
+        ) : null
+      }
+    >
+      {editing ? (
+        <>
+          <Field label="Prize list" hint="One per line, as Partner: prize">
+            <textarea
+              className="adm-input"
+              rows={Math.min(20, Math.max(6, text.split("\n").length + 1))}
+              disabled={busy}
+              value={text}
+              onChange={(event) => setDraft(event.target.value)}
+            />
+          </Field>
+          <div className="adm-row">
+            <Button
+              variant="primary"
+              disabled={busy || text === saved}
+              onClick={() =>
+                void run(() => saveList({ slotKey, text }), {
+                  done: "Prize list saved",
+                  fallback: "Couldn't save. Write each line as Partner: prize.",
+                }).then((ok) => { if (ok) close(); })
+              }
+            >
+              Save list
+            </Button>
+            <Button disabled={busy} onClick={close}>{text === saved ? "Close" : "Discard"}</Button>
+          </div>
+        </>
+      ) : items.length === 0 ? (
+        <p className="adm-secondary">No prizes listed for this week yet.</p>
+      ) : (
+        <>
+          <p className="adm-secondary">
+            {submissionId ? `${sent} of ${items.length} sent` : "You can check these off once a winner is picked."}
+          </p>
+          <ul className="adm-prizes">
+            {items.map((item) => {
+              const label = <><strong>{item.partner}</strong> {item.prize}</>;
+              return (
+                <li key={item.id}>
+                  {submissionId ? (
+                    <Checkbox
+                      checked={item.sentAt !== null}
+                      disabled={busy}
+                      onChange={(on) => void run(() => setSent({ slotKey, submissionId, itemId: item.id, sent: on }))}
+                    >
+                      {label}
+                    </Checkbox>
+                  ) : <span>{label}</span>}
+                  {item.sentAt !== null ? <span className="adm-muted">Sent {formatDate(item.sentAt)}</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+      <ErrorText>{error}</ErrorText>
+    </Section>
+  );
+}
+
+// A run that never reported back unlocks the button after 90 seconds, same as the server.
+function isWriting(post: WinnerPost): boolean {
+  return post.startedAt !== null && Date.now() - post.startedAt < 90_000;
+}
+
+function WinnerPostSection({ post, published, onCopy }: {
+  post: WinnerPost;
+  published: boolean;
+  onCopy: (text: string) => void;
+}) {
+  const write = useMutation(winnerPostsWriteRef);
+  const { run, error, busy } = useRun();
+  const writing = isWriting(post);
+  const { text, submissionId } = post;
+  return (
+    <Section title="X post">
+      {text ? (
+        <div className="adm-post">
+          <p>{text}</p>
+          <Button variant="quiet" icon={Copy} iconOnly onClick={() => onCopy(text)}>Copy X post</Button>
+        </div>
+      ) : (
+        <p className="adm-secondary">A short post with the winner, what the app does, and links to the app and code.</p>
+      )}
+      {text && !published ? (
+        <Status tone="warn">This winner is still private. Publish to the gallery before you post.</Status>
+      ) : null}
+      <ErrorText>{error ?? (writing ? null : post.error)}</ErrorText>
+      <div className="adm-row">
+        <Button
+          icon={text ? RefreshCw : Sparkles}
+          disabled={busy || writing}
+          onClick={() => void run(() => write({ submissionId }))}
+        >
+          {writing ? "Writing…" : text ? "Rewrite" : "Write post"}
+        </Button>
+        {text ? <span className="adm-num adm-muted">{post.length} of 280</span> : null}
+      </div>
+    </Section>
   );
 }
 

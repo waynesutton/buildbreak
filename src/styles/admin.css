@@ -468,6 +468,11 @@ select.adm-input {
 .adm-section .adm-status { justify-self: start; }
 .adm-lead { max-width: 72ch; font-size: var(--fs-3); overflow-wrap: anywhere; }
 .adm-section > p { max-width: 80ch; overflow-wrap: anywhere; }
+.adm-prizes { max-width: 80ch; }
+.adm-prizes li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 12px; padding: 5px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.adm-prizes li:first-child { border-top: 0; }
+.adm-post { display: flex; align-items: flex-start; gap: 8px; max-width: 80ch; padding: 4px 4px 4px 12px; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--surface); }
+.adm-post p { flex: 1; min-width: 0; padding: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .adm-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--hover); }
 .adm-shot img { width: 100%; max-height: 300px; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
 .adm-facts { display: grid; gap: 7px; }
