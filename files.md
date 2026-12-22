@@ -87,7 +87,7 @@
 - `email.ts` Resend client, dry-run gate, campaigns (test, approve, send, schedule, cancel, resume, optional winner spotlights), welcome queue and recipient tracking, separate one-time archivable welcome backfill email, delivery events, unsubscribes and the Admin > Email queries
 - `emailTemplates.ts` pure HTML and text rendering for the perks, welcome and weekly prize emails (including optional winner spotlight cards), plus their starting copy, and the partner logo grid under the Submit your app button built from `src/data/site-content.json`
 - `eligibility.ts` schedules checks, discards stale results, checks duplicate links and applies weekly auto-approval
-- `eligibilityModel.ts` private submission report validators
+- `eligibilityModel.ts` private submission report and per-check validators
 - `scan.ts` checks public demos and GitHub repositories for eligibility signals
 - `convex.config.ts` registers `@convex-dev/static-hosting` at root `/`, `@convex-dev/auth` with GitHub and Google OAuth components at `/oauth/*`, and prefixes app HTTP routes under `/api`
 - `auth.config.ts` Convex Auth JWT provider configuration

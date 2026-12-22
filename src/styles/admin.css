@@ -482,6 +482,11 @@ select.adm-input {
 .adm-more .adm-facts { padding-top: 10px; }
 .adm-more .adm-facts > div { grid-template-columns: minmax(0, 1fr) auto; }
 .adm-more summary { color: var(--ink-2); }
+.adm-findings { display: grid; gap: 5px; }
+.adm-finding { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 0 7px; }
+.adm-finding > svg { margin-top: 2px; }
+.adm-finding:not(.adm-tone-warn) > span { color: var(--ink); }
+.adm-finding > small { grid-column: 2; color: var(--ink-3); font-size: var(--fs-2); }
 .adm-rubric { display: grid; gap: 14px; }
 .adm-rubric li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
 .adm-rubric p { grid-column: 1 / -1; max-width: 80ch; color: var(--ink-3); }

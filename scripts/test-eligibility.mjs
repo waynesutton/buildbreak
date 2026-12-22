@@ -61,7 +61,10 @@ test("unavailable checks are distinct from flags and repo contents stay out of r
   const fetch = t.mock.method(globalThis, "fetch", async () => new Response("", { status: 429 }));
   assert.equal((await scan.inspect(entry)).flags.length, 0);
   fetch.mock.mockImplementation(async () => new Response("", { status: 404 }));
-  assert.match((await scan.inspect(entry)).flags[0], /public repository/);
+  const missing = await scan.inspect(entry);
+  assert.deepEqual(missing.flags, ["Not found"]);
+  assert.equal(missing.checks.find((c) => c.key === "repo").state, "flag");
+  assert.equal(missing.checks.find((c) => c.key === "log").state, "note");
   fetch.mock.mockImplementation(async (url) => {
     if (url.includes("git/trees"))
       return Response.json({ tree: [{ type: "blob", path: "package.json", size: 42 }] });
@@ -71,9 +74,48 @@ test("unavailable checks are distinct from flags and repo contents stay out of r
   });
   const result = await scan.inspect(entry);
   assert.match(result.flags.join(), /before Dec 14/);
-  assert.match(result.flags.join(), /WorkOS not detected/i);
-  assert.ok(result.evidence.includes("Convex signal"));
+  assert.doesNotMatch(result.flags.join(), /WorkOS/);
+  assert.equal(result.checks.find((c) => c.key === "convex").state, "ok");
   assert.ok(!JSON.stringify(result).includes("never-store-this"));
+});
+
+function repo({ files = ["package.json", "hackathon.md"], source = '"convex"', truncated = false, commits = [] } = {}) {
+  return async (url) => {
+    if (url.includes("raw.githubusercontent"))
+      return source === null ? new Response("", { status: 500 }) : new Response(source);
+    if (url.includes("git/trees"))
+      return Response.json({ truncated, tree: files.map((path) => ({ type: "blob", path, size: 42 })) });
+    if (url.includes("/commits?")) return commits ? Response.json(commits) : new Response("", { status: 403 });
+    return Response.json({ private: false, visibility: "public", created_at: "2026-12-15T00:00:00Z" });
+  };
+}
+
+test("only real problems flag; an undetected partner is a note", async (t) => {
+  const fetch = t.mock.method(globalThis, "fetch", repo());
+  const look = async (options, stack = entry.stack) => {
+    fetch.mock.mockImplementation(repo(options));
+    const result = await scan.inspect({ ...entry, stack });
+    return { ...result, state: Object.fromEntries(result.checks.map((c) => [c.key, c.state])) };
+  };
+  const clean = await look();
+  assert.deepEqual(clean.flags, []);
+  assert.deepEqual(clean.state, {
+    demo: "todo", repo: "ok", started: "ok", log: "ok", convex: "ok", partner: "note",
+  });
+  assert.match(clean.checks.at(-1).text, /WorkOS not seen in the 1 file read/);
+  assert.equal((await look({ source: '"convex" WORKOS_API_KEY' })).state.partner, "ok");
+  assert.equal((await look({ files: ["package.json"] })).state.log, "flag");
+  assert.equal((await look({ files: ["package.json"], truncated: true })).state.log, "todo");
+  assert.equal((await look({ source: '"react"' })).state.convex, "flag");
+  assert.equal((await look({ source: null })).state.convex, "todo");
+  assert.equal((await look({ commits: [{}] })).state.started, "flag");
+  assert.deepEqual((await look({}, ["convex"])).flags, ["No partner picked"]);
+  // GitHub stops answering partway: finished rows stay, one row explains the rest.
+  const cut = await look({ commits: null });
+  assert.equal(cut.state.repo, "ok");
+  assert.deepEqual(cut.flags, []);
+  assert.deepEqual([cut.state.started, cut.state.log, cut.state.convex], ["todo", "todo", "todo"]);
+  assert.equal(cut.checks.filter((c) => c.detail?.startsWith("GitHub")).length, 1);
 });
 
 test("duplicate links clear when the other submission leaves the week", () => {
@@ -132,7 +174,7 @@ test("new saves schedule checks, edits supersede stale jobs and reports stay pri
 });
 
 test("weekly batch only queues unchecked pending rows once and allows individual retries", async () => {
-  const rows = ["pending", "approved", "rejected", "pending"].map((status, i) => ({
+  const rows = ["pending", "approved", "rejected", "pending", "pending"].map((status, i) => ({
     _id: String(i),
     weekId: entry.weekId,
     status,
@@ -140,9 +182,11 @@ test("weekly batch only queues unchecked pending rows once and allows individual
       i === 3
         ? {
             queuedAt: 1,
-            result: { flags: [], incomplete: ["Unavailable"], evidence: [] },
+            result: { checks: [], flags: [], incomplete: ["Unavailable"], evidence: [] },
           }
-        : undefined,
+        : i === 4
+          ? { queuedAt: 1, result: { flags: ["Old rule"], incomplete: [], evidence: [] } }
+          : undefined,
   }));
   const jobs = [];
   const query = { withIndex: () => query, order: () => query, take: async () => rows };
@@ -159,7 +203,7 @@ test("weekly batch only queues unchecked pending rows once and allows individual
   for (const id of [undefined, undefined, "3", "3"]) {
     await admin.checkEligibility._handler(ctx, { weekId: entry.weekId, id });
   }
-  assert.deepEqual(jobs, ["0", "3"]);
+  assert.deepEqual(jobs, ["0", "4", "3"]);
 });
 
 test("weekly approval skips historical, manually reviewed, flagged, incomplete and duplicate entries", async () => {

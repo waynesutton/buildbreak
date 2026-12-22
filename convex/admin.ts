@@ -328,7 +328,8 @@ export const checkEligibility = mutation({
     for (const row of rows) {
       if (!row || row.weekId !== weekId) continue;
       const scan = row.eligibility;
-      if (!id && (row.status !== "pending" || scan)) continue;
+      // The weekly batch also picks up results saved before checks were listed one by one.
+      if (!id && (row.status !== "pending" || (scan && (!scan.result || scan.result.checks)))) continue;
       if (scan && !scan.result && Date.now() - scan.queuedAt < 600000) continue;
       if (row.approvalWindow) await ctx.db.patch("submissions", row._id, { approvalWindow: undefined });
       await enqueue(ctx, row._id, scan, delay);

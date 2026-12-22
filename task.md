@@ -9,6 +9,7 @@
 ## Completed
 
 - [x] 2026-12-22 21:01 UTC Add on-demand X posts and a weekly prize checklist to Admin > Winners. Added `convex/winnerPosts.ts`, `convex/winnerPostText.ts`, `convex/prizeChecklist.ts`, `scripts/test-winner-posts.ts` and `scripts/test-prize-checklist.ts`; updated `convex/schema.ts`, `convex/aiScanner.ts`, `convex/judging.ts`, `AdminWinners.tsx`, `convexApi.ts` and `admin.css`. Verified: both convex-test scripts, both type checks, Vite build, live AI runs on the dev backend, and light, dark and 375px on sample data. After deploying, run `prizeChecklist:importLists` with the private lists file.
+- [x] 2026-12-22 Show eligibility as a checklist, flag missing build logs and stop flagging undetected partners. prds/submission-eligibility.md. Updated `convex/scan.ts`, `eligibilityModel.ts`, `admin.ts`, `AdminSubmissionDetail.tsx`, `AdminSubmissions.tsx`, `admin.css` and `test-eligibility.mjs`.
 
 - [x] 2026-12-21 23:28 UTC Show who voted for each entry, filter Judge ranking by judge and add a Show who voted switch. prds/admin-judge-rankings.md. Updated `convex/judging.ts`, `convexApi.ts`, `AdminSubmissions.tsx`, `AdminSubmissionDetail.tsx` and `admin.css`; added `scripts/test-judge-votes.ts`. Verified: convex-test voter checks, both type checks, Vite build, interaction checks, axe-core and 320 to 1920px on sample data.
 

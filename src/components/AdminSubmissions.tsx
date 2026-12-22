@@ -315,7 +315,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
 
   const weekInfo = SCHEDULE_WEEKS.find((entry) => entry.id === weekId);
   const count = (key: Filter) => (rows ?? []).filter((row) => matches(row, key)).length;
-  const unchecked = (rows ?? []).filter((row) => row.status === "pending" && !row.eligibility).length;
+  const unchecked = (rows ?? []).filter((row) => row.status === "pending" && (!row.eligibility || (row.eligibility.result && !row.eligibility.result.checks))).length;
   const scanning = (judging?.reviews ?? []).filter((r) => r.status === "queued" || r.status === "running").length;
 
   const detail = active ? (
@@ -394,7 +394,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
         <Button
           icon={ListChecks}
           disabled={busy}
-          title="Runs the eligibility check on entries that don't have one"
+          title="Runs the eligibility check on entries that don't have one or were checked under the old rules"
           onClick={() => void run(() => check({ weekId }), { done: "Eligibility checks started" })}
         >
           Check {plural(unchecked, "entry", "entries")}

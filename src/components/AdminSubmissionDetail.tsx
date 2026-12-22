@@ -2,7 +2,9 @@ import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import {
   Check,
   CircleAlert,
+  CircleCheck,
   CircleDashed,
+  CircleMinus,
   Clock,
   Crown,
   ExternalLink,
@@ -15,6 +17,7 @@ import {
   Trophy,
 } from "lucide-react";
 import { mendCut, wasCut } from "../../convex/aiText";
+import type { Check as EligibilityCheck } from "../../convex/eligibilityModel";
 import type { AdminSubmission, AiReview, JudgeVoteSummary, SubmissionStatus } from "../lib/convexApi";
 import {
   Button,
@@ -316,6 +319,70 @@ function Decision({ row, busy, error, onDecide, onWinner }: {
   );
 }
 
+const CHECKS = [
+  ["demo", "Live app"],
+  ["repo", "Repository"],
+  ["started", "Started"],
+  ["log", "Build log"],
+  ["duplicates", "Duplicates"],
+  ["convex", "Convex"],
+  ["partner", "Partners"],
+] as const;
+
+type CheckRow = Omit<EligibilityCheck, "key"> & { key: (typeof CHECKS)[number][0] };
+
+const CHECK_STATE = {
+  ok: ["ok", CircleCheck],
+  flag: ["warn", CircleAlert],
+  todo: ["warn", CircleDashed],
+  note: ["neutral", CircleMinus],
+} as const;
+
+/** Every check in the same order on every entry, so a judge can compare them at a glance. */
+function CheckList({ checks, duplicates }: { checks: Array<EligibilityCheck>; duplicates: Array<string> }) {
+  const all: Array<CheckRow> = [
+    ...checks,
+    ...(duplicates.length
+      ? duplicates.map((text) => ({ key: "duplicates" as const, state: "flag" as const, text }))
+      : [{ key: "duplicates" as const, state: "ok" as const, text: "No other entry uses these links" }]),
+  ];
+  const count = (state: CheckRow["state"]) => all.filter((check) => check.state === state).length;
+  const flags = count("flag");
+  const todo = count("todo");
+  // Partners are a guide, so they never count toward the total.
+  const passed = all.filter((check) => check.state === "ok" && check.key !== "partner").length;
+  return (
+    <>
+      {flags ? (
+        <Status tone="warn"><strong>{flags} {flags === 1 ? "problem" : "problems"} to look at</strong></Status>
+      ) : todo ? (
+        <Status tone="warn" icon={CircleDashed}>
+          <strong>{todo} {todo === 1 ? "check" : "checks"} couldn’t finish</strong>
+        </Status>
+      ) : (
+        <Status tone="ok"><strong>All {passed} checks passed</strong></Status>
+      )}
+      <Facts
+        rows={CHECKS.map(([key, label]) => [
+          label,
+          <span className="adm-findings" key={key}>
+            {all.filter((check) => check.key === key).map((check) => {
+              const [tone, Icon] = CHECK_STATE[check.state];
+              return (
+                <span key={check.text} className={`adm-finding adm-tone-${tone}`}>
+                  <Icon aria-hidden="true" />
+                  <span>{check.text}</span>
+                  {check.detail ? <small>{check.detail}</small> : null}
+                </span>
+              );
+            })}
+          </span>,
+        ] as const)}
+      />
+    </>
+  );
+}
+
 function Eligibility({ row, onCheck }: { row: AdminSubmission; onCheck: () => void }) {
   const scan = row.eligibility;
   const result = scan?.result;
@@ -338,7 +405,9 @@ function Eligibility({ row, onCheck }: { row: AdminSubmission; onCheck: () => vo
         <Button variant="quiet" onClick={onCheck}>{scan ? "Recheck" : "Check now"}</Button>
       ) : null}
     >
-      {flags.length === 0 && incomplete.length === 0 ? (
+      {result?.checks ? (
+        <CheckList checks={result.checks} duplicates={row.duplicates} />
+      ) : flags.length === 0 && incomplete.length === 0 ? (
         result ? (
           <Status tone="ok">No flags found</Status>
         ) : pending ? (
@@ -347,9 +416,14 @@ function Eligibility({ row, onCheck }: { row: AdminSubmission; onCheck: () => vo
           <Status icon={CircleDashed}>Not checked yet</Status>
         )
       ) : null}
-      {flags.map((flag) => <Status key={flag} tone="warn" icon={CircleAlert}>{flag}</Status>)}
-      {incomplete.map((issue) => <Status key={issue} tone="warn" icon={CircleDashed}>{issue}</Status>)}
-      {result?.evidence.length ? <p className="adm-muted">{result.evidence.join(", ")}</p> : null}
+      {result?.checks ? null : (
+        <>
+          {flags.map((flag) => <Status key={flag} tone="warn" icon={CircleAlert}>{flag}</Status>)}
+          {incomplete.map((issue) => <Status key={issue} tone="warn" icon={CircleDashed}>{issue}</Status>)}
+          {result?.evidence.length ? <p className="adm-muted">{result.evidence.join(", ")}</p> : null}
+          {result ? <p className="adm-muted">Checked under the old rules. Recheck for the full list.</p> : null}
+        </>
+      )}
       {scan?.finishedAt ? <p className="adm-muted">Checked {formatDate(scan.finishedAt)}</p> : null}
     </Section>
   );

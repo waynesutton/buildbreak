@@ -87,6 +87,14 @@ Each record type has one detail component built on `Detail`.
 
 One solid green button per area. Put the safest next step there.
 
+## Check lists
+
+Eligibility is the pattern. One bold verdict line, then every check in a fixed order with its label in the `Facts` column.
+
+- Passed and informational rows use ink text with a colored or gray icon. Only problems and unfinished checks color the words.
+- Add a second line only when it says what to do next.
+- Something a judge might like to know but shouldn't act on is a gray note. It never changes the status.
+
 ## Rankings
 
 Submissions has three tabs: Review queue, AI ranking and Judge ranking. `src/lib/adminRanking.ts` works out the places.
