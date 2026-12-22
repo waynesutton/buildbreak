@@ -83,7 +83,7 @@ Each record type has one detail component built on `Detail`.
 
 1. The title and status stay at the top.
 2. The evidence scrolls.
-3. The decision buttons stay pinned at the bottom.
+3. A submission's decision buttons stay pinned at the top, under the title (`actions` on `Detail`). Email and Winners keep theirs at the bottom (`footer`).
 
 One solid green button per area. Put the safest next step there.
 
