@@ -1,6 +1,6 @@
 # Build Break: Complete Event Reference
 
-Updated: 2026-12-21
+Updated: 2026-12-22
 Canonical URL: https://buildbreak.sh/
 Launch timestamp: 2026-12-14T09:00:00-08:00
 End timestamp: 2027-01-15T23:59:59-08:00
@@ -140,6 +140,10 @@ No. Your app has to be new.
 ### Are partner credits for every builder or only winners?
 
 Daytona, Anchor Browser and Photon give credits to every builder. Other partner credits go to winning teams, in the weeks those credits are part of the prizes.
+
+### How do I claim a partner prize?
+
+Each partner contacts you directly about their prize.
 
 ### When do weeks unlock and close?
 
