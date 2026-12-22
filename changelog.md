@@ -56,6 +56,7 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- The approve, reject and winner buttons on a submission in `/admin` sit at the top, under the title, instead of below the entry. They stay in view while the entry scrolls.
 - The homepage now says “$20K+ in prizes and cash” and highlights the Monday prize announcement in gold below a larger introduction.
 
 ### Fixed

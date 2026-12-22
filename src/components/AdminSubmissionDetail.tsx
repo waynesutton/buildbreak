@@ -147,7 +147,7 @@ export function SubmissionDetail({
       }
       onBack={onBack}
       onClose={onClose}
-      footer={<Decision row={row} busy={busy} error={error} onDecide={onDecide} onWinner={onWinner} />}
+      actions={<Decision row={row} busy={busy} error={error} onDecide={onDecide} onWinner={onWinner} />}
     >
       <Columns>
         <>

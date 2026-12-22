@@ -595,11 +595,13 @@ export function ListItem({ selected, icon, title, meta, right, onSelect }: {
   );
 }
 
-/** One record: title and status on top, evidence in the middle, decisions pinned below. */
-export function Detail({ title, status, tools, footer, onBack, onClose, children }: {
+/** One record: title, status and actions on top, evidence in the middle, any footer pinned below. */
+export function Detail({ title, status, tools, actions, footer, onBack, onClose, children }: {
   title: string;
   status?: ReactNode;
   tools?: ReactNode;
+  // Decisions on the record. Stays put above the scrolling body.
+  actions?: ReactNode;
   footer?: ReactNode;
   // Phones only: returns to the list.
   onBack?: () => void;
@@ -618,6 +620,7 @@ export function Detail({ title, status, tools, footer, onBack, onClose, children
         {tools}
         {onClose ? <Button variant="quiet" icon={X} iconOnly onClick={onClose}>Close</Button> : null}
       </header>
+      {actions ? <div className="adm-detail-actions">{actions}</div> : null}
       <div className="adm-detail-scroll" tabIndex={-1}>
         <div className="adm-detail-body">{children}</div>
       </div>
