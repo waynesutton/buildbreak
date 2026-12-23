@@ -475,6 +475,7 @@ select.adm-input {
 .adm-post p { flex: 1; min-width: 0; padding: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .adm-shot { display: block; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--hover); }
 .adm-shot img { width: 100%; max-height: 300px; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+.adm-video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 1px solid var(--line); border-radius: var(--r-panel); background: var(--hover); }
 .adm-facts { display: grid; gap: 7px; }
 .adm-facts > div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; }
 .adm-facts dt { color: var(--ink-3); overflow-wrap: anywhere; }

@@ -64,6 +64,14 @@ export function cleanLinkedinUrl(value: string | undefined): string {
   return "https://" + trimmed;
 }
 
+// Accepts "youtube.com/watch?v=..." with or without the scheme.
+function cleanVideoUrl(value: string | undefined): string {
+  const trimmed = (value ?? "").trim();
+  if (trimmed.length === 0) return "";
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed)) return trimmed.replace(/^http:/i, "https:");
+  return "https://" + trimmed;
+}
+
 function isHttpsUrl(value: string): boolean {
   try {
     return new URL(value).protocol === "https:";
@@ -122,6 +130,7 @@ export const upsertMySubmission = mutation({
     teammateEmail: v.optional(v.string()),
     stack: v.optional(v.array(v.string())),
     screenshotId: v.optional(v.id("_storage")),
+    videoUrl: v.optional(v.string()),
   },
   returns: saveResult,
   handler: async (ctx, args) => {
@@ -133,6 +142,7 @@ export const upsertMySubmission = mutation({
     const summary = args.summary.trim();
     const demoUrl = args.demoUrl.trim();
     const repoUrl = args.repoUrl.trim();
+    const videoUrl = cleanVideoUrl(args.videoUrl);
     const xHandle = cleanXHandle(args.xHandle);
     const linkedinUrl = cleanLinkedinUrl(args.linkedinUrl);
     const teammateName = args.teammateName?.trim() ?? "";
@@ -159,6 +169,8 @@ export const upsertMySubmission = mutation({
       problem = "The live URL has to start with https://.";
     } else if (repoUrl.length > URL_MAX || !GITHUB_REPO.test(repoUrl)) {
       problem = "The repo has to be a public GitHub URL like https://github.com/you/app.";
+    } else if (videoUrl.length > 0 && (videoUrl.length > URL_MAX || !isHttpsUrl(videoUrl))) {
+      problem = "The demo video has to be a link that starts with https://.";
     } else if (xHandle.length > 0 && !X_HANDLE.test(xHandle)) {
       problem = "Your X handle can only use letters, numbers and underscores, 15 at most.";
     } else if (linkedinUrl.length > 0 && !LINKEDIN_PROFILE.test(linkedinUrl)) {
@@ -190,9 +202,9 @@ export const upsertMySubmission = mutation({
     if (problem === null && isNewScreenshot && args.screenshotId !== undefined) {
       const file = await ctx.db.system.get("_storage", args.screenshotId);
       if (file === null) {
-        problem = "The screenshot upload didn't finish. Try again.";
+        problem = "The image upload didn't finish. Try again.";
       } else if (!file.contentType?.startsWith("image/") || file.size > SCREENSHOT_MAX_BYTES) {
-        problem = "The screenshot has to be an image under 5 MB.";
+        problem = "The image has to be under 5 MB, like a PNG or JPG.";
       }
     }
 
@@ -221,6 +233,7 @@ export const upsertMySubmission = mutation({
       teammateEmail: teammateEmail.length > 0 ? teammateEmail : undefined,
       stack,
       screenshotId: args.screenshotId,
+      videoUrl: videoUrl.length > 0 ? videoUrl : undefined,
       // Every save goes back to review, so an approved card can't be swapped afterwards.
       status: "pending" as const,
       updatedAt: now,
@@ -298,6 +311,7 @@ export const mySubmissions = query({
       stack: v.array(v.string()),
       screenshotId: v.union(v.id("_storage"), v.null()),
       screenshotUrl: v.union(v.string(), v.null()),
+      videoUrl: v.union(v.string(), v.null()),
       status: statusValidator,
       updatedAt: v.number(),
     }),
@@ -327,6 +341,7 @@ export const mySubmissions = query({
         screenshotId: row.screenshotId ?? null,
         screenshotUrl:
           row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+        videoUrl: row.videoUrl ?? null,
         status: row.status,
         updatedAt: row.updatedAt,
       })),
@@ -362,6 +377,7 @@ export const listByWeek = query({
       teammate: v.union(v.string(), v.null()),
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
+      videoUrl: v.union(v.string(), v.null()),
       builderName: v.string(),
       builderAvatarUrl: v.union(v.string(), v.null()),
       builderGithubLogin: v.union(v.string(), v.null()),
@@ -404,6 +420,7 @@ export const listByWeek = query({
           stack: row.stack ?? [],
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+          videoUrl: row.videoUrl ?? null,
           builderName: builder?.name ?? "Builder",
           builderAvatarUrl: builder?.avatarUrl ?? null,
           builderGithubLogin: builder?.githubLogin ?? null,
@@ -440,6 +457,7 @@ export const listPublishedWinners = query({
       teammate: v.union(v.string(), v.null()),
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
+      videoUrl: v.union(v.string(), v.null()),
       builderName: v.string(),
       builderAvatarUrl: v.union(v.string(), v.null()),
       builderGithubLogin: v.union(v.string(), v.null()),
@@ -499,6 +517,7 @@ export const listPublishedWinners = query({
           stack: row.stack ?? [],
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+          videoUrl: row.videoUrl ?? null,
           builderName: builder?.name ?? "Builder",
           builderAvatarUrl: builder?.avatarUrl ?? null,
           builderGithubLogin: builder?.githubLogin ?? null,

@@ -1,6 +1,6 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
-import { Check } from "lucide-react";
+import { Check, Play } from "lucide-react";
 import { AuthBar } from "./AuthBar";
 import { ProfileSettings } from "./ProfileSettings";
 import { CommunityBar, CommunityNavLink } from "./Community";
@@ -329,6 +329,7 @@ interface ProjectCardProject {
   repoUrl: string;
   stack: Array<string>;
   screenshotUrl: string | null;
+  videoUrl: string | null;
 }
 
 interface ProjectCardProps {
@@ -362,6 +363,18 @@ export function ProjectCard({ project, eyebrow, winnerBadge, byline }: ProjectCa
       ) : null}
       <p className="gallery-card-links">
         <a href={project.demoUrl} target="_blank" rel="noreferrer">Live app</a>
+        {project.videoUrl ? (
+          <a
+            className="gallery-video-link"
+            href={project.videoUrl}
+            target="_blank"
+            rel="noreferrer"
+            aria-label={"Video demo of " + project.title}
+          >
+            <Play size={14} aria-hidden="true" />
+            Video
+          </a>
+        ) : null}
         <a href={project.repoUrl} target="_blank" rel="noreferrer">GitHub repo</a>
       </p>
     </li>
@@ -596,27 +609,21 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
   const [stack, setStack] = useState<Array<string>>(
     existing && existing.stack.length > 0 ? existing.stack : ["convex"],
   );
+  const [videoUrl, setVideoUrl] = useState(existing?.videoUrl ?? "");
   const [file, setFile] = useState<File | null>(null);
+  const [preview, setPreview] = useState<string | null>(null);
+  const [imageRemoved, setImageRemoved] = useState(false);
+  const savedImage = imageRemoved ? null : (existing?.screenshotUrl ?? null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
   useEffect(() => {
-    setSaved(false);
-  }, [
-    title,
-    summary,
-    demoUrl,
-    repoUrl,
-    xHandle,
-    linkedinUrl,
-    teammateName,
-    teammate,
-    teammateLinkedinUrl,
-    teammateEmail,
-    stack,
-    file,
-  ]);
+    if (!file) return setPreview(null);
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
 
   function toggleStack(id: string, on: boolean) {
     setStack((current) => (on ? [...current, id] : current.filter((x) => x !== id)));
@@ -626,12 +633,12 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
     event.preventDefault();
     setError(null);
     if (file && (!file.type.startsWith("image/") || file.size > SCREENSHOT_MAX_BYTES)) {
-      setError("The screenshot has to be an image under 5 MB.");
+      setError("The image has to be under 5 MB, like a PNG or JPG.");
       return;
     }
     setSaving(true);
     try {
-      let screenshotId = existing?.screenshotId ?? undefined;
+      let screenshotId = imageRemoved ? undefined : (existing?.screenshotId ?? undefined);
       if (file) {
         const uploadUrl = await generateUploadUrl({});
         const response = await fetch(uploadUrl, {
@@ -665,11 +672,13 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
         teammateEmail: teammateEmail.trim() || undefined,
         stack,
         screenshotId,
+        videoUrl: videoUrl.trim() || undefined,
       });
       if (result.status === "error") {
         setError(result.message);
       } else {
         setFile(null);
+        setImageRemoved(false);
         setSaved(true);
       }
     } catch (cause) {
@@ -692,7 +701,13 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
   }
 
   return (
-    <form className="signup-card submit-card" onSubmit={handleSubmit} noValidate>
+    <form
+      className="signup-card submit-card"
+      onSubmit={handleSubmit}
+      // An effect on the fields would also fire when a save clears the file, hiding "Saved".
+      onChange={() => setSaved(false)}
+      noValidate
+    >
       <div className="signup-header">
         <h2 className="signup-title">
           {existing ? "Edit your " : "Submit to "}
@@ -763,6 +778,71 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
           onChange={(e) => setRepoUrl(e.target.value)}
           required
         />
+      </div>
+
+      <div className="field-group">
+        <span className="field-label" id="sub-shot-label">App image (optional)</span>
+        {/* The native picker stays in the DOM for keyboard and screen readers; the
+            label is the visible button so it matches the rest of the site. */}
+        <div className="file-pick">
+          <input
+            id="sub-shot"
+            className="file-pick-input"
+            type="file"
+            accept="image/*"
+            aria-labelledby="sub-shot-label"
+            aria-describedby="sub-shot-note"
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              // Lets the same file be picked again after Remove.
+              e.target.value = "";
+            }}
+          />
+          <label className="auth-button file-pick-button" htmlFor="sub-shot">
+            {file || savedImage ? "Replace image" : "Choose image"}
+          </label>
+          {file || savedImage ? (
+            <button
+              type="button"
+              className="auth-button"
+              onClick={() => {
+                setSaved(false);
+                if (file) setFile(null);
+                else setImageRemoved(true);
+              }}
+            >
+              Remove image
+            </button>
+          ) : null}
+          <span className="file-pick-name">
+            {file ? file.name : savedImage ? "Current image below" : "No image chosen"}
+          </span>
+        </div>
+        {preview ?? savedImage ? (
+          <img className="submit-shot-preview" src={preview ?? savedImage ?? undefined} alt="Your app image" />
+        ) : null}
+        <p className="submit-note" id="sub-shot-note">
+          One image, under 5 MB. It's the picture on your gallery card, and wide images fit best.
+        </p>
+      </div>
+
+      <div className="field-group">
+        <label className="field-label" htmlFor="sub-video">Demo video link (optional)</label>
+        <input
+          id="sub-video"
+          className="field-input"
+          type="url"
+          inputMode="url"
+          maxLength={300}
+          placeholder="https://youtube.com/watch?v=..."
+          aria-describedby="sub-video-note"
+          value={videoUrl}
+          onChange={(e) => setVideoUrl(e.target.value)}
+        />
+        <p className="submit-note" id="sub-video-note">
+          YouTube, Vimeo, Loom or Google Drive. Keep it to 3 minutes or less, and make sure
+          anyone with the link can watch.
+        </p>
       </div>
 
       <fieldset className="field-group stack-field">
@@ -882,33 +962,6 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
           />
         </div>
       </details>
-
-      <div className="field-group">
-        <span className="field-label" id="sub-shot-label">
-          Screenshot (optional, image under 5 MB)
-        </span>
-        {/* The native picker stays in the DOM for keyboard and screen readers; the
-            label is the visible button so it matches the rest of the site. */}
-        <div className="file-pick">
-          <input
-            id="sub-shot"
-            className="file-pick-input"
-            type="file"
-            accept="image/*"
-            aria-labelledby="sub-shot-label"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
-          <label className="auth-button file-pick-button" htmlFor="sub-shot">
-            {file || existing?.screenshotUrl ? "Replace image" : "Choose image"}
-          </label>
-          <span className="file-pick-name">
-            {file ? file.name : existing?.screenshotUrl ? "Current screenshot below" : "No image chosen"}
-          </span>
-        </div>
-        {existing?.screenshotUrl && !file ? (
-          <img className="submit-shot-preview" src={existing.screenshotUrl} alt="Current screenshot" />
-        ) : null}
-      </div>
 
       {error ? (
         <p className="form-error" role="alert">{error}</p>

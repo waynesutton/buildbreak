@@ -184,6 +184,7 @@ export type MySubmission = {
   stack: Array<string>;
   screenshotId: string | null;
   screenshotUrl: string | null;
+  videoUrl: string | null;
   status: SubmissionStatus;
   updatedAt: number;
 };
@@ -199,6 +200,7 @@ export type GalleryCard = {
   teammate: string | null;
   stack: Array<string>;
   screenshotUrl: string | null;
+  videoUrl: string | null;
   builderName: string;
   builderAvatarUrl: string | null;
   builderGithubLogin: string | null;
@@ -221,6 +223,7 @@ export type PublishedWinner = {
   teammate: string | null;
   stack: Array<string>;
   screenshotUrl: string | null;
+  videoUrl: string | null;
   builderName: string;
   builderAvatarUrl: string | null;
   builderGithubLogin: string | null;
@@ -246,6 +249,7 @@ export type UpsertSubmissionArgs = {
   teammateEmail?: string;
   stack?: Array<string>;
   screenshotId?: string;
+  videoUrl?: string;
 };
 
 export type UpsertSubmissionResult =
@@ -318,6 +322,7 @@ export type ProfileProject = {
   teammate: string | null;
   stack: Array<string>;
   screenshotUrl: string | null;
+  videoUrl: string | null;
 };
 
 export type PublicProfile = {
@@ -384,6 +389,7 @@ export type AdminSubmission = {
   teammateEmail: string | null;
   stack: Array<string>;
   screenshotUrl: string | null;
+  videoUrl: string | null;
   status: SubmissionStatus;
   autoApproved?: boolean;
   eligibility?: import("../../convex/eligibilityModel").Eligibility;
@@ -505,6 +511,7 @@ export type AdminWinnerSlot = {
     demoUrl: string;
     repoUrl: string;
     screenshotUrl: string | null;
+    videoUrl: string | null;
     stack: Array<string>;
     builderName: string;
     builderEmail: string | null;

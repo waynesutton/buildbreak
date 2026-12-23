@@ -4,6 +4,7 @@
 
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-submission-media.ts` checks optional image and video saving, refused links, public visibility and video embeds with Bun and convex-test.
 - `scripts/test-judge-votes.ts` checks voter names, notes, vote times and admin-only access with Bun and convex-test.
 - `scripts/test-winner-posts.ts` checks X post text, length, access, stale runs and backfill with Bun and convex-test.
 - `scripts/test-prize-checklist.ts` checks prize list import, access, private weeks, checkmarks and edits with Bun and convex-test.
@@ -111,6 +112,7 @@
 
 ## src/lib/
 - `convexApi.ts` typed Convex function references (auth, users, submissions, admin, signups, and analytics) and deployment URL resolver
+- `videoEmbed.ts` turns YouTube, Vimeo, Loom, Google Drive and video file links into a playable source
 - `geo.ts` coarse privacy first region lookup (`/api/geo` with browser timezone fallback) and country labels
 - `useStored.ts` one setting saved in this browser
 - `useMedia.ts` media query hook and the shared phone query
@@ -140,7 +142,7 @@
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
-- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
+- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with optional app image and demo video link, partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
 - `AdminEmail.tsx` super admin Email section: weekly prize and perks emails, welcome email and backfill, perks editor and delivery log
@@ -150,6 +152,7 @@
 - `AdminUi.tsx` shared admin parts: buttons, fields, status, confirm, split list, record, drawer, toasts and unsaved drafts
 - `AdminSubmissions.tsx` weekly review queue, AI ranking and judge ranking as an inbox or table, filters, search, AI scan controls, auto-approve and keyboard shortcuts
 - `AdminSubmissionDetail.tsx` one submission: AI review, eligibility, judge votes, builder contact and the decision buttons
+- `AdminVideo.tsx` demo video player shared by Submissions and Winners
 - `AdminWinners.tsx` winner slots, X posts, prize checklists, publishing, partner sheets, CSV export and the winner email composer
 - `AdminUsers.tsx` user search, admins filter and role changes
 - `FaqPage.tsx` homepage Rules and FAQ toggle and the `/faq` page, both rendering the FAQ from `site-content.json`

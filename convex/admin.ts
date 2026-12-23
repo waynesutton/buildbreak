@@ -165,6 +165,7 @@ export const listSubmissions = query({
       teammateEmail: v.union(v.string(), v.null()),
       stack: v.array(v.string()),
       screenshotUrl: v.union(v.string(), v.null()),
+      videoUrl: v.union(v.string(), v.null()),
       status: statusValidator,
       autoApproved: v.optional(v.boolean()),
       eligibility: v.optional(eligibility),
@@ -204,6 +205,7 @@ export const listSubmissions = query({
           stack: row.stack ?? [],
           screenshotUrl:
             row.screenshotId !== undefined ? await ctx.storage.getUrl(row.screenshotId) : null,
+          videoUrl: row.videoUrl ?? null,
           status: row.status,
           autoApproved: row.autoApproved,
           eligibility: row.eligibility,

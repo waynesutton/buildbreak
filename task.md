@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] Add an optional demo video link and a clearer optional app image to `/submit`. Added `AdminVideo.tsx`, `videoEmbed.ts` and `scripts/test-submission-media.ts`; updated `convex/schema.ts`, `submissions.ts`, `admin.ts`, `judging.ts`, `profiles.ts`, `GalleryPages.tsx`, `AdminSubmissionDetail.tsx`, `AdminWinners.tsx`, `convexApi.ts`, `admin.css` and `tokens.css`. Verified: all seven Bun tests, the eligibility test, both type checks, Vite build, and submit, admin playback and gallery on the dev backend. Pending: production release, Convex functions before the static site.
+
 
 
 ## Completed

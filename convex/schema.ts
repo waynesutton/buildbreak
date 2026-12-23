@@ -61,6 +61,8 @@ export default defineSchema({
     demoUrl: v.string(),
     repoUrl: v.string(),
     screenshotId: v.optional(v.id("_storage")),
+    // Link to a demo video on YouTube, Loom or similar. Public on the gallery card.
+    videoUrl: v.optional(v.string()),
     // Builder's own links. X is public on the gallery card, LinkedIn is admin-only.
     xHandle: v.optional(v.string()),
     linkedinUrl: v.optional(v.string()),

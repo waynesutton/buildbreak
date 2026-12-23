@@ -33,6 +33,7 @@ import {
   Status,
   useDraft,
 } from "./AdminUi";
+import { AdminVideo } from "./AdminVideo";
 import { stackNames, weekLabel, XLink } from "./GalleryPages";
 
 export type AiPick = {
@@ -177,7 +178,7 @@ export function SubmissionDetail({
           ) : null}
           {row.screenshotUrl ? (
             <a className="adm-shot" href={row.screenshotUrl} target="_blank" rel="noreferrer">
-              <img src={row.screenshotUrl} alt={`Screenshot of ${row.title}`} />
+              <img src={row.screenshotUrl} alt={`Image of ${row.title}`} />
             </a>
           ) : null}
           <p className="adm-lead">{row.summary}</p>
@@ -188,6 +189,7 @@ export function SubmissionDetail({
               <LinkButton href={buildLogUrl(row.repoUrl)} icon={FileText}>Build log</LinkButton>
             ) : null}
           </div>
+          {row.videoUrl ? <AdminVideo url={row.videoUrl} title={row.title} /> : null}
           {row.status === "rejected" ? (
             <Section title="Why rejected">
               <p className="adm-secondary">{row.rejectionReason || "No reason recorded."}</p>

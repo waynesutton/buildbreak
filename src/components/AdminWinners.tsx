@@ -62,6 +62,7 @@ import {
   useRun,
   useToast,
 } from "./AdminUi";
+import { AdminVideo } from "./AdminVideo";
 import { stackNames, weekLabel } from "./GalleryPages";
 
 type Winner = NonNullable<AdminWinnerSlot["winner"]>;
@@ -433,7 +434,7 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate, items, p
           <Section title="Project">
             {winner.screenshotUrl ? (
               <a className="adm-shot" href={winner.screenshotUrl} target="_blank" rel="noreferrer">
-                <img src={winner.screenshotUrl} alt={`Screenshot of ${winner.title}`} />
+                <img src={winner.screenshotUrl} alt={`Image of ${winner.title}`} />
               </a>
             ) : null}
             <p className="adm-lead">{winner.summary}</p>
@@ -445,6 +446,7 @@ function WinnerDetail({ slot, isSuperAdmin, onBack, onCopy, onNavigate, items, p
               ) : null}
             </div>
           </Section>
+          {winner.videoUrl ? <AdminVideo url={winner.videoUrl} title={winner.title} /> : null}
         </>
         <>
           <Section title="Builder"><Facts rows={contactRows(winner)} /></Section>

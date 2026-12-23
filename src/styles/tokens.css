@@ -1778,6 +1778,12 @@ a.partner-tile:focus-visible {
   margin-top: 0;
 }
 
+.gallery-card-links .gallery-video-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .gallery-card .gallery-card-links a:last-child:not(:hover):not(:focus-visible) {
   color: var(--ink-primary);
 }

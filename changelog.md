@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Builders can add a demo video link on `/submit`, with a suggested limit of 3 minutes. It's optional. Gallery cards and public profiles show a play icon and a Video link, and admins can watch YouTube, Vimeo, Loom, Google Drive and direct video files inside Submissions and Winners. Other links open in a new tab.
+- The optional app image on `/submit` sits right after the repo link, previews before saving and can be removed. It's the picture on the gallery card.
 - Admin > Winners writes a short X post for each picked winner on request: who won, what the app does, and links to the app, code and gallery, with a copy button. "Write missing posts" fills in winners picked earlier. Super admins only, and nothing is posted to X.
 - Admin > Winners has a prize checklist for each week and the Grand Prize, one line per prize a partner sends, with the date it was checked off. Super admins edit the list. Lists stay in the database, and judges only see weeks that have a winner. The CSV export gains a "Prizes Still To Send" column.
 - `/admin` links to the `/brand` guide and downloads from the sidebar and the account menu. The public site still doesn't link to it.
@@ -64,6 +66,7 @@ All notable changes to Build Break are documented here.
 
 ### Fixed
 
+- Saving a submission with a new image now keeps the "Saved" confirmation on screen.
 - AI review text no longer cuts off mid-word. New scans keep the full text. Older cut text ends on a whole word with a note to rescan.
 - `/admin` on phones: actions no longer sit off the edge, a phone held sideways gets the phone layout, and going back returns to the same place in the list.
 - `/admin` accessibility: keyboard focus stays put after saving, deciding or cancelling, hints are linked to their fields, field borders are easier to see, locked buttons say why, and high contrast mode shows what's selected.
