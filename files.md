@@ -98,7 +98,7 @@
 - `admin.ts` admin-gated user management (`listUsers`, `setAdmin`) and weekly auto-approval settings, eligibility checks, private rejection reasons, submission review and winner selection (`listSubmissions`, `setSubmissionStatus`, `setWinner`)
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
 - `schema.ts` defines `signups`, auth, weekly gallery approval settings and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
-- `signups.ts` `submitSignup` upsert mutation with handle/email validation and `getSignupCount` aggregate query
+- `signups.ts` `submitSignup` upsert mutation with handle/email validation and internal `getSignupCount` total, not readable from the site
 - `analytics.ts` conflict free `trackPageView`, `heartbeat`, admin-only `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
 - `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs

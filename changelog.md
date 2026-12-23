@@ -60,6 +60,7 @@ All notable changes to Build Break are documented here.
 
 ### Changed
 
+- The total number of signups is no longer public. `signups:getSignupCount` is internal, so only the Convex dashboard and CLI can read it. The unused signup count badge is gone.
 - Eligibility in Admin > Submissions lists every check in a fixed order with a one-line verdict. A missing `hackathon.md` now flags an entry. A picked partner that isn't found in the code is a gray note and no longer flags the entry or blocks auto-approval. The weekly check button also rechecks pending entries saved under the old rules.
 - The approve, reject and winner buttons on a submission in `/admin` sit at the top, under the title, instead of below the entry. They stay in view while the entry scrolls.
 - The homepage now says “$20K+ in prizes and cash” and highlights the Monday prize announcement in gold below a larger introduction.

@@ -1,4 +1,4 @@
-import { mutation, query } from "./_generated/server";
+import { internalQuery, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import { queueWelcome } from "./email";
 
@@ -99,9 +99,9 @@ export const submitSignup = mutation({
 });
 
 /**
- * Return the live count of registered builders without exposing signup records.
+ * Total signups, for the Convex dashboard and CLI. Internal so visitors can't read it.
  */
-export const getSignupCount = query({
+export const getSignupCount = internalQuery({
   args: {},
   returns: v.number(),
   handler: async (ctx) => {

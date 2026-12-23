@@ -1,7 +1,7 @@
 import { FormEvent, useState } from "react";
 import { Check } from "lucide-react";
-import { useMutation, useQuery } from "convex/react";
-import { getSignupCountRef, submitSignupRef } from "../lib/convexApi";
+import { useMutation } from "convex/react";
+import { submitSignupRef } from "../lib/convexApi";
 
 interface SignupFormProps {
   convexConnected: boolean;
@@ -37,12 +37,9 @@ export function SignupForm({ convexConnected }: SignupFormProps) {
 
 function ConnectedSignupForm() {
   const submitSignup = useMutation(submitSignupRef);
-  // Skip the count subscription while the builder badge is hidden.
-  const signupCount = useQuery(getSignupCountRef, "skip");
 
   return (
     <SignupFormView
-      signupCount={typeof signupCount === "number" ? signupCount : null}
       isPreviewMode={false}
       onSubmit={async (payload) => {
         const res = await submitSignup(payload);
@@ -60,7 +57,6 @@ function ConnectedSignupForm() {
 function LocalPreviewSignupForm() {
   return (
     <SignupFormView
-      signupCount={null}
       isPreviewMode={true}
       onSubmit={async (payload) => {
         const handle = normalizeLocalHandle(payload.twitterHandle);
@@ -79,7 +75,6 @@ function LocalPreviewSignupForm() {
 }
 
 interface SignupFormViewProps {
-  signupCount: number | null;
   isPreviewMode: boolean;
   onSubmit: (payload: {
     name: string;
@@ -147,9 +142,6 @@ function SignupFormView({ isPreviewMode, onSubmit }: SignupFormViewProps) {
     <aside className="signup-card" aria-label="Sign up for Build Break updates">
       <div className="signup-header">
         <h2 className="signup-title">Sign up for updates</h2>
-        {/* {signupCount !== null && signupCount > 0 ? (
-          <span className="signup-count">{signupCount} builders in</span>
-        ) : null} */}
       </div>
 
       {submitted ? (

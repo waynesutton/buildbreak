@@ -4,6 +4,8 @@
 
 ## In Progress
 
+- [ ] 2026-12-23 Make the signup total private. Updated `convex/signups.ts`, `SignupForm.tsx`, `convexApi.ts` and `tokens.css`. Verified on dev: public calls are refused and `npx convex run signups:getSignupCount` still works. Both type checks, Vite build, eligibility tests and a production dry run pass. Waiting for Wayne's approval to deploy.
+
 
 
 

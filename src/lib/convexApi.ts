@@ -90,12 +90,6 @@ export const submitSignupRef = makeFunctionReference<
   SubmitSignupResult
 >("signups:submitSignup");
 
-export const getSignupCountRef = makeFunctionReference<
-  "query",
-  Record<string, never>,
-  number
->("signups:getSignupCount");
-
 export const trackPageViewRef = makeFunctionReference<
   "mutation",
   TrackPageViewArgs,
