@@ -4,12 +4,12 @@
 
 ## In Progress
 
-- [ ] Add an optional demo video link and a clearer optional app image to `/submit`. Added `AdminVideo.tsx`, `videoEmbed.ts` and `scripts/test-submission-media.ts`; updated `convex/schema.ts`, `submissions.ts`, `admin.ts`, `judging.ts`, `profiles.ts`, `GalleryPages.tsx`, `AdminSubmissionDetail.tsx`, `AdminWinners.tsx`, `convexApi.ts`, `admin.css` and `tokens.css`. Verified: all seven Bun tests, the eligibility test, both type checks, Vite build, and submit, admin playback and gallery on the dev backend. Pending: production release, Convex functions before the static site.
 
 
 
 ## Completed
 
+- [x] 2026-12-23 07:17 UTC Add an optional demo video link and a clearer optional app image to `/submit`. Added `AdminVideo.tsx`, `videoEmbed.ts` and `scripts/test-submission-media.ts`; updated `convex/schema.ts`, `submissions.ts`, `admin.ts`, `judging.ts`, `profiles.ts`, `GalleryPages.tsx`, `AdminSubmissionDetail.tsx`, `AdminWinners.tsx`, `convexApi.ts`, `admin.css` and `tokens.css`. Verified: all seven Bun tests, the eligibility test, both type checks, Vite build, and submit, admin playback and gallery on the dev backend. Released and checked on buildbreak.sh: submit fields, gallery and the live query.
 - [x] 2026-12-22 21:01 UTC Add on-demand X posts and a weekly prize checklist to Admin > Winners. Added `convex/winnerPosts.ts`, `convex/winnerPostText.ts`, `convex/prizeChecklist.ts`, `scripts/test-winner-posts.ts` and `scripts/test-prize-checklist.ts`; updated `convex/schema.ts`, `convex/aiScanner.ts`, `convex/judging.ts`, `AdminWinners.tsx`, `convexApi.ts` and `admin.css`. Verified: both convex-test scripts, both type checks, Vite build, live AI runs on the dev backend, and light, dark and 375px on sample data. After deploying, run `prizeChecklist:importLists` with the private lists file.
 - [x] 2026-12-22 Show eligibility as a checklist, flag missing build logs and stop flagging undetected partners. prds/submission-eligibility.md. Updated `convex/scan.ts`, `eligibilityModel.ts`, `admin.ts`, `AdminSubmissionDetail.tsx`, `AdminSubmissions.tsx`, `admin.css` and `test-eligibility.mjs`.
 
