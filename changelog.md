@@ -6,6 +6,8 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Public weekly galleries on `/gallery` now support sorting by Most recent, Date added (newest), Date added (oldest), and Stack used, plus filtering by partner stack with per week counts and shareable URL query params. Cards display their added and updated dates.
+- Admin > Submissions now supports the same stack filter across Review queue, AI ranking, and Judge ranking, adds Date added (newest), Date added (oldest), and Stack used sorts to the Review queue, makes the Built with and Added columns sortable in table view, and shows the Added date in the submission detail panel.
 - Mobile headers on `/gallery`, `/submit`, and `/profile` now match the homepage boxed navigation bar inside a bordered terminal panel with 40px inset link boxes and outlined action buttons, keeping desktop unchanged.
 - Mobile homepage navigation now sits inside a bordered terminal panel with 40px inset button boxes for Gallery, FAQ, and Community above outlined action buttons, improving contrast and tap targets on phones and keeping desktop unchanged.
 - Builders can add a demo video link on `/submit`, with a suggested limit of 3 minutes. It's optional. Gallery cards and public profiles show a play icon and a Video link, and admins can watch YouTube, Vimeo, Loom, Google Drive and direct video files inside Submissions and Winners. Other links open in a new tab.

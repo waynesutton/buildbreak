@@ -384,6 +384,8 @@ export const listByWeek = query({
       builderUsername: v.union(v.string(), v.null()),
       isWeeklyWinner: v.boolean(),
       isGrandWinner: v.boolean(),
+      createdAt: v.number(),
+      updatedAt: v.number(),
     }),
   ),
   handler: async (ctx, args) => {
@@ -427,6 +429,8 @@ export const listByWeek = query({
           builderUsername: builder?.username ?? null,
           isWeeklyWinner: showWeekly && row.weeklyWinner === true,
           isGrandWinner: showGrand && row.grandWinner === true,
+          createdAt: row.createdAt,
+          updatedAt: row.updatedAt,
         };
       }),
     );

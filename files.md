@@ -10,6 +10,7 @@
 - `scripts/test-prize-checklist.ts` checks prize list import, access, private weeks, checkmarks and edits with Bun and convex-test.
 - `scripts/test-ai-text.ts` checks AI review text limits and old cut text with Bun or Node 24.
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
+- `scripts/test-gallery-filters.ts` checks public gallery and admin submission sort modes, stack counts, stack filters and card dates with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
 
@@ -118,6 +119,7 @@
 - `useMedia.ts` media query hook and the shared phone query
 - `useKeepFocus.ts` returns keyboard focus after saves, confirm steps and decisions in the admin
 - `adminRanking.ts` shared places for the AI and judge rankings in Admin > Submissions
+- `submissionFilters.ts` shared sort modes, partner stack counts, stack filters and card date helpers for `/gallery` and Admin > Submissions
 - `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 

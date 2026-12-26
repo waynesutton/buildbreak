@@ -354,7 +354,8 @@ select.adm-input {
 .adm-pagebar, .adm-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
 .adm-pagebar-main { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .adm-pagebar-main .adm-search { flex-basis: 280px; }
-.adm-toolbar-end { display: flex; flex: 0 1 auto; align-items: center; gap: 8px; min-width: 0; }
+.adm-toolbar-end { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.adm-toolbar-end .adm-sort { flex: 0 1 auto; min-width: 0; }
 .adm-toolbar-judges .adm-switch { flex: none; white-space: nowrap; }
 .adm-toolbar-judges .adm-sort { flex: 0 1 200px; min-width: 120px; }
 .adm-toolbar-judges .adm-sort select { width: 100%; text-overflow: ellipsis; }
@@ -648,6 +649,9 @@ select.adm-input {
 
   .adm-page, .adm-page-fill { display: flex; flex-direction: column; height: auto; padding-top: 14px; padding-bottom: 24px; }
   .adm-pagebar, .adm-pagebar-main, .adm-toolbar { width: 100%; }
+  .adm-toolbar-end .adm-search { flex: 1 1 100%; }
+  .adm-toolbar-end .adm-sort { flex: 1 1 140px; }
+  .adm-toolbar-end .adm-sort select { width: 100%; text-overflow: ellipsis; }
   .adm-toolbar-judges { flex-wrap: wrap; }
   .adm-toolbar-judges .adm-search { flex: 1 1 100%; }
   .adm-toolbar-judges .adm-sort { flex: 1; }

@@ -201,6 +201,8 @@ export type GalleryCard = {
   builderUsername: string | null;
   isWeeklyWinner: boolean;
   isGrandWinner: boolean;
+  createdAt: number;
+  updatedAt: number;
 };
 
 export type PublishedWinner = {
@@ -394,6 +396,7 @@ export type AdminSubmission = {
   builderName: string;
   builderEmail: string | null;
   builderGithubLogin: string | null;
+  createdAt: number;
   updatedAt: number;
 };
 

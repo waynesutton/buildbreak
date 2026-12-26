@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown,
+  ArrowUp,
   Ban,
   CircleAlert,
   CircleCheck,
@@ -40,6 +41,15 @@ import {
 } from "../lib/convexApi";
 import { mendCut } from "../../convex/aiText";
 import { ordinal, type Place, rankPlaces } from "../lib/adminRanking";
+import {
+  ADMIN_SORT_OPTIONS,
+  compareAdminSubmissions,
+  matchesStack,
+  partnerStackSummary,
+  stackNameById,
+  stackOptionsFor,
+  type AdminSort,
+} from "../lib/submissionFilters";
 import type { AdminRank } from "../lib/useAdminLocation";
 import { PHONE, useMedia } from "../lib/useMedia";
 import { useStored } from "../lib/useStored";
@@ -79,7 +89,7 @@ const FILTERS = [
 ] as const;
 
 type Filter = (typeof FILTERS)[number][0];
-type Sort = "ai" | "votes" | "newest";
+type Sort = AdminSort;
 type Group = { key: string; label: string; tone: Tone; icon: LucideIcon; rows: Array<AdminSubmission> };
 type Stage = "flagged" | "incomplete" | "pending" | "approved" | "rejected";
 
@@ -122,8 +132,15 @@ function StageStatus({ row }: { row: AdminSubmission }) {
 }
 
 function found(row: AdminSubmission, term: string) {
-  return [row.title, row.builderName, row.builderEmail, row.builderGithubLogin, row.teammateName, row.rejectionReason]
-    .some((text) => text?.toLowerCase().includes(term));
+  return [
+    row.title,
+    row.builderName,
+    row.builderEmail,
+    row.builderGithubLogin,
+    row.teammateName,
+    row.rejectionReason,
+    ...stackNames(row.stack),
+  ].some((text) => text?.toLowerCase().includes(term));
 }
 
 export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, item, onItem }: {
@@ -137,6 +154,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
 }) {
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<Sort>("ai");
+  const [stackFilter, setStackFilter] = useState("");
   const [search, setSearch] = useState("");
   const [layout, setLayout] = useStored("bb-admin-layout", "split");
   const [names, setNames] = useStored("bb-admin-voters", "on");
@@ -187,14 +205,25 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
   const judgeId = judge?.id;
   const showNames = rank === "judges" && names === "on";
 
+  const stackOptions = useMemo(() => stackOptionsFor(rows ?? []), [rows]);
+  const activeStackName = stackFilter ? stackNameById(stackFilter) : null;
+
   const term = search.trim().toLowerCase();
   const visible = useMemo(() => {
-    const score = (row: AdminSubmission) =>
-      sort === "ai" ? (reviews.get(row.id)?.overallScore ?? -1) : sort === "votes" ? (votes.get(row.id)?.count ?? 0) : 0;
+    const scores = {
+      aiScore: (id: string) => reviews.get(id)?.overallScore ?? -1,
+      voteCount: (id: string) => votes.get(id)?.count ?? 0,
+    };
     return (rows ?? [])
-      .filter((row) => (rank || matches(row, filter)) && (!judgeId || votes.get(row.id)?.voters.some((voter) => voter.judgeId === judgeId)) && (!term || found(row, term)))
-      .sort((a, b) => score(b) - score(a) || b.updatedAt - a.updatedAt);
-  }, [rows, reviews, votes, rank, judgeId, filter, sort, term]);
+      .filter(
+        (row) =>
+          (rank || matches(row, filter)) &&
+          matchesStack(row.stack, stackFilter) &&
+          (!judgeId || votes.get(row.id)?.voters.some((voter) => voter.judgeId === judgeId)) &&
+          (!term || found(row, term)),
+      )
+      .sort((a, b) => compareAdminSubmissions(a, b, sort, scores));
+  }, [rows, reviews, votes, rank, judgeId, filter, stackFilter, sort, term]);
 
   // Places come from the whole week, so a search never changes them. Each uses its own signal only.
   const places = useMemo(() => {
@@ -211,7 +240,8 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
     : STAGES.map((stage) => ({ key: stage, ...STAGE[stage], rows: visible.filter((row) => stageOf(row) === stage) }));
   const listed = rank ? groups.flatMap((group) => group.rows) : visible;
   // One filter or a search shows its matches even if that group was folded.
-  const isOpen = (key: string) => !closed.has(key) || judge !== undefined || (!rank && filter !== "all") || term !== "";
+  const isOpen = (key: string) =>
+    !closed.has(key) || judge !== undefined || stackFilter !== "" || (!rank && filter !== "all") || term !== "";
   const order = split ? groups.flatMap((group) => (isOpen(group.key) ? group.rows : [])) : listed;
   const picked = item ? rows?.find((row) => row.id === item) : undefined;
   const active = picked ?? (split ? (order[0] ?? listed[0]) : undefined);
@@ -314,7 +344,8 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
   if (!windows || weekId === null) return <Loading />;
 
   const weekInfo = SCHEDULE_WEEKS.find((entry) => entry.id === weekId);
-  const count = (key: Filter) => (rows ?? []).filter((row) => matches(row, key)).length;
+  const count = (key: Filter) =>
+    (rows ?? []).filter((row) => matchesStack(row.stack, stackFilter) && matches(row, key)).length;
   const unchecked = (rows ?? []).filter((row) => row.status === "pending" && (!row.eligibility || (row.eligibility.result && !row.eligibility.result.checks))).length;
   const scanning = (judging?.reviews ?? []).filter((r) => r.status === "queued" || r.status === "running").length;
 
@@ -356,15 +387,19 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
           ? "Nothing matches that search"
           : !rows?.length
             ? `No submissions for ${weekLabel(weekId)} yet`
-            : filter === "incomplete"
-              ? "No unfinished checks"
-              : filter === "pending"
-                ? "Nothing is waiting for review"
-                : `No ${filter} submissions this week`
+            : stackFilter
+              ? `No submissions using ${activeStackName ?? "that stack"} match`
+              : filter === "incomplete"
+                ? "No unfinished checks"
+                : filter === "pending"
+                  ? "Nothing is waiting for review"
+                  : `No ${filter} submissions this week`
       }
     >
-      {term || (!rank && filter !== "all") ? (
-        <Button onClick={() => { setSearch(""); setFilter("all"); setJudgeChoice(""); }}>Show all entries</Button>
+      {term || stackFilter !== "" || (!rank && filter !== "all") || judgeChoice !== "" ? (
+        <Button onClick={() => { setSearch(""); setFilter("all"); setStackFilter(""); setJudgeChoice(""); }}>
+          Show all entries
+        </Button>
       ) : null}
     </Empty>
   );
@@ -466,6 +501,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                     {rank === "ai" ? "ranked by AI score" : `ranked by votes from ${plural(judges.length, "judge")}`}. Ties share a place.
                   </>
                 )}
+                {stackFilter && activeStackName ? ` Showing ${plural(visible.length, "entry", "entries")} with ${activeStackName}.` : ""}
               </p>
             ) : (
               <Segmented
@@ -476,7 +512,30 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
               />
             )}
             <div className={cx("adm-toolbar-end", rank === "judges" && "adm-toolbar-judges")}>
-              <SearchField label="App, builder or reason" value={search} onChange={setSearch} />
+              <SearchField label="App, builder, stack or reason" value={search} onChange={setSearch} />
+              {stackOptions.length > 0 || stackFilter ? (
+                <label className="adm-sort">
+                  <span className="adm-sr">Filter by stack</span>
+                  <select
+                    className="adm-input"
+                    value={stackFilter}
+                    onChange={(event) => {
+                      setStackFilter(event.target.value);
+                      onItem(null);
+                    }}
+                  >
+                    <option value="">All stacks</option>
+                    {stackFilter && activeStackName && !stackOptions.some((option) => option.id === stackFilter) ? (
+                      <option value={stackFilter}>{activeStackName} (0)</option>
+                    ) : null}
+                    {stackOptions.map((option) => (
+                      <option key={option.id} value={option.id}>
+                        {option.name} ({option.count})
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ) : null}
               {rank === "judges" && judges.length > 0 ? (
                 <>
                   <Switch checked={showNames} onChange={(on) => setNames(on ? "on" : "off")}>Show who voted</Switch>
@@ -489,14 +548,18 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                   </label>
                 </>
               ) : null}
-              {rank ? null : <label className="adm-sort">
-                <span className="adm-sr">Sort by</span>
-                <select className="adm-input" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
-                  <option value="ai">AI score</option>
-                  <option value="votes">Judge votes</option>
-                  <option value="newest">Newest</option>
-                </select>
-              </label>}
+              {rank ? null : (
+                <label className="adm-sort">
+                  <span className="adm-sr">Sort by</span>
+                  <select className="adm-input" value={sort} onChange={(event) => setSort(event.target.value as Sort)}>
+                    {ADMIN_SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <div className="adm-seg adm-layout" role="group" aria-label="Layout">
                 <button type="button" aria-pressed={split} title="Split view" onClick={() => setLayout("split")}>
                   <Columns2 aria-hidden="true" /><span className="adm-sr">Split view</span>
@@ -542,7 +605,13 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                               : <RowIcon row={row} isPick={row.id === pick?.id} />
                           }
                           title={row.title}
-                          meta={showNames ? votedBy(votes.get(row.id)) : (rank ? rowNote(row, row.id === pick?.id) : "") + team(row)}
+                          meta={
+                            showNames
+                              ? votedBy(votes.get(row.id))
+                              : rank
+                                ? rowNote(row, row.id === pick?.id) + team(row)
+                                : queueMeta(row, sort)
+                          }
                           right={
                             rank ? (
                               <RankScore
@@ -584,8 +653,8 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                   sort={rank === "judges" ? "votes" : (rank ?? sort)}
                   onSort={(next) => {
                     if (!rank) return setSort(next);
-                    // In a ranking the headers switch tabs. Newest only exists in the queue.
-                    if (next === "newest") setSort(next);
+                    // In a ranking, AI and Votes switch tabs; date and stack sorts open the queue.
+                    if (next !== "ai" && next !== "votes") setSort(next);
                     onRank(next === "ai" ? "ai" : next === "votes" ? "judges" : null);
                   }}
                   activeId={active?.id}
@@ -637,6 +706,15 @@ function votedBy(vote: JudgeVoteSummary | undefined) {
 
 function team(row: AdminSubmission): string {
   return row.teammateName ? `${row.builderName} and ${row.teammateName}` : row.builderName;
+}
+
+function queueMeta(row: AdminSubmission, sort: Sort): string {
+  if (sort === "stack") return `${team(row)} · ${partnerStackSummary(row.stack)}`;
+  if (sort === "added_desc" || sort === "added_asc") {
+    return `${team(row)} · Added ${formatDate(row.createdAt ?? row.updatedAt)}`;
+  }
+  if (sort === "recent") return `${team(row)} · Updated ${formatDate(row.updatedAt)}`;
+  return team(row);
 }
 
 /** What the status icon would have said, when it isn't plain approved. */
@@ -745,14 +823,15 @@ function SubmissionTable({ rows, places, showNames, reviews, votes, sort, onSort
   pickId?: string;
   onSelect: (id: string) => void;
 }) {
-  const sortable = (key: Sort, label: string, className: string) => (
-    <th scope="col" className={className} aria-sort={sort === key ? "descending" : undefined}>
+  const sortable = (key: Sort, label: string, className: string, dir: "ascending" | "descending" = "descending") => (
+    <th scope="col" className={className} aria-sort={sort === key ? dir : undefined}>
       <button type="button" onClick={() => onSort(key)}>
         {label}
-        {sort === key ? <ArrowDown aria-hidden="true" /> : null}
+        {sort === key ? (dir === "ascending" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />) : null}
       </button>
     </th>
   );
+  const byAdded = sort === "added_asc" || sort === "added_desc";
   return (
     <div className="adm-panel">
       <table className="adm-table adm-table-subs">
@@ -762,8 +841,17 @@ function SubmissionTable({ rows, places, showNames, reviews, votes, sort, onSort
             <th scope="col">Status</th>
             {sortable("ai", "AI", "adm-num")}
             {sortable("votes", "Votes", "adm-num adm-col-votes")}
-            <th scope="col" className="adm-col-stack">Built with</th>
-            {sortable("newest", "Updated", "adm-col-date")}
+            {sortable("stack", "Built with", "adm-col-stack", "ascending")}
+            {byAdded ? (
+              <th scope="col" className="adm-col-date" aria-sort={sort === "added_asc" ? "ascending" : "descending"}>
+                <button type="button" onClick={() => onSort(sort === "added_asc" ? "added_desc" : "added_asc")}>
+                  Added
+                  {sort === "added_asc" ? <ArrowUp aria-hidden="true" /> : <ArrowDown aria-hidden="true" />}
+                </button>
+              </th>
+            ) : (
+              sortable("recent", "Updated", "adm-col-date")
+            )}
           </tr>
         </thead>
         <tbody>
@@ -798,7 +886,7 @@ function SubmissionTable({ rows, places, showNames, reviews, votes, sort, onSort
               <td className="adm-num">{scoreText(reviews.get(row.id))}</td>
               <td className="adm-num adm-col-votes">{votes.get(row.id)?.count ?? 0}</td>
               <td className="adm-secondary adm-col-stack">{stackNames(row.stack).join(", ") || "Not given"}</td>
-              <td className="adm-muted adm-col-date">{formatDate(row.updatedAt)}</td>
+              <td className="adm-muted adm-col-date">{formatDate(byAdded ? (row.createdAt ?? row.updatedAt) : row.updatedAt)}</td>
             </tr>
           ))}
         </tbody>

@@ -176,6 +176,7 @@ export const listSubmissions = query({
       builderName: v.string(),
       builderEmail: v.union(v.string(), v.null()),
       builderGithubLogin: v.union(v.string(), v.null()),
+      createdAt: v.number(),
       updatedAt: v.number(),
     }),
   ),
@@ -216,6 +217,7 @@ export const listSubmissions = query({
           builderName: builder?.name ?? "Builder",
           builderEmail: await emailFor(ctx, row.userId),
           builderGithubLogin: builder?.githubLogin ?? null,
+          createdAt: row.createdAt,
           updatedAt: row.updatedAt,
         };
       }),

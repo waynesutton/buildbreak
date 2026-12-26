@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Check, Play } from "lucide-react";
 import { AuthBar } from "./AuthBar";
@@ -7,6 +7,16 @@ import { CommunityBar, CommunityNavLink } from "./Community";
 import { Starfield } from "./Starfield";
 import { PARTNERS } from "../data/partners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
+import {
+  filterAndSortGallery,
+  GALLERY_SORT_OPTIONS,
+  galleryCardDateLine,
+  isGallerySort,
+  isKnownStackId,
+  stackNameById,
+  stackOptionsFor,
+  type GallerySort,
+} from "../lib/submissionFilters";
 import {
   deleteMySubmissionRef,
   generateUploadUrlRef,
@@ -123,6 +133,33 @@ function initialGalleryWeek(): string | null {
   return param && SCHEDULE_WEEKS.some((w) => w.id === param) ? param : null;
 }
 
+function initialGallerySort(): GallerySort {
+  if (typeof window === "undefined") return "recent";
+  const param = new URLSearchParams(window.location.search).get("sort");
+  return isGallerySort(param) ? param : "recent";
+}
+
+function initialGalleryStack(): string {
+  if (typeof window === "undefined") return "";
+  const param = new URLSearchParams(window.location.search).get("stack");
+  return isKnownStackId(param) ? param : "";
+}
+
+function updateGalleryUrl(patch: { week?: string; sort?: GallerySort; stack?: string }) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  if (patch.week !== undefined) url.searchParams.set("week", patch.week);
+  if (patch.sort !== undefined) {
+    if (patch.sort === "recent") url.searchParams.delete("sort");
+    else url.searchParams.set("sort", patch.sort);
+  }
+  if (patch.stack !== undefined) {
+    if (!patch.stack) url.searchParams.delete("stack");
+    else url.searchParams.set("stack", patch.stack);
+  }
+  window.history.replaceState(null, "", url.pathname + url.search);
+}
+
 // Refresh at the next boundary and when a backgrounded tab wakes.
 export function useWeekClock(windows: WeekWindows | undefined) {
   const [now, setNow] = useState(Date.now);
@@ -153,6 +190,8 @@ function GalleryBody() {
   const windows = useQuery(weekWindowsRef, {});
   const now = useWeekClock(windows);
   const [picked, setPicked] = useState<string | null>(initialGalleryWeek);
+  const [sort, setSort] = useState<GallerySort>(initialGallerySort);
+  const [stackFilter, setStackFilter] = useState<string>(initialGalleryStack);
   const publishedWinners = useQuery(listPublishedWinnersRef, {});
   const isWinnersTab = picked === "winners";
   const weekId = isWinnersTab ? null : (picked ?? (windows ? latestStartedWeekId(windows, now) : null));
@@ -161,13 +200,33 @@ function GalleryBody() {
   const total = useQuery(approvedCountRef, weekId && cards && cards.length >= 200 ? { weekId } : "skip");
   const count = cards && cards.length >= 200 ? total : cards?.length;
 
+  const stackOptions = useMemo(() => stackOptionsFor(cards ?? []), [cards]);
+  const visibleCards = useMemo(
+    () => (cards ? filterAndSortGallery(cards, { sort, stackId: stackFilter }) : undefined),
+    [cards, sort, stackFilter],
+  );
+  const activeStackName = stackFilter ? stackNameById(stackFilter) : null;
+  const hasFilters = sort !== "recent" || stackFilter !== "";
+
   function selectWeek(id: string) {
     setPicked(id);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("week", id);
-      window.history.replaceState(null, "", url.pathname + url.search);
-    }
+    updateGalleryUrl({ week: id });
+  }
+
+  function changeSort(next: GallerySort) {
+    setSort(next);
+    updateGalleryUrl({ sort: next });
+  }
+
+  function changeStack(next: string) {
+    setStackFilter(next);
+    updateGalleryUrl({ stack: next });
+  }
+
+  function resetFilters() {
+    setSort("recent");
+    setStackFilter("");
+    updateGalleryUrl({ sort: "recent", stack: "" });
   }
 
   if (!windows || (!isWinnersTab && weekId === null)) return <LoadingLine />;
@@ -208,6 +267,11 @@ function GalleryBody() {
             <>
               Winners · <strong>{publishedWinners?.length ?? "…"}</strong> announced
             </>
+          ) : stackFilter && cards !== undefined && visibleCards !== undefined ? (
+            <>
+              {weekLabel(weekId!)} · <strong>{visibleCards.length}</strong> of {count ?? cards.length}{" "}
+              {(count ?? cards.length) === 1 ? "submission" : "submissions"}
+            </>
           ) : (
             <>
               {weekLabel(weekId!)} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
@@ -215,6 +279,50 @@ function GalleryBody() {
           )}
         </output>
       </div>
+
+      {!isWinnersTab && cards && cards.length > 0 ? (
+        <div className="gallery-filters" role="region" aria-label="Filter and sort submissions">
+          <label className="gallery-filter">
+            <span className="gallery-filter-label">Sort</span>
+            <select
+              className="gallery-select"
+              aria-label="Sort submissions"
+              value={sort}
+              onChange={(event) => changeSort(event.target.value as GallerySort)}
+            >
+              {GALLERY_SORT_OPTIONS.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="gallery-filter">
+            <span className="gallery-filter-label">Stack</span>
+            <select
+              className="gallery-select"
+              aria-label="Filter by stack used"
+              value={stackFilter}
+              onChange={(event) => changeStack(event.target.value)}
+            >
+              <option value="">All stacks</option>
+              {stackFilter && activeStackName && !stackOptions.some((o) => o.id === stackFilter) ? (
+                <option value={stackFilter}>{activeStackName} (0)</option>
+              ) : null}
+              {stackOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.name} ({option.count})
+                </option>
+              ))}
+            </select>
+          </label>
+          {hasFilters ? (
+            <button type="button" className="auth-button gallery-filter-reset" onClick={resetFilters}>
+              Reset
+            </button>
+          ) : null}
+        </div>
+      ) : null}
 
       {isWinnersTab ? (
         publishedWinners === undefined ? (
@@ -265,7 +373,7 @@ function GalleryBody() {
             ))}
           </ul>
         )
-      ) : cards === undefined ? (
+      ) : cards === undefined || visibleCards === undefined ? (
         <LoadingLine />
       ) : cards.length === 0 ? (
         <GalleryEmpty
@@ -273,12 +381,25 @@ function GalleryBody() {
           opensAt={windows.weeks.find((w) => w.weekId === weekId)?.opensAt ?? null}
           testOpen={windows.testOpenWeek === weekId}
         />
+      ) : visibleCards.length === 0 ? (
+        <div className="gallery-empty">
+          <p className="gallery-empty-title">
+            No {weekLabel(weekId!)} submissions match {activeStackName ?? "that stack"}
+          </p>
+          <p className="gallery-empty-copy">
+            Try another partner stack or view every approved project in {weekLabel(weekId!)}.
+          </p>
+          <button type="button" className="auth-button auth-button-primary" onClick={() => changeStack("")}>
+            Show all {weekLabel(weekId!)} projects
+          </button>
+        </div>
       ) : (
         <ul className="gallery-grid">
-          {cards.map((card) => (
+          {visibleCards.map((card) => (
             <ProjectCard
               key={card.id}
               project={card}
+              meta={galleryCardDateLine(card.createdAt, card.updatedAt)}
               winnerBadge={
                 card.isGrandWinner
                   ? "Grand Prize Winner"
@@ -336,6 +457,8 @@ interface ProjectCardProps {
   project: ProjectCardProject;
   // Small line above the title, such as the week on a profile.
   eyebrow?: string;
+  // Optional date metadata shown under the stack line.
+  meta?: string;
   // Optional published winner label shown in star gold.
   winnerBadge?: string;
   // Who built it: the builder on the gallery, the teammate on a profile.
@@ -343,7 +466,7 @@ interface ProjectCardProps {
 }
 
 /** One approved project. Shared by the gallery and public profiles so both stay in step. */
-export function ProjectCard({ project, eyebrow, winnerBadge, byline }: ProjectCardProps) {
+export function ProjectCard({ project, eyebrow, meta, winnerBadge, byline }: ProjectCardProps) {
   return (
     <li className={"gallery-card" + (winnerBadge ? " gallery-card-winner" : "")}>
       {project.screenshotUrl ? (
@@ -361,6 +484,7 @@ export function ProjectCard({ project, eyebrow, winnerBadge, byline }: ProjectCa
       {project.stack.length > 0 ? (
         <p className="gallery-card-stack">Built with {stackNames(project.stack).join(", ")}</p>
       ) : null}
+      {meta ? <p className="gallery-card-meta">{meta}</p> : null}
       <p className="gallery-card-links">
         <a href={project.demoUrl} target="_blank" rel="noreferrer">Live app</a>
         {project.videoUrl ? (

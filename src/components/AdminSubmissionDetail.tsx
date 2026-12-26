@@ -205,6 +205,7 @@ export function SubmissionDetail({
               rows={[
                 ...contactRows(row),
                 ["Built with", stackNames(row.stack).join(", ") || "Not given"],
+                ["Added", formatDate(row.createdAt ?? row.updatedAt)],
                 ["Updated", formatDate(row.updatedAt)],
               ]}
             />
