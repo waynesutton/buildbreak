@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Mobile headers on `/gallery`, `/submit`, and `/profile` now match the homepage boxed navigation bar inside a bordered terminal panel with 40px inset link boxes and outlined action buttons, keeping desktop unchanged.
 - Mobile homepage navigation now sits inside a bordered terminal panel with 40px inset button boxes for Gallery, FAQ, and Community above outlined action buttons, improving contrast and tap targets on phones and keeping desktop unchanged.
 - Builders can add a demo video link on `/submit`, with a suggested limit of 3 minutes. It's optional. Gallery cards and public profiles show a play icon and a Video link, and admins can watch YouTube, Vimeo, Loom, Google Drive and direct video files inside Submissions and Winners. Other links open in a new tab.
 - The optional app image on `/submit` sits right after the repo link, previews before saving and can be removed. It's the picture on the gallery card.

@@ -1660,17 +1660,6 @@ a.partner-tile:focus-visible {
   text-decoration: underline;
 }
 
-@media (max-width: 560px) {
-  .sub-page:has(.submit-closed) .sub-header {
-    gap: 0 12px;
-  }
-
-  .sub-page:has(.submit-closed) .auth-bar {
-    width: 100%;
-    justify-content: flex-start;
-  }
-}
-
 .sub-empty {
   margin: 0;
   font-family: var(--font-mono);
@@ -1899,16 +1888,6 @@ a.partner-tile:focus-visible {
     gap: 12px;
   }
 
-  .gallery-page .sub-header {
-    gap: 0 12px;
-    justify-content: space-between;
-  }
-
-  .gallery-page .auth-bar {
-    width: 100%;
-    justify-content: flex-start;
-  }
-
   .gallery-page .sub-title {
     margin: 4px 0;
   }
@@ -1928,6 +1907,131 @@ a.partner-tile:focus-visible {
 
   .gallery-grid {
     grid-template-columns: 100%;
+  }
+
+  /* Mobile subpage nav (/gallery, /submit, /profile): match boxed homepage nav */
+  .sub-page .sub-header:has(.sub-nav) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    justify-content: stretch;
+    gap: 8px;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-md);
+    background-color: var(--sky-surface);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) > .footer-link:first-child {
+    margin-right: 0;
+    flex: 1 0 auto;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .sub-nav {
+    display: flex;
+    align-items: stretch;
+    flex: 2 1 auto;
+    gap: 8px;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .footer-link {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--sky-inset);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .footer-link:hover,
+  .sub-page .sub-header:has(.sub-nav) .footer-link:focus-visible {
+    border-color: var(--terminal-green);
+    color: var(--terminal-green);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-bar {
+    flex: 1 0 100%;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    justify-content: stretch;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-bar:has(.auth-button-admin) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-user {
+    grid-column: 1 / -1;
+    margin-right: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-name {
+    max-width: none;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-error,
+  .sub-page .sub-header:has(.sub-nav) .auth-muted {
+    grid-column: 1 / -1;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button {
+    height: auto;
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--sky-surface-hover);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button:hover,
+  .sub-page .sub-header:has(.sub-nav) .auth-button:focus-visible {
+    border-color: var(--terminal-green);
+    background-color: var(--sky-inset);
+    color: var(--terminal-green);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button-primary {
+    border-color: var(--terminal-green);
+    background-color: var(--terminal-green);
+    color: var(--ink-on-green);
+    font-weight: 700;
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button-primary:hover,
+  .sub-page .sub-header:has(.sub-nav) .auth-button-primary:focus-visible {
+    border-color: var(--terminal-green-hover);
+    background-color: var(--terminal-green-hover);
+    color: var(--ink-on-green);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button-admin {
+    color: var(--star-gold);
+    border-color: var(--star-gold-dim);
+  }
+
+  .sub-page .sub-header:has(.sub-nav) .auth-button-admin:hover,
+  .sub-page .sub-header:has(.sub-nav) .auth-button-admin:focus-visible {
+    border-color: var(--star-gold);
+    color: var(--star-gold);
   }
 }
 
