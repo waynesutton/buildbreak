@@ -1300,6 +1300,119 @@ a.partner-tile:focus-visible {
   color: var(--ink-on-green);
 }
 
+/* Mobile homepage nav: bordered terminal panel with 40px button boxes */
+@media (max-width: 640px) {
+  .home-auth {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-left: 0;
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--border-default);
+    background-color: var(--sky-surface);
+    box-shadow: none;
+  }
+
+  .home-nav-links {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .home-nav-link {
+    flex: 1 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 40px;
+    padding: 0 8px;
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-sm);
+    background-color: var(--sky-inset);
+    font-size: 12.5px;
+    white-space: nowrap;
+    transition: border-color 120ms ease, color 120ms ease, background-color 120ms ease;
+  }
+
+  .home-nav-link:hover,
+  .home-nav-link:focus-visible {
+    border-color: var(--terminal-green);
+    color: var(--terminal-green);
+  }
+
+  .home-auth .auth-bar {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    justify-content: stretch;
+  }
+
+  .home-auth .auth-bar:has(.auth-button-admin) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .home-auth .auth-user {
+    grid-column: 1 / -1;
+    margin-right: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .home-auth .auth-name {
+    max-width: none;
+  }
+
+  .home-auth .auth-error,
+  .home-auth .auth-muted {
+    grid-column: 1 / -1;
+  }
+
+  .home-auth .auth-button {
+    height: auto;
+    min-height: 40px;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    background-color: var(--sky-surface-hover);
+    color: var(--ink-primary);
+    white-space: nowrap;
+  }
+
+  .home-auth .auth-button:hover,
+  .home-auth .auth-button:focus-visible {
+    border-color: var(--terminal-green);
+    background-color: var(--sky-inset);
+    color: var(--terminal-green);
+  }
+
+  .home-auth .auth-button-primary {
+    border-color: var(--terminal-green);
+    background-color: var(--terminal-green);
+    color: var(--ink-on-green);
+    font-weight: 700;
+  }
+
+  .home-auth .auth-button-primary:hover,
+  .home-auth .auth-button-primary:focus-visible {
+    border-color: var(--terminal-green-hover);
+    background-color: var(--terminal-green-hover);
+    color: var(--ink-on-green);
+  }
+
+  .home-auth .auth-button-admin {
+    color: var(--star-gold);
+    border-color: var(--star-gold-dim);
+  }
+
+  .home-auth .auth-button-admin:hover,
+  .home-auth .auth-button-admin:focus-visible {
+    border-color: var(--star-gold);
+    color: var(--star-gold);
+  }
+}
+
 .sub-header {
   display: flex;
   align-items: center;
