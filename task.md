@@ -10,6 +10,7 @@
 
 ## Completed
 
+- [x] 2026-12-26 Delete raw page view and session records after 30 days and keep hourly and daily totals for admins. Updated `convex/analytics.ts`, `convex/crons.ts` and added `scripts/test-analytics-retention.ts`. Verified: five retention checks and both TypeScript checks. Released to buildbreak.sh.
 - [x] 2026-12-26 Match `/gallery`, `/submit`, and `/profile` mobile headers to the boxed homepage navigation bar in `src/styles/tokens.css`. Verified: TypeScript check, Vite production build, and BrowserBear renders at 320px, 390px, and 1280px. Released to buildbreak.sh.
 - [x] 2026-12-26 Improve mobile homepage navigation visibility with a bordered terminal panel and 40px button boxes in `src/styles/tokens.css`. Verified: TypeScript check, Vite production build, and BrowserBear renders at 320px, 390px, and 1280px. Released to buildbreak.sh.
 - [x] 2026-12-23 Make the signup total private. Updated `convex/signups.ts`, `SignupForm.tsx`, `convexApi.ts` and `tokens.css`. Verified on dev: public calls are refused and `npx convex run signups:getSignupCount` still works. Both type checks, Vite build, eligibility tests and a production dry run pass. Released and checked on buildbreak.sh: signed-out calls are refused, and the homepage and gallery load.

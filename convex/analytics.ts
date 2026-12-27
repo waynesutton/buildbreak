@@ -1,4 +1,5 @@
 import { internalMutation, mutation, query } from "./_generated/server";
+import { internal } from "./_generated/api";
 import { v } from "convex/values";
 import { requireAdmin } from "./admin";
 
@@ -7,6 +8,8 @@ const DAY_MS = 86_400_000;
 const SESSION_TTL_MS = 90_000;
 const MAX_RECORD_KEYS = 80;
 const ROLLUP_BATCH_LIMIT = 400;
+const RAW_RETENTION_MS = 30 * DAY_MS;
+const RAW_PRUNE_BATCH_LIMIT = 500;
 
 export const rangeValidator = v.union(
   v.literal("today"),
@@ -487,6 +490,54 @@ export const rollupAnalytics = internalMutation({
       processedViews: newViews.length,
       processedSessions: newSessions.length,
     };
+  },
+});
+
+/**
+ * Daily cleanup of raw pageViews and sessionSummaries older than 30 days.
+ * hourlyStats and dailyStats are never deleted, so admin totals keep their full history.
+ */
+export const pruneRawAnalytics = internalMutation({
+  args: {},
+  returns: v.object({
+    deletedViews: v.number(),
+    deletedSessions: v.number(),
+  }),
+  handler: async (ctx) => {
+    const cursor = await ctx.db
+      .query("rollupCursor")
+      .withIndex("by_key", (q) => q.eq("key", "main"))
+      .unique();
+    // Without a cursor nothing has been counted yet, so nothing is safe to delete.
+    if (!cursor) return { deletedViews: 0, deletedSessions: 0 };
+
+    // Stop at the rollup cursor so a stalled rollup can never lose uncounted rows.
+    const cutoff = Date.now() - RAW_RETENTION_MS;
+    const viewCutoff = Math.min(cutoff, cursor.lastPageViewCreatedAt);
+    const sessionCutoff = Math.min(cutoff, cursor.lastSessionEndedAt);
+
+    const oldViews = await ctx.db
+      .query("pageViews")
+      .withIndex("by_createdAt", (q) => q.lt("createdAt", viewCutoff))
+      .take(RAW_PRUNE_BATCH_LIMIT);
+    const oldSessions = await ctx.db
+      .query("sessionSummaries")
+      .withIndex("by_endedAt", (q) => q.lt("endedAt", sessionCutoff))
+      .take(RAW_PRUNE_BATCH_LIMIT);
+
+    for (const view of oldViews) {
+      await ctx.db.delete("pageViews", view._id);
+    }
+    for (const session of oldSessions) {
+      await ctx.db.delete("sessionSummaries", session._id);
+    }
+
+    // A full batch means more may be waiting. Continue in a new transaction to stay within limits.
+    if (oldViews.length === RAW_PRUNE_BATCH_LIMIT || oldSessions.length === RAW_PRUNE_BATCH_LIMIT) {
+      await ctx.scheduler.runAfter(0, internal.analytics.pruneRawAnalytics, {});
+    }
+
+    return { deletedViews: oldViews.length, deletedSessions: oldSessions.length };
   },
 });
 

@@ -4,6 +4,7 @@
 
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-analytics-retention.ts` checks the 30 day raw analytics cleanup, unchanged admin totals, uncounted records and large backlogs with Bun and convex-test.
 - `scripts/test-gallery-markdown.ts` calls the gallery Markdown routes with stubbed queries and checks week files, the whole gallery, winners, escaping, unknown weeks and weeks not yet open with Bun.
 - `scripts/test-submission-media.ts` checks optional image and video saving, refused links, public visibility and video embeds with Bun and convex-test.
 - `scripts/test-judge-votes.ts` checks voter names, notes, vote times and admin-only access with Bun and convex-test.
@@ -101,8 +102,8 @@
 - `staticHosting.ts` exposes `getCurrentDeployment` for live deployment update prompts
 - `schema.ts` defines `signups`, auth, weekly gallery approval settings and submission tables (`users`, `userContacts`, `submissions`), plus conflict free analytics tables (`pageViews`, `activeSessions`, `sessionSummaries`, `hourlyStats`, `dailyStats`, `rollupCursor`)
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and internal `getSignupCount` total, not readable from the site
-- `analytics.ts` conflict free `trackPageView`, `heartbeat`, admin-only `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
-- `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
+- `analytics.ts` conflict free `trackPageView`, `heartbeat`, admin-only `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations, and `pruneRawAnalytics`, which deletes counted raw records after 30 days
+- `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`, plus a daily `pruneRawAnalytics`
 - `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs, plus the live gallery Markdown routes `/api/gallery.md` and `/api/gallery/<week>.md`
 - `galleryMarkdown.ts` pure renderers that turn public gallery cards and published winners into Markdown, escaping builder text and link characters
 - `partnerStack.ts` partner ids builders can pick in the submit form's Built with checklist, read from `src/data/site-content.json`, plus `cleanStack` to drop unknown ids and repeats
