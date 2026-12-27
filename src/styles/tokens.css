@@ -1749,11 +1749,28 @@ a.partner-tile:focus-visible {
   color: var(--terminal-green);
 }
 
+.gallery-week-row .gallery-count {
+  margin-left: auto;
+}
+
+.gallery-markdown-link {
+  font: 14px/1.5 var(--font-mono);
+  white-space: nowrap;
+}
+
 @media (max-width: 680px) {
   .gallery-week-row {
     flex-direction: column-reverse;
     align-items: stretch;
     gap: 4px;
+  }
+
+  .gallery-week-row .gallery-count {
+    margin-left: 0;
+  }
+
+  .gallery-markdown-link {
+    align-self: flex-end;
   }
 }
 

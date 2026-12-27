@@ -4,6 +4,7 @@
 
 - `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
 - `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `scripts/test-gallery-markdown.ts` calls the gallery Markdown routes with stubbed queries and checks week files, the whole gallery, winners, escaping, unknown weeks and weeks not yet open with Bun.
 - `scripts/test-submission-media.ts` checks optional image and video saving, refused links, public visibility and video embeds with Bun and convex-test.
 - `scripts/test-judge-votes.ts` checks voter names, notes, vote times and admin-only access with Bun and convex-test.
 - `scripts/test-winner-posts.ts` checks X post text, length, access, stale runs and backfill with Bun and convex-test.
@@ -102,7 +103,8 @@
 - `signups.ts` `submitSignup` upsert mutation with handle/email validation and internal `getSignupCount` total, not readable from the site
 - `analytics.ts` conflict free `trackPageView`, `heartbeat`, admin-only `getStats`, and single writer `rollupAnalytics` and `pruneActiveSessions` internal mutations
 - `crons.ts` one minute intervals running `rollupAnalytics` and `pruneActiveSessions`
-- `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs
+- `http.ts` public non PII `/api/geo` HTTP action reading coarse edge location headers without storing IPs, plus the live gallery Markdown routes `/api/gallery.md` and `/api/gallery/<week>.md`
+- `galleryMarkdown.ts` pure renderers that turn public gallery cards and published winners into Markdown, escaping builder text and link characters
 - `partnerStack.ts` partner ids builders can pick in the submit form's Built with checklist, read from `src/data/site-content.json`, plus `cleanStack` to drop unknown ids and repeats
 - `tsconfig.json` TypeScript settings for Convex server functions, with `resolveJsonModule` so `partnerStack.ts` can read the partner list
 
@@ -144,7 +146,7 @@
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
-- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with optional app image and demo video link, partner stack checklist and collapsible teammate fields, private `/profile` page, and the `ProjectCard` shared with public profiles
+- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with optional app image and demo video link, partner stack checklist and collapsible teammate fields, private `/profile` page, a View Markdown link to the live gallery Markdown for the open tab, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
 - `AdminEmail.tsx` super admin Email section: weekly prize and perks emails, welcome email and backfill, perks editor and delivery log

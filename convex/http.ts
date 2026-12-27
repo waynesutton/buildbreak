@@ -1,7 +1,15 @@
 import { httpRouter } from "convex/server";
-import { internal } from "./_generated/api";
-import { env, httpAction } from "./_generated/server";
+import { api, internal } from "./_generated/api";
+import { env, httpAction, type ActionCtx } from "./_generated/server";
 import { resend } from "./email";
+import {
+  renderGalleryMarkdown,
+  renderWeekMarkdown,
+  weekLabel,
+  type MarkdownProject,
+  type MarkdownWeek,
+} from "./galleryMarkdown";
+import { WEEK_WINDOWS } from "./submissions";
 
 const http = httpRouter();
 
@@ -63,6 +71,67 @@ http.route({
       console.error("Resend webhook rejected:", cause);
       return new Response("Invalid webhook", { status: 400 });
     }
+  }),
+});
+
+// Built from the public gallery queries on every request, so a newly approved project
+// shows up here as soon as it shows up on /gallery.
+async function loadWeek(
+  ctx: ActionCtx,
+  window: (typeof WEEK_WINDOWS)[number],
+): Promise<MarkdownWeek> {
+  const cards = await ctx.runQuery(api.submissions.listByWeek, { weekId: window.weekId });
+  return {
+    weekId: window.weekId,
+    opensAt: window.opensAt,
+    projects: cards.map((card) => ({
+      ...card,
+      badge: card.isGrandWinner
+        ? "Grand Prize Winner"
+        : card.isWeeklyWinner
+          ? `${weekLabel(window.weekId)} Winner`
+          : undefined,
+    })),
+  };
+}
+
+function markdownResponse(body: string, status = 200): Response {
+  return new Response(body, {
+    status,
+    headers: {
+      "content-type": "text/markdown; charset=utf-8",
+      "cache-control": "public, max-age=60",
+      "access-control-allow-origin": "*",
+    },
+  });
+}
+
+// Whole gallery at /api/gallery.md.
+http.route({
+  path: "/gallery.md",
+  method: "GET",
+  handler: httpAction(async (ctx) => {
+    const [weeks, winnerRows] = await Promise.all([
+      Promise.all(WEEK_WINDOWS.map((window) => loadWeek(ctx, window))),
+      ctx.runQuery(api.submissions.listPublishedWinners, {}),
+    ]);
+    const winners: Array<MarkdownProject> = winnerRows.map((row) => ({
+      ...row,
+      badge: row.kind === "grand" ? "Grand Prize Winner" : `${weekLabel(row.weekId)} Winner`,
+    }));
+    return markdownResponse(renderGalleryMarkdown(weeks, winners, Date.now()));
+  }),
+});
+
+// One week at /api/gallery/week-1.md through /api/gallery/week-5.md.
+http.route({
+  pathPrefix: "/gallery/",
+  method: "GET",
+  handler: httpAction(async (ctx, req) => {
+    const slug = new URL(req.url).pathname.split("/").pop() ?? "";
+    const window = WEEK_WINDOWS.find((w) => slug === `${w.weekId}.md`);
+    if (!window) return markdownResponse("# Not found\n\nTry /api/gallery.md for every week.\n", 404);
+    return markdownResponse(renderWeekMarkdown(await loadWeek(ctx, window), Date.now()));
   }),
 });
 

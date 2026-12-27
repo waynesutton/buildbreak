@@ -115,6 +115,7 @@ const llmsTxt = [
   "",
   `- [Full event context](${baseUrl}/llms-full.txt): Complete schedule, partners, signup schema, and FAQ`,
   `- [Markdown mirror](${baseUrl}/index.md): Clean markdown rendering of the landing page`,
+  `- [Gallery Markdown](${baseUrl}/api/gallery.md): Every approved project and published winner, updated live as projects are approved. One week at ${baseUrl}/api/gallery/week-1.md through week-5.md`,
   `- [JSON agent feed](${baseUrl}/agent.json): Structured JSON payload for autonomous agents and answer engines`,
   `- [Build Break skill](${skillRawUrl}/SKILL.md): Agent skill (${skillRepoUrl}) that keeps a hackathon.md build log and records partner stack evidence`,
   "",

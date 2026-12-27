@@ -18,6 +18,7 @@ import {
   type GallerySort,
 } from "../lib/submissionFilters";
 import {
+  convexHttpUrl,
   deleteMySubmissionRef,
   generateUploadUrlRef,
   approvedCountRef,
@@ -278,6 +279,14 @@ function GalleryBody() {
             </>
           )}
         </output>
+        <a
+          className="footer-link gallery-markdown-link"
+          href={convexHttpUrl(isWinnersTab ? "/gallery.md" : `/gallery/${weekId}.md`)}
+          target="_blank"
+          rel="noreferrer"
+        >
+          View Markdown
+        </a>
       </div>
 
       {!isWinnersTab && cards && cards.length > 0 ? (

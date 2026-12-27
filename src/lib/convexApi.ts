@@ -125,6 +125,16 @@ export function resolveConvexUrl(): string | null {
   return null;
 }
 
+/**
+ * URL for a Convex HTTP route under /api. Production serves it on the same origin; the
+ * Vite dev server doesn't proxy /api, so dev links go to the deployment's .convex.site.
+ */
+export function convexHttpUrl(path: string): string {
+  const cloud = import.meta.env.DEV ? resolveConvexUrl() : null;
+  if (!cloud) return "/api" + path;
+  return cloud.replace(/\.convex\.cloud\/?$/, ".convex.site") + "/api" + path;
+}
+
 // Sign-in and gallery references. Function names mirror convex/auth.ts, convex/users.ts
 // and convex/submissions.ts.
 export const authApi: ConvexAuthApi = {
