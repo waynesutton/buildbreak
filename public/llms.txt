@@ -11,6 +11,7 @@ Community: Convex Discord, hackathon channel (https://www.convex.dev/community)
 
 - [Full event context](https://buildbreak.sh/llms-full.txt): Complete schedule, partners, signup schema, and FAQ
 - [Markdown mirror](https://buildbreak.sh/index.md): Clean markdown rendering of the landing page
+- [Gallery Markdown](https://buildbreak.sh/api/gallery.md): Every approved project and published winner, updated live as projects are approved. One week at https://buildbreak.sh/api/gallery/week-1.md through week-5.md
 - [JSON agent feed](https://buildbreak.sh/agent.json): Structured JSON payload for autonomous agents and answer engines
 - [Build Break skill](https://raw.githubusercontent.com/waynesutton/buildbreak/main/skills/buildbreak/SKILL.md): Agent skill (https://github.com/waynesutton/buildbreak/tree/main/skills/buildbreak) that keeps a hackathon.md build log and records partner stack evidence
 
