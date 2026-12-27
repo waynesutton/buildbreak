@@ -4,9 +4,12 @@ import { Check, Play } from "lucide-react";
 import { AuthBar } from "./AuthBar";
 import { ProfileSettings } from "./ProfileSettings";
 import { CommunityBar, CommunityNavLink } from "./Community";
+import { DeadlineTimer } from "./DeadlineTimer";
 import { Starfield } from "./Starfield";
 import { PARTNERS } from "../data/partners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
+import { clockNow } from "../lib/clock";
+import { closingStartsAt, deadlineLabelMs, isClosing } from "../lib/deadline";
 import {
   filterAndSortGallery,
   GALLERY_SORT_OPTIONS,
@@ -161,13 +164,15 @@ function updateGalleryUrl(patch: { week?: string; sort?: GallerySort; stack?: st
   window.history.replaceState(null, "", url.pathname + url.search);
 }
 
-// Refresh at the next boundary and when a backgrounded tab wakes.
+// Refresh at the next open, countdown or close boundary and when a backgrounded tab wakes.
 export function useWeekClock(windows: WeekWindows | undefined) {
-  const [now, setNow] = useState(Date.now);
+  const [now, setNow] = useState(clockNow);
   useEffect(() => {
-    const refresh = () => setNow(Date.now());
-    const next = windows?.weeks.flatMap(w => [w.opensAt, w.closesAt]).find(at => at > now);
-    const timer = next && window.setTimeout(refresh, Math.min(2147483647, Math.max(1, next - Date.now())));
+    const refresh = () => setNow(clockNow());
+    const next = windows?.weeks
+      .flatMap(w => [w.opensAt, closingStartsAt(w.closesAt), w.closesAt])
+      .find(at => at > now);
+    const timer = next && window.setTimeout(refresh, Math.min(2147483647, Math.max(1, next - clockNow())));
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.clearTimeout(timer);
@@ -175,6 +180,19 @@ export function useWeekClock(windows: WeekWindows | undefined) {
     };
   }, [now, windows]);
   return now;
+}
+
+// Uses the close time the server enforces, so the clock hits zero when the form shuts.
+function ClosingPanel({ windows, now, children }: { windows: WeekWindows; now: number; children?: ReactNode }) {
+  const week = windows.weeks.find((w) => w.weekId === openWeekId(windows, now));
+  if (!week || !isClosing(week.closesAt, now)) return null;
+  return (
+    <section className="countdown-panel deadline-panel" aria-label="Submission deadline">
+      <DeadlineTimer weekLabel={weekLabel(week.weekId)} closesAt={week.closesAt}>
+        {children}
+      </DeadlineTimer>
+    </section>
+  );
 }
 
 function ClosedNotice({ windows, now }: { windows: WeekWindows; now: number }) {
@@ -237,6 +255,11 @@ function GalleryBody() {
   return (
     <>
       {!openWeekId(windows, now) && <ClosedNotice windows={windows} now={now} />}
+      <ClosingPanel windows={windows} now={now}>
+        <a className="deadline-link" href="/submit">
+          Submit your app <span aria-hidden="true">→</span>
+        </a>
+      </ClosingPanel>
       <div className="gallery-week-row">
         <div className="week-tabs" role="tablist" aria-label="Weeks">
           {hasPublishedWinners || isWinnersTab ? (
@@ -690,9 +713,12 @@ function SubmitBody() {
   if (!weekId) return <SubmitClosed windows={windows} now={now} />;
   if (!isAuthenticated) {
     return (
-      <p className="sub-empty">
-        Log in or sign up to submit your app. Use the buttons at the top of this page.
-      </p>
+      <>
+        <ClosingPanel windows={windows} now={now} />
+        <p className="sub-empty">
+          Log in or sign up to submit your app. Use the buttons at the top of this page.
+        </p>
+      </>
     );
   }
   if (mine === undefined) return <LoadingLine />;
@@ -701,13 +727,16 @@ function SubmitBody() {
   const existing = mine.find((s) => s.weekId === weekId) ?? null;
   // Keyed by week only: remounting on each save would wipe the "Saved" confirmation.
   return (
-    <SubmitForm
-      key={weekId}
-      weekId={weekId}
-      closesAt={closesAt}
-      existing={existing}
-      previous={[...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null}
-    />
+    <>
+      <ClosingPanel windows={windows} now={now} />
+      <SubmitForm
+        key={weekId}
+        weekId={weekId}
+        closesAt={closesAt}
+        existing={existing}
+        previous={[...mine].sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null}
+      />
+    </>
   );
 }
 
@@ -855,7 +884,7 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       </div>
       <p className="submit-note">
         One app per week, solo or a team of two. Add a build log to your repo.
-        {closesAt !== null ? " You can edit until " + formatPt(closesAt) + "." : ""} Saving
+        {closesAt !== null ? " You can edit until " + formatPt(deadlineLabelMs(closesAt)) + "." : ""} Saving
         an edit sends it back to review.
       </p>
 

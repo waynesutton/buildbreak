@@ -262,6 +262,85 @@ a {
   padding: 4px 0 2px;
 }
 
+/* Last-day countdown to a week's close, on the homepage, gallery and submit form */
+.deadline {
+  display: grid;
+  gap: 10px;
+}
+
+.deadline-title,
+.deadline-note {
+  margin: 0;
+  font-family: var(--font-mono);
+}
+
+.deadline-title {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--terminal-green);
+}
+
+/* Three cells stay on one row at every width, unlike the four in the launch countdown. */
+.countdown-grid.deadline-cells {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.deadline-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-tertiary);
+}
+
+.deadline-note strong {
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.deadline-link {
+  color: var(--terminal-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.deadline-link:hover {
+  color: var(--terminal-green-hover);
+}
+
+.deadline-link:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 2px;
+}
+
+/* Lines the clock up with the form below it. */
+.sub-page:not(.gallery-page) .deadline-panel {
+  max-width: 560px;
+}
+
+/* The gallery is wide enough to set the clock beside the text. */
+@media (min-width: 861px) {
+  .gallery-page .deadline {
+    grid-template: "title cells" auto "note cells" auto / minmax(0, 1fr) minmax(320px, 420px);
+    gap: 4px 28px;
+    align-items: center;
+  }
+
+  .gallery-page .deadline-title {
+    grid-area: title;
+  }
+
+  .gallery-page .deadline-note {
+    grid-area: note;
+  }
+
+  .gallery-page .deadline-cells {
+    grid-area: cells;
+  }
+}
+
 /* Hero description */
 .hero-copy {
   margin: 0;

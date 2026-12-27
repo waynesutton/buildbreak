@@ -16,7 +16,7 @@ import { WeekSchedule } from "./components/WeekSchedule";
 import siteContent from "./data/site-content.json";
 import { PageTracker } from "./lib/usePageTracker";
 import { useScheduleNow } from "./lib/useScheduleNow";
-import { homeWeekStatus } from "./lib/weekState";
+import { closingWeek, homeWeekStatus } from "./lib/weekState";
 
 // Only admins load this code.
 const AdminPage = lazy(() => import("./components/AdminPage").then((module) => ({ default: module.AdminPage })));
@@ -160,7 +160,7 @@ function HomePage({ convexConnected, path }: AppProps & { path: string }) {
                 <span>in prizes and cash</span>
               </div>
             </div>
-            <Countdown now={now} headline={headline} />
+            <Countdown now={now} headline={headline} closing={closingWeek(now)} />
             <p className="hero-copy">
               Build with Convex and our partners in a five-week virtual event open to builders
               everywhere. <span>A new prize unlocks every Monday.</span>

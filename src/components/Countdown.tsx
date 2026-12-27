@@ -1,4 +1,6 @@
 import { DATE_RANGE_LABEL, LAUNCH_LABEL, LAUNCH_TIMESTAMP_MS } from "../data/schedule";
+import type { ClosingWeek } from "../lib/weekState";
+import { DeadlineTimer } from "./DeadlineTimer";
 
 interface RemainingTime {
   days: number;
@@ -23,7 +25,13 @@ function pad2(n: number): string {
   return String(n).padStart(2, "0");
 }
 
-export function Countdown({ now, headline }: { now: number; headline: string | null }) {
+interface CountdownProps {
+  now: number;
+  headline: string | null;
+  closing: ClosingWeek | null;
+}
+
+export function Countdown({ now, headline, closing }: CountdownProps) {
   const remaining = headline === null ? getRemaining(now) : null;
 
   return (
@@ -36,7 +44,9 @@ export function Countdown({ now, headline }: { now: number; headline: string | n
         <span className="launch-meta">{remaining ? LAUNCH_LABEL : "Started Dec 14 · 9:00 AM PT"}</span>
       </div>
 
-      {!remaining ? (
+      {closing ? (
+        <DeadlineTimer {...closing} />
+      ) : !remaining ? (
         <div className="countdown-live" role="status">
           {headline}
         </div>

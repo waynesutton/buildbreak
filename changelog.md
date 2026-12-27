@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- A live countdown shows on the homepage, `/gallery` and `/submit` for the last 24 hours of each week. It ends when the form closes: Sunday 11:59 PM PT for Weeks 1 to 4 and Friday 5:00 PM PT for Week 5. Visitors outside Pacific time see the deadline in their own time zone too.
 - Raw page view and session records are deleted 30 days after they're recorded, in a daily cleanup at 09:30 UTC. Hourly and daily totals are kept forever, so every range in Admin > Site stats reads the same. Records that haven't been counted yet are never deleted.
 - Revyl joins the participant credits: every prize panel and the FAQ now list Revyl, Daytona, Photon and Anchor Browser as sent by email at sign up, in a bold note that says these are the only participant credits. Daytona's offer reads "per builder". `prizes:amendOffers` is a CLI-only fix for a published week's offer copy, used to add Revyl's $100 weekly credits per builder to Week 2.
 - The gallery is now available as live Markdown: `/api/gallery.md` has every week plus published winners, and `/api/gallery/week-1.md` through `week-5.md` have one week each. Convex builds them from the public gallery queries on each request, so a newly approved project shows up right away and only approved projects and public fields appear. `/gallery` has a View Markdown link for the tab you're on, and `llms.txt` lists the files for agents.

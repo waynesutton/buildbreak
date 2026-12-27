@@ -1,4 +1,5 @@
 import { SCHEDULE_WEEKS, type WeekItem } from "../data/schedule";
+import { closingStartsAt, isClosing } from "./deadline";
 
 export type WeekState = "locked" | "live" | "past";
 
@@ -39,6 +40,20 @@ function entryCloseMs(week: WeekItem, final: boolean): number {
   return pacificTimeMs(week.endDate, final ? 17 : 24);
 }
 
+/** A week in its last 24 hours, when the homepage swaps its headline for a countdown. */
+export interface ClosingWeek {
+  weekLabel: string;
+  closesAt: number;
+}
+
+export function closingWeek(nowMs: number): ClosingWeek | null {
+  for (const [index, week] of SCHEDULE_WEEKS.entries()) {
+    const closesAt = entryCloseMs(week, index === SCHEDULE_WEEKS.length - 1);
+    if (isClosing(closesAt, nowMs)) return { weekLabel: week.label, closesAt };
+  }
+  return null;
+}
+
 export function homeWeekStatus(nowMs: number): { headline: string | null; entryHeading: string } {
   for (const [index, week] of SCHEDULE_WEEKS.entries()) {
     const final = index === SCHEDULE_WEEKS.length - 1;
@@ -65,9 +80,12 @@ export function weekStates(weeks: Array<WeekItem>, nowMs: number): Array<WeekSta
   });
 }
 
-// Milliseconds until the next unlock or close boundary, so the strip flips state on time.
+// Milliseconds until the next unlock, countdown or close boundary, so the page flips state on time.
 export function msUntilNextBoundary(weeks: Array<WeekItem>, nowMs: number): number | null {
-  const boundaries = weeks.flatMap((week, i) => [weekUnlockMs(week), entryCloseMs(week, i === weeks.length - 1)]);
+  const boundaries = weeks.flatMap((week, i) => {
+    const closesAt = entryCloseMs(week, i === weeks.length - 1);
+    return [weekUnlockMs(week), closingStartsAt(closesAt), closesAt];
+  });
   const last = weeks[weeks.length - 1];
   if (last) boundaries.push(pacificTimeMs(last.endDate, 24));
   const upcoming = boundaries.filter((b) => b > nowMs).sort((a, b) => a - b)[0];

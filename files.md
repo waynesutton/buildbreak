@@ -12,6 +12,7 @@
 - `scripts/test-prize-checklist.ts` checks prize list import, access, private weeks, checkmarks and edits with Bun and convex-test.
 - `scripts/test-ai-text.ts` checks AI review text limits and old cut text with Bun or Node 24.
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
+- `scripts/test-deadline.ts` checks that the countdown matches the server's close times for all five weeks, plus time zone labels, with Bun.
 - `scripts/test-gallery-filters.ts` checks public gallery and admin submission sort modes, stack counts, stack filters and card dates with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
@@ -122,6 +123,8 @@
 - `useMedia.ts` media query hook and the shared phone query
 - `useKeepFocus.ts` returns keyboard focus after saves, confirm steps and decisions in the admin
 - `adminRanking.ts` shared places for the AI and judge rankings in Admin > Submissions
+- `deadline.ts` last-day window, time left and deadline labels
+- `clock.ts` current time, with a local-only `?now=<ISO>` start for previews
 - `submissionFilters.ts` shared sort modes, partner stack counts, stack filters and card date helpers for `/gallery` and Admin > Submissions
 - `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
@@ -164,7 +167,8 @@
 - `DesignGuide.tsx` unlisted `/brand` page with `DESIGN.md`, event downloads, icons, site colors and interface examples
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview
 - `BuildBreakWordmark.tsx` inline SVG layered pixel block `BUILD BREAK` wordmark with stepped wireframe echoes
-- `Countdown.tsx` live ticking countdown to December 14, 2026 at 9:00 AM PT
+- `Countdown.tsx` homepage event panel: launch countdown, weekly headline, or the last-day clock
+- `DeadlineTimer.tsx` live clock for a week's last 24 hours with the deadline in the visitor's time zone and PT, used on the homepage, `/gallery` and `/submit`
 - `StarterPrompt.tsx` hero How to enter panel: three steps, a button that copies the starter prompt from `site-content.json`, a link to the skill and a Submit your app link. Replaced `SignupForm.tsx` on the homepage
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state
 - `WeekSchedule.tsx` weekly prize schedule and manual box toggle
