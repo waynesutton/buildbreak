@@ -105,6 +105,22 @@ export const queue = mutation({
   },
 });
 
+// CLI-only fix for offer copy after publish, since stage refuses published sheets.
+export const amendOffers = internalMutation({
+  args: { offers: prizeSheet.fields.offers },
+  handler: async (ctx, { offers }) => {
+    const row = await current(ctx);
+    if (!row?.publishedAt) throw new Error("No published sheet to amend.");
+    if (new Set(offers.map((item) => item.partner)).size !== offers.length)
+      throw new Error("Duplicate partner within a section.");
+    for (const item of offers) {
+      if (!STACK_IDS.includes(item.partner) || !/^https?:\/\/[^\s]+$/.test(item.href))
+        throw new Error(`Check offer for ${item.partner}.`);
+    }
+    await ctx.db.patch(row._id, { sheet: { ...row.sheet, offers } });
+  },
+});
+
 export const publish = internalMutation({
   args: { revision: v.number() },
   handler: async (ctx, { revision }) => {

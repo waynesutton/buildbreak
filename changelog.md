@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Revyl joins the participant credits: every prize panel and the FAQ now list Revyl, Daytona, Photon and Anchor Browser as sent by email at sign up, in a bold note that says these are the only participant credits. Daytona's offer reads "per builder". `prizes:amendOffers` is a CLI-only fix for a published week's offer copy, used to add Revyl's $100 weekly credits per builder to Week 2.
 - Public weekly galleries on `/gallery` now support sorting by Most recent, Date added (newest), Date added (oldest), and Stack used, plus filtering by partner stack with per week counts and shareable URL query params. Cards display their added and updated dates.
 - Admin > Submissions now supports the same stack filter across Review queue, AI ranking, and Judge ranking, adds Date added (newest), Date added (oldest), and Stack used sorts to the Review queue, makes the Built with and Added columns sortable in table view, and shows the Added date in the submission detail panel.
 - Mobile headers on `/gallery`, `/submit`, and `/profile` now match the homepage boxed navigation bar inside a bordered terminal panel with 40px inset link boxes and outlined action buttons, keeping desktop unchanged.

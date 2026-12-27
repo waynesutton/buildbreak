@@ -183,6 +183,18 @@
   margin-top: 6px;
 }
 
+/* Bold so builders don't read the winner-only offers above as sign-up credits. */
+.prize-cards .prize-credits :is(h3, p) {
+  margin: 0;
+  color: var(--ink-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.prize-cards .prize-credits h3 {
+  margin-bottom: 4px;
+}
+
 /* Claim links inside the credits note should read as links, not body text. */
 .prize-cards .prize-panel-rule a {
   color: var(--terminal-green);

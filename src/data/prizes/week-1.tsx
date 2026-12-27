@@ -1,7 +1,7 @@
 import { PrizeCards } from "../../components/PrizeCards";
 import type { PrizePreviewProps } from "../../components/PrizePanel";
 import { draw } from "./art";
-import { everyWeekOffers } from "./every-week";
+import { everyWeekOffers, participantCredits } from "./every-week";
 
 const featured = [
   { partner: "sentry", name: "Keychron keyboard", href: "https://sentry.io/", draw: (angle: number) => draw(0, angle - 23) },
@@ -26,7 +26,7 @@ const offers = [
   { partner: "treg", amount: "$200", description: "in credits", href: "https://treg.to/" },
   { partner: "supermemory", amount: "3 months", description: "of the Scale plan", href: "https://supermemory.ai/pricing/" },
   { partner: "composio", amount: "6 months", description: "of Pro", href: "https://composio.dev/pricing/platform" },
-  { partner: "daytona", amount: "$100", description: "in credits for each participant", href: "https://www.daytona.io/pricing" },
+  { partner: "daytona", amount: "$100", description: "in credits per builder", href: "https://www.daytona.io/pricing" },
   { partner: "entire", amount: "$100", description: "in credits plus a $75 gift card", href: "https://entire.com/pricing" },
   { partner: "instabox", amount: "$100", description: "Builder plan", href: "https://instabox.sh/pricing" },
   { partner: "firecrawl", amount: "3 months", description: "of the Standard plan", href: "https://www.firecrawl.dev/pricing" },
@@ -52,7 +52,7 @@ export default function WeekOne(props: PrizePreviewProps) {
       {...props}
       featured={featured}
       offers={offers}
-      participantCredits="Daytona, Photon and Anchor Browser credits will be sent via email when you sign up."
+      participantCredits={participantCredits}
     />
   );
 }

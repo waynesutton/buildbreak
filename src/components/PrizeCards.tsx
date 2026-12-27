@@ -131,7 +131,7 @@ export function PrizeCards({ spotlight, week, onClose, featured, offers, partici
         })}
       </div>
       {participantCredits && (
-        <section className="prize-panel-rule">
+        <section className="prize-panel-rule prize-credits">
           <h3>Participant credits</h3>
           <p>{participantCredits}</p>
         </section>

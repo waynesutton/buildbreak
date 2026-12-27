@@ -4,6 +4,7 @@ import { draw } from "../data/prizes/art";
 import type { ComponentType } from "react";
 import LaterWeekPrizes from "../data/prizes/later-weeks";
 import WeekOnePrizes from "../data/prizes/week-1";
+import { participantCredits } from "../data/prizes/every-week";
 import type { WeekItem } from "../data/schedule";
 import { weekUnlockMs, type WeekState } from "../lib/weekState";
 import { InkBox, type Frame } from "./WeekFigureCard";
@@ -49,7 +50,7 @@ export function PrizePanel({ sheet, id, week, state, open, onClose }: PrizePanel
       <div className="prize-panel-clip" id={id}>
         {week.id === "week-2" && state !== "locked" && sheet ? (
           <PrizeCards week={week} onClose={onClose} offers={sheet.offers} spotlight
-            participantCredits="Daytona, Photon and Anchor Browser credits will be sent via email when you sign up."
+            participantCredits={participantCredits}
             featured={sheet.hardware.map(item => ({
               ...item,
               draw: item.image === "watch" ? angle => draw(2, angle - 18)
