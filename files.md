@@ -13,6 +13,7 @@
 - `scripts/test-ai-text.ts` checks AI review text limits and old cut text with Bun or Node 24.
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
 - `scripts/test-deadline.ts` checks that the countdown matches the server's close times for all five weeks, plus time zone labels, with Bun.
+- `scripts/test-submission-draft.ts` checks which week a draft shows in, damaged drafts, separate accounts and refused storage with Bun.
 - `scripts/test-gallery-filters.ts` checks public gallery and admin submission sort modes, stack counts, stack filters and card dates with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
@@ -125,6 +126,7 @@
 - `adminRanking.ts` shared places for the AI and judge rankings in Admin > Submissions
 - `deadline.ts` last-day window, time left and deadline labels
 - `clock.ts` current time, with a local-only `?now=<ISO>` start for previews
+- `submissionDraft.ts` unsubmitted `/submit` text kept in the browser per account, and which week it belongs to
 - `submissionFilters.ts` shared sort modes, partner stack counts, stack filters and card date helpers for `/gallery` and Admin > Submissions
 - `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
@@ -168,6 +170,7 @@
 - `ComponentCanvas.tsx` interactive samples with zoom, saved order and a format picker shared with the event preview
 - `BuildBreakWordmark.tsx` inline SVG layered pixel block `BUILD BREAK` wordmark with stepped wireframe echoes
 - `Countdown.tsx` homepage event panel: launch countdown, weekly headline, or the last-day clock
+- `SubmissionDraft.tsx` notice on a closed `/submit` page with text that was never submitted, plus the draft hook
 - `DeadlineTimer.tsx` live clock for a week's last 24 hours with the deadline in the visitor's time zone and PT, used on the homepage, `/gallery` and `/submit`
 - `StarterPrompt.tsx` hero How to enter panel: three steps, a button that copies the starter prompt from `site-content.json`, a link to the skill and a Submit your app link. Replaced `SignupForm.tsx` on the homepage
 - `SignupForm.tsx` right column signup card connected to Convex with `Thanks. Get your tokens ready.` confirmation state

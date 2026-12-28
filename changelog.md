@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- `/submit` keeps what a builder types in their browser until it's submitted, so a refresh or the weekly deadline no longer wipes it. If the week closes first, the closed page shows the text with a Copy button, and an app that was never submitted is waiting in the next week's form. The deadline itself hasn't changed: nothing is submitted for the builder. Images have to be added again.
 - A live countdown shows on the homepage, `/gallery` and `/submit` for the last 24 hours of each week. It ends when the form closes: Sunday 11:59 PM PT for Weeks 1 to 4 and Friday 5:00 PM PT for Week 5. Visitors outside Pacific time see the deadline in their own time zone too.
 - Raw page view and session records are deleted 30 days after they're recorded, in a daily cleanup at 09:30 UTC. Hourly and daily totals are kept forever, so every range in Admin > Site stats reads the same. Records that haven't been counted yet are never deleted.
 - Revyl joins the participant credits: every prize panel and the FAQ now list Revyl, Daytona, Photon and Anchor Browser as sent by email at sign up, in a bold note that says these are the only participant credits. Daytona's offer reads "per builder". `prizes:amendOffers` is a CLI-only fix for a published week's offer copy, used to add Revyl's $100 weekly credits per builder to Week 2.

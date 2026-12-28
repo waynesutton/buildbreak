@@ -1,4 +1,4 @@
-import { type FormEvent, type ReactNode, useEffect, useMemo, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import { useConvexAuth, useMutation, useQuery } from "convex/react";
 import { Check, Play } from "lucide-react";
 import { AuthBar } from "./AuthBar";
@@ -6,10 +6,12 @@ import { ProfileSettings } from "./ProfileSettings";
 import { CommunityBar, CommunityNavLink } from "./Community";
 import { DeadlineTimer } from "./DeadlineTimer";
 import { Starfield } from "./Starfield";
+import { ClosedDraft, useSubmissionDraft } from "./SubmissionDraft";
 import { PARTNERS } from "../data/partners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import { clockNow } from "../lib/clock";
 import { closingStartsAt, deadlineLabelMs, isClosing } from "../lib/deadline";
+import { draftForWeek, type DraftFields, type SubmissionDraft, writeDraft } from "../lib/submissionDraft";
 import {
   filterAndSortGallery,
   GALLERY_SORT_OPTIONS,
@@ -32,6 +34,7 @@ import {
   perksListMineRef,
   upsertMySubmissionRef,
   weekWindowsRef,
+  type Me,
   type MySubmission,
   type SubmissionStatus,
   type WeekWindows,
@@ -681,7 +684,36 @@ export function SubmitPage({ convexConnected }: { convexConnected: boolean }) {
   );
 }
 
-function SubmitClosed({ windows, now }: { windows: WeekWindows; now: number }) {
+interface SubmitClosedProps {
+  windows: WeekWindows;
+  now: number;
+  // The signed-in builder, or null while signed out or loading.
+  account: string | null;
+  mine: Array<MySubmission> | undefined;
+}
+
+function SubmitClosed({ windows, now, account, mine }: SubmitClosedProps) {
+  const saved = useSubmissionDraft(account);
+  const closed = windows.weeks.filter((week) => week.closesAt <= now).at(-1);
+  const upcoming = windows.weeks.find((week) => week.opensAt > now);
+  const draft = closed && mine ? draftForWeek(saved, closed.weekId, mine) : null;
+  return (
+    <>
+      <ClosedMessage windows={windows} now={now} />
+      {account !== null && draft ? (
+        <ClosedDraft
+          account={account}
+          draft={draft}
+          stackNames={stackNames(draft.fields.stack)}
+          weekLabel={weekLabel(draft.weekId)}
+          nextWeekLabel={upcoming ? weekLabel(upcoming.weekId) : null}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ClosedMessage({ windows, now }: { windows: WeekWindows; now: number }) {
   const nextIndex = windows.weeks.findIndex((week) => week.opensAt > now);
   // Before kickoff and after the finale there is no pair of adjacent weeks.
   if (nextIndex < 1) return <ClosedNotice windows={windows} now={now} />;
@@ -702,15 +734,25 @@ function SubmitClosed({ windows, now }: { windows: WeekWindows; now: number }) {
   );
 }
 
+// Drafts are filed under the profile name, which is unique, with a fallback for older accounts.
+function draftAccount(me: Me | null | undefined): string | null {
+  return me ? (me.username ?? `${me.provider}:${me.name}`) : null;
+}
+
 function SubmitBody() {
   const { isLoading, isAuthenticated } = useConvexAuth();
   const windows = useQuery(weekWindowsRef, {});
   const mine = useQuery(mySubmissionsRef, isAuthenticated ? {} : "skip");
+  const me = useQuery(meRef, isAuthenticated ? {} : "skip");
+  const account = draftAccount(me);
+  const draft = useSubmissionDraft(account);
+  // Bumped by "Start over" to rebuild the form without the draft.
+  const [formVersion, setFormVersion] = useState(0);
 
   const now = useWeekClock(windows);
   if (isLoading || !windows) return <LoadingLine />;
   const weekId = openWeekId(windows, now);
-  if (!weekId) return <SubmitClosed windows={windows} now={now} />;
+  if (!weekId) return <SubmitClosed windows={windows} now={now} account={account} mine={mine} />;
   if (!isAuthenticated) {
     return (
       <>
@@ -721,16 +763,22 @@ function SubmitBody() {
       </>
     );
   }
-  if (mine === undefined) return <LoadingLine />;
+  if (mine === undefined || me === undefined) return <LoadingLine />;
 
   const closesAt = windows.weeks.find((w) => w.weekId === weekId)?.closesAt ?? null;
   const existing = mine.find((s) => s.weekId === weekId) ?? null;
-  // Keyed by week only: remounting on each save would wipe the "Saved" confirmation.
+  // Keyed by account, week and "Start over", not by save: remounting on each save would wipe the "Saved" confirmation.
   return (
     <>
       <ClosingPanel windows={windows} now={now} />
       <SubmitForm
-        key={weekId}
+        key={`${account}:${weekId}:${formVersion}`}
+        account={account}
+        draft={draftForWeek(draft, weekId, mine)}
+        onStartOver={() => {
+          if (account !== null) writeDraft(account, null);
+          setFormVersion((version) => version + 1);
+        }}
         weekId={weekId}
         closesAt={closesAt}
         existing={existing}
@@ -741,6 +789,10 @@ function SubmitBody() {
 }
 
 interface SubmitFormProps {
+  account: string | null;
+  // Unsubmitted text from this browser. Only read when the form first shows.
+  draft: SubmissionDraft | null;
+  onStartOver: () => void;
   weekId: string;
   closesAt: number | null;
   existing: MySubmission | null;
@@ -748,30 +800,39 @@ interface SubmitFormProps {
   previous: MySubmission | null;
 }
 
-function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
+function SubmitForm({ account, draft, onStartOver, weekId, closesAt, existing, previous }: SubmitFormProps) {
   const generateUploadUrl = useMutation(generateUploadUrlRef);
   const upsert = useMutation(upsertMySubmissionRef);
   const remove = useMutation(deleteMySubmissionRef);
 
-  const [title, setTitle] = useState(existing?.title ?? "");
-  const [summary, setSummary] = useState(existing?.summary ?? "");
-  const [demoUrl, setDemoUrl] = useState(existing?.demoUrl ?? "");
-  const [repoUrl, setRepoUrl] = useState(existing?.repoUrl ?? "");
-  const [xHandle, setXHandle] = useState(existing?.xHandle ?? previous?.xHandle ?? "");
-  const [linkedinUrl, setLinkedinUrl] = useState(
-    existing?.linkedinUrl ?? previous?.linkedinUrl ?? "",
-  );
-  const [teammateName, setTeammateName] = useState(existing?.teammateName ?? "");
-  const [teammate, setTeammate] = useState(existing?.teammate ?? "");
-  const [teammateLinkedinUrl, setTeammateLinkedinUrl] = useState(
-    existing?.teammateLinkedinUrl ?? "",
-  );
-  const [teammateEmail, setTeammateEmail] = useState(existing?.teammateEmail ?? "");
-  // Convex is the one required piece, so a new or older submission starts with it ticked.
-  const [stack, setStack] = useState<Array<string>>(
-    existing && existing.stack.length > 0 ? existing.stack : ["convex"],
-  );
-  const [videoUrl, setVideoUrl] = useState(existing?.videoUrl ?? "");
+  const [restored, setRestored] = useState(draft);
+  const [start] = useState<DraftFields>(() => draft?.fields ?? {
+    title: existing?.title ?? "",
+    summary: existing?.summary ?? "",
+    demoUrl: existing?.demoUrl ?? "",
+    repoUrl: existing?.repoUrl ?? "",
+    videoUrl: existing?.videoUrl ?? "",
+    xHandle: existing?.xHandle ?? previous?.xHandle ?? "",
+    linkedinUrl: existing?.linkedinUrl ?? previous?.linkedinUrl ?? "",
+    teammateName: existing?.teammateName ?? "",
+    teammate: existing?.teammate ?? "",
+    teammateLinkedinUrl: existing?.teammateLinkedinUrl ?? "",
+    teammateEmail: existing?.teammateEmail ?? "",
+    // Convex is the one required piece, so a new or older submission starts with it ticked.
+    stack: existing && existing.stack.length > 0 ? existing.stack : ["convex"],
+  });
+  const [title, setTitle] = useState(start.title);
+  const [summary, setSummary] = useState(start.summary);
+  const [demoUrl, setDemoUrl] = useState(start.demoUrl);
+  const [repoUrl, setRepoUrl] = useState(start.repoUrl);
+  const [xHandle, setXHandle] = useState(start.xHandle);
+  const [linkedinUrl, setLinkedinUrl] = useState(start.linkedinUrl);
+  const [teammateName, setTeammateName] = useState(start.teammateName);
+  const [teammate, setTeammate] = useState(start.teammate);
+  const [teammateLinkedinUrl, setTeammateLinkedinUrl] = useState(start.teammateLinkedinUrl);
+  const [teammateEmail, setTeammateEmail] = useState(start.teammateEmail);
+  const [stack, setStack] = useState(start.stack);
+  const [videoUrl, setVideoUrl] = useState(start.videoUrl);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imageRemoved, setImageRemoved] = useState(false);
@@ -779,6 +840,26 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
+
+  // Keep every edit in this browser as it's typed, so nothing is lost when the week closes.
+  const dirty = useRef(false);
+  const basedOn = existing?.updatedAt ?? null;
+  const hadImage = file !== null;
+  useEffect(() => {
+    if (account === null || !dirty.current) return;
+    writeDraft(account, {
+      weekId,
+      basedOn,
+      hadImage,
+      fields: {
+        title, summary, demoUrl, repoUrl, videoUrl, xHandle, linkedinUrl,
+        teammateName, teammate, teammateLinkedinUrl, teammateEmail, stack,
+      },
+    });
+  }, [
+    account, weekId, basedOn, hadImage, title, summary, demoUrl, repoUrl, videoUrl, xHandle,
+    linkedinUrl, teammateName, teammate, teammateLinkedinUrl, teammateEmail, stack,
+  ]);
 
   useEffect(() => {
     if (!file) return setPreview(null);
@@ -799,6 +880,8 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       return;
     }
     setSaving(true);
+    dirty.current = false;
+    let submitted = false;
     try {
       let screenshotId = imageRemoved ? undefined : (existing?.screenshotId ?? undefined);
       if (file) {
@@ -839,6 +922,10 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       if (result.status === "error") {
         setError(result.message);
       } else {
+        submitted = true;
+        // Text typed while this was saving is newer than what was sent, so it stays a draft.
+        if (account !== null && !dirty.current) writeDraft(account, null);
+        setRestored(null);
         setFile(null);
         setImageRemoved(false);
         setSaved(true);
@@ -847,6 +934,7 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       console.error("Submission failed:", cause);
       setError("Couldn't save your submission. Try again.");
     } finally {
+      if (!submitted) dirty.current = true;
       setSaving(false);
     }
   }
@@ -856,6 +944,9 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
     setError(null);
     try {
       await remove({ weekId });
+      dirty.current = false;
+      if (account !== null) writeDraft(account, null);
+      setRestored(null);
     } catch (cause) {
       console.error("Delete failed:", cause);
       setError("Couldn't remove your submission. Try again.");
@@ -867,7 +958,10 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       className="signup-card submit-card"
       onSubmit={handleSubmit}
       // An effect on the fields would also fire when a save clears the file, hiding "Saved".
-      onChange={() => setSaved(false)}
+      onChange={() => {
+        dirty.current = true;
+        setSaved(false);
+      }}
       noValidate
     >
       <div className="signup-header">
@@ -887,6 +981,23 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
         {closesAt !== null ? " You can edit until " + formatPt(deadlineLabelMs(closesAt)) + "." : ""} Saving
         an edit sends it back to review.
       </p>
+      {restored ? (
+        <div className="draft-restored">
+          <p role="status">
+            We restored what you typed{restored.weekId === weekId ? "" : ` for ${weekLabel(restored.weekId)}`}. It
+            isn’t submitted yet.{restored.hadImage ? " Add your image again." : ""}
+          </p>
+          <button
+            type="button"
+            className="success-reset"
+            onClick={() => {
+              if (window.confirm("Clear what we restored? You can't get it back.")) onStartOver();
+            }}
+          >
+            Start over
+          </button>
+        </div>
+      ) : null}
 
       <div className="field-group">
         <label className="field-label" htmlFor="sub-title">App name</label>
@@ -1063,7 +1174,7 @@ function SubmitForm({ weekId, closesAt, existing, previous }: SubmitFormProps) {
       </div>
 
       {/* Closed by default so solo builders see a short form. Open when a teammate is saved. */}
-      <details className="submit-team" open={existing?.teammateName ? true : undefined}>
+      <details className="submit-team" open={start.teammateName || start.teammateEmail || start.teammate || start.teammateLinkedinUrl ? true : undefined}>
         <summary className="submit-team-summary">Teammate (optional)</summary>
         <p className="submit-note">
           Teams are two people max: you and one teammate. Leave this empty if you built solo.

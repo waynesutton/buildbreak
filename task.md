@@ -8,8 +8,10 @@
 
 
 
+
 ## Completed
 
+- [x] 2026-12-27 Keep unsubmitted `/submit` text when the week closes or the page reloads. Added `SubmissionDraft.tsx`, `submissionDraft.ts` and `scripts/test-submission-draft.ts`; updated `GalleryPages.tsx` and `tokens.css`. Verified on sample data: draft test, both type checks, Vite build, and BrowserBear runs of closing mid-entry, an unsaved edit, a refresh, submitting, late and accepted saves at the deadline, and the final week. Released to buildbreak.sh.
 - [x] 2026-12-27 Add a last-day submission countdown to the homepage, `/gallery` and `/submit`, with each visitor's local deadline. Added `DeadlineTimer.tsx`, `deadline.ts`, `clock.ts` and `scripts/test-deadline.ts`; updated `App.tsx`, `Countdown.tsx`, `GalleryPages.tsx`, `useScheduleNow.ts`, `weekState.ts` and `tokens.css`. The form's edit note now says 11:59 PM Sunday, not 12:00 AM Monday. Verified: deadline test for all five weeks, both type checks, Vite build, and BrowserBear renders of the clock appearing, reaching zero and closing the form.
 - [x] 2026-12-26 Delete raw page view and session records after 30 days and keep hourly and daily totals for admins. Updated `convex/analytics.ts`, `convex/crons.ts` and added `scripts/test-analytics-retention.ts`. Verified: five retention checks and both TypeScript checks. Released to buildbreak.sh.
 - [x] 2026-12-26 Match `/gallery`, `/submit`, and `/profile` mobile headers to the boxed homepage navigation bar in `src/styles/tokens.css`. Verified: TypeScript check, Vite production build, and BrowserBear renders at 320px, 390px, and 1280px. Released to buildbreak.sh.

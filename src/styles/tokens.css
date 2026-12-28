@@ -1739,6 +1739,80 @@ a.partner-tile:focus-visible {
   text-decoration: underline;
 }
 
+/* Text a builder typed but never submitted: restored in the form, or shown once a week closes. */
+.draft-restored {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 16px;
+  padding: 10px 12px;
+  border: 1px solid var(--star-gold-dim);
+  border-radius: var(--radius-sm);
+}
+
+.draft-restored p {
+  margin: 0;
+  font: 400 13px/1.5 var(--font-sans);
+  color: var(--star-gold);
+}
+
+.closed-draft {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 560px;
+  margin-top: 8px;
+  padding: 18px 20px;
+  background-color: var(--sky-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+}
+
+.closed-draft h3,
+.closed-draft p,
+.closed-draft pre {
+  margin: 0;
+}
+
+.closed-draft h3 {
+  font: 700 15px/1.4 var(--font-mono);
+  color: var(--star-gold);
+}
+
+.closed-draft p {
+  font: 400 14px/1.55 var(--font-sans);
+  color: var(--ink-secondary);
+}
+
+.closed-draft pre {
+  max-height: 240px;
+  overflow: auto;
+  padding: 12px;
+  background-color: var(--sky-inset);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  font: 400 12px/1.6 var(--font-mono);
+  color: var(--ink-primary);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.closed-draft pre:focus-visible,
+.draft-restored button:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 2px;
+}
+
+.closed-draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font: 400 12px/1.5 var(--font-mono);
+  color: var(--ink-secondary);
+}
+
 .sub-empty {
   margin: 0;
   font-family: var(--font-mono);
