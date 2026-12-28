@@ -12,6 +12,7 @@ import {
   Github,
   Keyboard,
   MessageSquare,
+  Repeat2,
   Sparkles,
   ThumbsUp,
   Trophy,
@@ -80,6 +81,19 @@ export function contactRows(person: {
   ];
 }
 
+const MATCH = { repo: "repository", demo: "live URL", name: "builder and app name" } as const;
+
+/** "Same repository and live URL as Kefi in Week 1 (approved)" */
+function repeatText({ matches, title, weekId, status }: NonNullable<AdminSubmission["repeat"]>): string {
+  const same = matches.map((kind) => MATCH[kind]);
+  const list = same.length > 2 ? `${same.slice(0, -1).join(", ")}, and ${same.at(-1)}` : same.join(" and ");
+  return `Same ${list} as ${title} in ${weekLabel(weekId)} (${status === "pending" ? "in review" : status})`;
+}
+
+export function RepeatStatus({ row }: { row: AdminSubmission }) {
+  return row.repeat ? <Status icon={Repeat2}>Also in {weekLabel(row.repeat.weekId)}</Status> : null;
+}
+
 export function SubmissionDetail({
   row,
   status,
@@ -125,6 +139,7 @@ export function SubmissionDetail({
       status={
         <>
           {status}
+          <RepeatStatus row={row} />
           {row.weeklyWinner ? <Status tone="ok" icon={Trophy}>{weekLabel(weekId)} winner</Status> : null}
           {row.grandWinner ? <Status tone="ok" icon={Crown}>Grand Prize</Status> : null}
         </>
@@ -175,6 +190,14 @@ export function SubmissionDetail({
                 ) : null}
               </div>
             </section>
+          ) : null}
+          {row.repeat ? (
+            <p className="adm-secondary">
+              {repeatText(row.repeat)}.{" "}
+              <a href={`/admin?week=${row.repeat.weekId}&item=${row.repeat.id}`} target="_blank" rel="noreferrer">
+                Open the {weekLabel(row.repeat.weekId)} entry
+              </a>
+            </p>
           ) : null}
           {row.screenshotUrl ? (
             <a className="adm-shot" href={row.screenshotUrl} target="_blank" rel="noreferrer">
@@ -328,6 +351,7 @@ const CHECKS = [
   ["started", "Started"],
   ["log", "Build log"],
   ["duplicates", "Duplicates"],
+  ["repeat", "Earlier weeks"],
   ["convex", "Convex"],
   ["partner", "Partners"],
 ] as const;
@@ -342,12 +366,19 @@ const CHECK_STATE = {
 } as const;
 
 /** Every check in the same order on every entry, so a judge can compare them at a glance. */
-function CheckList({ checks, duplicates }: { checks: Array<EligibilityCheck>; duplicates: Array<string> }) {
+function CheckList({ checks, duplicates, repeat }: {
+  checks: Array<EligibilityCheck>;
+  duplicates: Array<string>;
+  repeat: AdminSubmission["repeat"];
+}) {
   const all: Array<CheckRow> = [
     ...checks,
     ...(duplicates.length
       ? duplicates.map((text) => ({ key: "duplicates" as const, state: "flag" as const, text }))
       : [{ key: "duplicates" as const, state: "ok" as const, text: "No other entry uses these links" }]),
+    repeat
+      ? { key: "repeat", state: "note", text: repeatText(repeat) }
+      : { key: "repeat", state: "ok", text: "Not in an earlier week" },
   ];
   const count = (state: CheckRow["state"]) => all.filter((check) => check.state === state).length;
   const flags = count("flag");
@@ -409,7 +440,7 @@ function Eligibility({ row, onCheck }: { row: AdminSubmission; onCheck: () => vo
       ) : null}
     >
       {result?.checks ? (
-        <CheckList checks={result.checks} duplicates={row.duplicates} />
+        <CheckList checks={result.checks} duplicates={row.duplicates} repeat={row.repeat} />
       ) : flags.length === 0 && incomplete.length === 0 ? (
         result ? (
           <Status tone="ok">No flags found</Status>

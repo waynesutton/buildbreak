@@ -1,6 +1,7 @@
 import { eligibility } from "./eligibilityModel";
 import { WEEK_WINDOWS } from "./submissions";
 import { approvalWindow, duplicateFlags, enqueue } from "./eligibility";
+import { earlierEntries, repeat, repeatFinder } from "./repeats";
 import { getAuthUserId } from "@convex-dev/auth/server";
 import { v } from "convex/values";
 import type { Id } from "./_generated/dataModel";
@@ -170,6 +171,7 @@ export const listSubmissions = query({
       autoApproved: v.optional(v.boolean()),
       eligibility: v.optional(eligibility),
       duplicates: v.array(v.string()),
+      repeat: v.union(repeat, v.null()),
       rejectionReason: v.optional(v.string()),
       weeklyWinner: v.boolean(),
       grandWinner: v.boolean(),
@@ -188,6 +190,7 @@ export const listSubmissions = query({
       .order("desc")
       .take(SUBMISSION_LIST_LIMIT);
     const duplicates = duplicateFlags(rows);
+    const findRepeat = repeatFinder(await earlierEntries(ctx, args.weekId));
     return await Promise.all(
       rows.map(async (row, index) => {
         const builder = await ctx.db.get("users", row.userId);
@@ -211,6 +214,7 @@ export const listSubmissions = query({
           autoApproved: row.autoApproved,
           eligibility: row.eligibility,
           duplicates: duplicates[index],
+          repeat: findRepeat(row),
           rejectionReason: row.rejectionReason,
           weeklyWinner: row.weeklyWinner === true,
           grandWinner: row.grandWinner === true,

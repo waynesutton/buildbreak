@@ -26,6 +26,7 @@ The scanner follows up to four redirects on public IPv4 HTTPS destinations using
 | Build log | No `hackathon.md` anywhere in the repo | Partial file list |
 | Duplicates | Another entry that week uses the same link | |
 | Convex | Not found in the files read | Partial file list or unreadable files |
+| Earlier weeks | Never. Repeats are allowed, so a match is a gray note | |
 | Partners | None picked on the form | |
 
 A picked partner that isn't found in the code is a gray note. It never flags an entry or blocks auto-approval, because the scan reads 12 files at most.

@@ -400,6 +400,8 @@ export type AdminSubmission = {
   autoApproved?: boolean;
   eligibility?: import("../../convex/eligibilityModel").Eligibility;
   duplicates: string[];
+  // The same app in an earlier week. Allowed, so it never flags or blocks an entry.
+  repeat: import("../../convex/repeats").Repeat | null;
   rejectionReason?: string;
   weeklyWinner: boolean;
   grandWinner: boolean;

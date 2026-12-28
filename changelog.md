@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Admin > Submissions tells judges when an app was also entered in an earlier week, with a link to that entry and an Earlier week filter. It matches on repository, live URL, or builder plus app name. Repeats are allowed, so it's only a note: it never flags, rejects or holds back an entry, and builders don't see it.
 - Each week's prize box has a small link icon beside its title. Links like `buildbreak.sh/#week-2` open that week's box on the homepage and scroll to it. Locked weeks ignore the link.
 - Week 3 prizes release the same way as Week 2: a private sheet loaded in Admin > Prizes, previewed, then queued for Monday 9 AM PT. Admin > Prizes has a Week 2 and Week 3 switch, and each week sets its own prize and offer counts. Any week with a published sheet can open on the homepage. Week 3 leads with Sentry's Alpha Industries jacket, which twirls around to its back print when tapped or dragged, beside Convex's Marshall Willen II speaker.
 - Local dev can preview an unpublished week with `?preview=week-3`, which reads the private sheet in `prds/private/`. Production builds leave that code out.

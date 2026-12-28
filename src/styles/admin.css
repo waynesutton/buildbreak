@@ -701,7 +701,7 @@ select.adm-input {
   .adm-table td:nth-child(even) { text-align: right; }
   .adm-table-subs :is(.adm-col-votes, .adm-col-date) { display: none; }
   .adm-table-subs tr { grid-template-columns: minmax(0, 1fr) auto 28px; }
-  .adm-table-subs td:nth-child(2) > .adm-status > span { max-width: 92px; white-space: normal; }
+  .adm-table-subs td:nth-child(2) .adm-status > span { max-width: 92px; white-space: normal; }
   .adm-table-users td:nth-child(4) { display: none; }
   .adm-table-plain tr { grid-template-columns: minmax(0, 1fr) 80px 80px; }
   .adm-table-plain thead { display: block; background: var(--sunken); }

@@ -53,7 +53,7 @@ import {
 import type { AdminRank } from "../lib/useAdminLocation";
 import { PHONE, useMedia } from "../lib/useMedia";
 import { useStored } from "../lib/useStored";
-import { type AiPick, SubmissionDetail } from "./AdminSubmissionDetail";
+import { type AiPick, RepeatStatus, SubmissionDetail } from "./AdminSubmissionDetail";
 import {
   Button,
   Drawer,
@@ -86,6 +86,7 @@ const FILTERS = [
   ["incomplete", "Incomplete"],
   ["approved", "Approved"],
   ["rejected", "Rejected"],
+  ["repeat", "Earlier week"],
 ] as const;
 
 type Filter = (typeof FILTERS)[number][0];
@@ -116,6 +117,7 @@ function matches(row: AdminSubmission, filter: Filter) {
   if (filter === "incomplete") {
     return row.status === "pending" && !!row.eligibility?.result?.incomplete.length;
   }
+  if (filter === "repeat") return !!row.repeat;
   return filter === "all" || row.status === filter;
 }
 
@@ -391,9 +393,11 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
               ? `No submissions using ${activeStackName ?? "that stack"} match`
               : filter === "incomplete"
                 ? "No unfinished checks"
-                : filter === "pending"
-                  ? "Nothing is waiting for review"
-                  : `No ${filter} submissions this week`
+                : filter === "repeat"
+                  ? "No entry here was in an earlier week"
+                  : filter === "pending"
+                    ? "Nothing is waiting for review"
+                    : `No ${filter} submissions this week`
       }
     >
       {term || stackFilter !== "" || (!rank && filter !== "all") || judgeChoice !== "" ? (
@@ -609,7 +613,7 @@ export function AdminSubmissions({ canConfigure, week, onWeek, rank, onRank, ite
                             showNames
                               ? votedBy(votes.get(row.id))
                               : rank
-                                ? rowNote(row, row.id === pick?.id) + team(row)
+                                ? repeatNote(row) + rowNote(row, row.id === pick?.id) + team(row)
                                 : queueMeta(row, sort)
                           }
                           right={
@@ -709,6 +713,14 @@ function team(row: AdminSubmission): string {
 }
 
 function queueMeta(row: AdminSubmission, sort: Sort): string {
+  return repeatNote(row) + queueDetail(row, sort);
+}
+
+function repeatNote(row: AdminSubmission): string {
+  return row.repeat ? `Also in ${weekLabel(row.repeat.weekId)} · ` : "";
+}
+
+function queueDetail(row: AdminSubmission, sort: Sort): string {
   if (sort === "stack") return `${team(row)} · ${partnerStackSummary(row.stack)}`;
   if (sort === "added_desc" || sort === "added_asc") {
     return `${team(row)} · Added ${formatDate(row.createdAt ?? row.updatedAt)}`;
@@ -882,7 +894,12 @@ function SubmissionTable({ rows, places, showNames, reviews, votes, sort, onSort
                   </span>
                 </span>
               </td>
-              <td><StageStatus row={row} /></td>
+              <td>
+                <span className="adm-findings">
+                  <StageStatus row={row} />
+                  <RepeatStatus row={row} />
+                </span>
+              </td>
               <td className="adm-num">{scoreText(reviews.get(row.id))}</td>
               <td className="adm-num adm-col-votes">{votes.get(row.id)?.count ?? 0}</td>
               <td className="adm-secondary adm-col-stack">{stackNames(row.stack).join(", ") || "Not given"}</td>

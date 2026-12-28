@@ -11,6 +11,7 @@
 
 ## Completed
 
+- [x] 2026-12-28 Tell judges when an app was also entered in an earlier week, as a note only. See `prds/submission-eligibility.md`. Added `convex/repeats.ts`; updated `convex/admin.ts`, `AdminSubmissions.tsx`, `AdminSubmissionDetail.tsx`, `convexApi.ts`, `admin.css` and `test-eligibility.mjs`. Verified: all repo tests, both type checks, Vite build, and admin on sample data. Released to buildbreak.sh.
 - [x] 2026-12-28 Show the time as well as the date on `/gallery` cards, in the visitor's own time zone. Updated `submissionFilters.ts`, `GalleryPages.tsx`, `tokens.css` and `scripts/test-gallery-filters.ts`. No Convex changes. Verified: gallery tests, type check, production build, and sample cards at desktop, 375px and 320px in Pacific, New York, India and Nepal time.
 - [x] 2026-12-28 Mention the optional app image and demo video in the "How do I submit?" FAQ answer and the agent skill's submit step. Updated `src/data/site-content.json` and `skills/buildbreak/SKILL.md`, and regenerated the public copies. Verified: type check, Vite build and the FAQ in a browser. Released to buildbreak.sh.
 - [x] 2026-12-27 Add search to `/gallery` across all weeks or one week. Added `GallerySearch.tsx`, `gallerySearch.ts`, `useWeekCards.ts` and `scripts/test-gallery-search.ts`; updated `GalleryPages.tsx` and `tokens.css`. No Convex changes. Verified: search, filter, Markdown, deadline, draft and eligibility tests, type check, Vite build, and BrowserBear runs on the live public entries at 320, 375, 390 and 1280px. Released to buildbreak.sh.

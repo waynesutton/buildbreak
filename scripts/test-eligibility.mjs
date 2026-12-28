@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 
 const bundle = await build({
   stdin: {
-    contents: ["scan", "admin", "submissions", "eligibility"]
+    contents: ["scan", "admin", "submissions", "eligibility", "repeats"]
       .map((name) => `export * as ${name} from "./convex/${name}.ts"`)
       .join("\n"),
     resolveDir: process.cwd(),
@@ -22,7 +22,7 @@ new Function("require", "module", bundle.outputFiles[0].text)(
   createRequire(import.meta.url),
   exports,
 );
-const { scan, admin, submissions, eligibility } = exports.exports;
+const { scan, admin, submissions, eligibility, repeats } = exports.exports;
 const entry = {
   weekId: "week-1",
   demoUrl: "https://127.0.0.1",
@@ -311,4 +311,77 @@ test("public weekly count includes only approved rows past the card limit", asyn
   };
   assert.equal(await submissions.approvedCount._handler({ db }, { weekId: "week-2" }), 205);
   assert.deepEqual(filters, { weekId: "week-2", status: "approved" });
+});
+
+const earlier = { ...entry, _id: "first", userId: "a", status: "approved" };
+
+test("a repeat is the first earlier entry with the same repo, live URL or builder and name", () => {
+  const other = { userId: "b", title: "Other", demoUrl: "https://other.dev", repoUrl: "https://github.com/b/other" };
+  const find = (row, rows = [earlier]) => repeats.repeatFinder(rows)({ ...other, ...row });
+  assert.equal(find({}), null);
+  assert.deepEqual(find({ repoUrl: "https://github.com/WayneSutton/buildbreak.git" }).matches, ["repo"]);
+  assert.deepEqual(find({ demoUrl: "https://www.127.0.0.1.nip.io/" }, [
+    { ...earlier, demoUrl: "https://127.0.0.1.nip.io" },
+  ]).matches, ["demo"]);
+  assert.deepEqual(find({ userId: "a", title: " build break " }).matches, ["name"]);
+  // Someone else may pick the same name.
+  assert.equal(find({ title: "Build Break" }), null);
+  // Paths tell apps on one host apart.
+  assert.equal(find({ demoUrl: entry.demoUrl + "/two" }), null);
+  const second = { ...earlier, _id: "second", weekId: "week-2" };
+  assert.equal(find(earlier, [second, earlier]).id, "first");
+});
+
+// Enough of the database to run the real functions against rows in several weeks.
+function weeks(rows) {
+  return {
+    auth: { getUserIdentity: async () => ({ subject: "session" }) },
+    runQuery: async () => ({ userId: "a" }),
+    storage: {},
+    db: {
+      query: (table) => {
+        const where = {};
+        const index = { eq: (key, value) => ((where[key] = value), index) };
+        const found = () =>
+          table === "submissions"
+            ? rows.filter((row) => Object.entries(where).every(([key, value]) => row[key] === value))
+            : [];
+        const query = {
+          withIndex: (_, select) => (select(index), query),
+          order: () => query,
+          take: async () => found(),
+          unique: async () => found()[0] ?? null,
+        };
+        return query;
+      },
+      get: async (table, id) =>
+        table === "users" ? { isAdmin: true, name: "A" }
+          : table === "galleryApproval" ? { weekId: "week-2", closesAt: 10 }
+            : rows.find((row) => row._id === id),
+      patch: async (_, id, fields) => Object.assign(rows.find((row) => row._id === id), fields),
+    },
+  };
+}
+
+test("a repeat is a note for admins and leaves status, flags and builders alone", async () => {
+  const row = { ...earlier, _id: "again", weekId: "week-2", status: "pending", createdAt: 1, updatedAt: 1 };
+  const ctx = weeks([{ ...earlier }, row]);
+  const list = (weekId) => admin.listSubmissions._handler(ctx, { weekId });
+  assert.equal((await list("week-1"))[0].repeat, null);
+  const [seen] = await list("week-2");
+  assert.equal(seen.repeat.weekId, "week-1");
+  assert.deepEqual(seen.duplicates, []);
+  assert.equal(seen.status, "pending");
+  for (const mine of await submissions.mySubmissions._handler(ctx, {})) assert.ok(!("repeat" in mine));
+  assert.ok(!("repeat" in (await submissions.listByWeek._handler(ctx, { weekId: "week-1" }))[0]));
+});
+
+test("auto-approval still approves a clean repeat", async () => {
+  const row = {
+    ...earlier, _id: "again", weekId: "week-2", status: "pending",
+    approvalWindow: "window", updatedAt: 9, eligibility: { queuedAt: 7 },
+  };
+  const result = { flags: [], incomplete: [], evidence: ["Public repo"] };
+  await eligibility.finish._handler(weeks([{ ...earlier }, row]), { id: "again", queuedAt: 7, result });
+  assert.equal(row.status, "approved");
 });
