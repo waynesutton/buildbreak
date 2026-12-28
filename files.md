@@ -2,8 +2,8 @@
 
 ## Weekly prize releases
 
-- `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication.
-- `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex.
+- `convex/prizeModel.ts` and `convex/prizes.ts` validate drafts and schedule publication per week. `PRIZE_WEEKS` holds each week's release time, close time and prize counts.
+- `src/lib/prizeApi.ts` and `src/components/AdminPrizes.tsx` connect the super admin preview and queue to Convex, with a week switch.
 - `scripts/test-analytics-retention.ts` checks the 30 day raw analytics cleanup, unchanged admin totals, uncounted records and large backlogs with Bun and convex-test.
 - `scripts/test-gallery-markdown.ts` calls the gallery Markdown routes with stubbed queries and checks week files, the whole gallery, winners, escaping, unknown weeks and weeks not yet open with Bun.
 - `scripts/test-submission-media.ts` checks optional image and video saving, refused links, public visibility and video embeds with Bun and convex-test.
@@ -16,7 +16,7 @@
 - `scripts/test-submission-draft.ts` checks which week a draft shows in, damaged drafts, separate accounts and refused storage with Bun.
 - `scripts/test-gallery-search.ts` checks which gallery fields search finds, short words, pasted links, accents and best match order with Bun.
 - `scripts/test-gallery-filters.ts` checks public gallery and admin submission sort modes, stack counts, stack filters and card dates with Bun or Node 24.
-- `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
+- `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test. `WEEK=week-2` replays an earlier week.
 - `prds/week-two-release.md` describes the Week 2 handoff.
 
 ## Root

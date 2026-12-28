@@ -1,5 +1,5 @@
 import { makeFunctionReference } from "convex/server";
-import type { PrizeSheet } from "../../convex/prizeModel";
+import type { PrizeSheet, PrizeWeek } from "../../convex/prizeModel";
 
 type Review = {
   sheet: PrizeSheet;
@@ -7,24 +7,24 @@ type Review = {
   status: "draft" | "queued" | "live";
 };
 
+export type PrizeSheets = Partial<Record<string, PrizeSheet>>;
+
 // Static builds can run before Convex code generation.
 export const prizes = {
-  published: makeFunctionReference<
-    "query",
-    Record<string, never>,
-    PrizeSheet | null
-  >("prizes:published"),
-  review: makeFunctionReference<"query", Record<string, never>, Review | null>(
+  publishedWeeks: makeFunctionReference<"query", Record<string, never>, PrizeSheets>(
+    "prizes:publishedWeeks",
+  ),
+  review: makeFunctionReference<"query", { week: PrizeWeek }, Review | null>(
     "prizes:review",
   ),
   stage: makeFunctionReference<
     "mutation",
-    { sheet: PrizeSheet; revision: number },
+    { sheet: PrizeSheet; revision: number; week: PrizeWeek },
     null
   >("prizes:stage"),
   queue: makeFunctionReference<
     "mutation",
-    { revision: number; cancel: boolean; immediate: boolean },
+    { revision: number; cancel: boolean; immediate: boolean; week: PrizeWeek },
     null
   >("prizes:queue"),
 };

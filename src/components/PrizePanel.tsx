@@ -17,11 +17,12 @@ export interface PrizePreviewProps {
 // Published prize lists by week. A week's list only shows once that week unlocks.
 const PRIZE_LISTS: Partial<Record<string, ComponentType<PrizePreviewProps>>> = {
   "week-1": WeekOnePrizes,
-
   "week-3": LaterWeekPrizes,
   "week-4": LaterWeekPrizes,
   "week-5": LaterWeekPrizes,
 };
+
+const svgUrl = (svg: string) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
 
 const PANEL_FRAME: Frame = { w: 220, h: 150, origin: [112, 96, 1.3] };
 
@@ -48,14 +49,15 @@ export function PrizePanel({ sheet, id, week, state, open, onClose }: PrizePanel
   return (
     <div className={`prize-panel-wrap ${open ? "open" : ""}`} inert={!open}>
       <div className="prize-panel-clip" id={id}>
-        {week.id === "week-2" && state !== "locked" && sheet ? (
+        {state !== "locked" && sheet ? (
           <PrizeCards week={week} onClose={onClose} offers={sheet.offers} spotlight
             participantCredits={participantCredits}
-            featured={sheet.hardware.map(item => ({
+            featured={sheet.hardware.map(({ back, ...item }) => ({
               ...item,
               draw: item.image === "watch" ? angle => draw(2, angle - 18)
                 : item.image === "board" ? angle => draw(3, angle + 20) : undefined,
-              artwork: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(item.image),
+              artwork: svgUrl(item.image),
+              backArtwork: back && svgUrl(back),
             }))}
           />
         ) : Prizes ? (

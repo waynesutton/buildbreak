@@ -282,6 +282,13 @@
   max-width: 75%;
   height: auto !important;
 }
+/* Four prizes: the second runs across both right-hand columns so the grid has no hole. */
+.spotlight[data-count="4"] .prize-feature:nth-child(2) { grid-column: span 2; }
+.prize-turn {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
 @container (max-width: 690px) {
   .prize-featured.spotlight { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .spotlight .prize-feature:first-child { grid-area: 1 / 1 / 2 / -1; }

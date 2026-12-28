@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { CalendarClock, CircleCheck, CircleDashed, Upload } from "lucide-react";
 import { useMutation, useQuery } from "convex/react";
-import { closesAt, type PrizeSheet, releaseAt } from "../../convex/prizeModel";
+import { PRIZE_WEEKS, type PrizeSheet, type PrizeWeek } from "../../convex/prizeModel";
 import { prizes } from "../lib/prizeApi";
 import { Button, Checkbox, Empty, ErrorText, Loading, PageBar, Segmented, Status, useRun } from "./AdminUi";
 import { ScheduleView } from "./WeekSchedule";
@@ -12,8 +12,27 @@ const STATUS = {
   live: { label: "Live on the homepage", tone: "ok", icon: CircleCheck },
 } as const;
 
+const WEEKS = Object.keys(PRIZE_WEEKS) as PrizeWeek[];
+
+const releaseFormat = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Los_Angeles",
+  weekday: "long",
+  month: "short",
+  day: "numeric",
+});
+
 export function AdminPrizes() {
-  const draft = useQuery(prizes.review);
+  // Open on the next week still taking a release, else the last one.
+  const [week, setWeek] = useState<PrizeWeek>(
+    () => WEEKS.find((id) => PRIZE_WEEKS[id].closesAt > Date.now()) ?? WEEKS[WEEKS.length - 1],
+  );
+  return <WeekPrizes key={week} week={week} onWeek={setWeek} />;
+}
+
+function WeekPrizes({ week, onWeek }: { week: PrizeWeek; onWeek: (week: PrizeWeek) => void }) {
+  const { label, releaseAt, closesAt, hardware, offers } = PRIZE_WEEKS[week];
+  const draft = useQuery(prizes.review, { week });
+  const live = useQuery(prizes.publishedWeeks);
   const stage = useMutation(prizes.stage);
   const queue = useMutation(prizes.queue);
   const [checked, setChecked] = useState<number>();
@@ -33,7 +52,7 @@ export function AdminPrizes() {
         }, time - Date.now() + 50),
       );
     return () => timers.forEach((timer) => window.clearTimeout(timer));
-  }, []);
+  }, [releaseAt, closesAt]);
 
   if (draft === undefined) return <Loading />;
 
@@ -62,6 +81,7 @@ export function AdminPrizes() {
                 void run(
                   async () => {
                     await stage({
+                      week,
                       sheet: JSON.parse(await picked.text()) as PrizeSheet,
                       revision: draft?.revision ?? 0,
                     });
@@ -75,9 +95,14 @@ export function AdminPrizes() {
           </>
         ) : null}
       >
-        <strong>Week 2</strong>
+        <Segmented
+          label="Prize week"
+          value={week}
+          options={WEEKS.map((id) => ({ value: id, label: PRIZE_WEEKS[id].label }))}
+          onChange={onWeek}
+        />
         {status ? <Status tone={status.tone} icon={status.icon}>{status.label}</Status> : <span className="adm-muted">No draft</span>}
-        <span className="adm-muted">Monday, Dec 21 at 9 AM PT. Changes the homepage only, never email.</span>
+        <span className="adm-muted">{releaseFormat.format(releaseAt)} at 9 AM PT. Changes the homepage only, never email.</span>
       </PageBar>
       <ErrorText>{error}</ErrorText>
 
@@ -95,7 +120,7 @@ export function AdminPrizes() {
           <div className="adm-sitepreview">
             <ScheduleView
               key={String(before) + draft.revision}
-              sheet={before ? null : draft.sheet}
+              sheets={before ? { ...live, [week]: undefined } : { ...live, [week]: draft.sheet }}
               now={releaseAt - (before ? 60000 : 0)}
             />
           </div>
@@ -106,7 +131,7 @@ export function AdminPrizes() {
                   checked={checked === draft.revision}
                   onChange={(on) => setChecked(on ? draft.revision : undefined)}
                 >
-                  I reviewed all 5 hardware prizes and 12 offers
+                  I reviewed all {hardware} hardware prizes and {offers} offers
                 </Checkbox>
               )}
               <Button
@@ -115,14 +140,14 @@ export function AdminPrizes() {
                 onClick={() =>
                   void run(
                     async () => {
-                      await queue({ revision: draft.revision, cancel: queued, immediate: now >= releaseAt });
+                      await queue({ week, revision: draft.revision, cancel: queued, immediate: now >= releaseAt });
                       setChecked(undefined);
                     },
-                    { done: queued ? "Queue cancelled" : now >= releaseAt ? "Week 2 is live" : "Week 2 is queued", fallback },
+                    { done: queued ? "Queue cancelled" : now >= releaseAt ? `${label} is live` : `${label} is queued`, fallback },
                   )
                 }
               >
-                {queued ? "Cancel queue" : now >= releaseAt ? "Publish Week 2 now" : "Queue Week 2 for 9 AM PT"}
+                {queued ? "Cancel queue" : now >= releaseAt ? `Publish ${label} now` : `Queue ${label} for 9 AM PT`}
               </Button>
             </div>
           ) : null}

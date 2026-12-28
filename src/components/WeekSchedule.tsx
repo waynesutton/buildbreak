@@ -3,8 +3,7 @@ import { SCHEDULE_WEEKS } from "../data/schedule";
 import { weekStates, type WeekState } from "../lib/weekState";
 import { PrizePanel } from "./PrizePanel";
 import { useQuery } from "convex/react";
-import { prizes } from "../lib/prizeApi";
-import type { PrizeSheet } from "../../convex/prizeModel";
+import { prizes, type PrizeSheets } from "../lib/prizeApi";
 import { WeekFigureCard } from "./WeekFigureCard";
 
 // Labels and accessible names never include a prize name, so locked weeks can't leak one.
@@ -63,23 +62,47 @@ function useLidAngle(open: boolean, rest: number): number {
 }
 
 export function WeekSchedule({ connected, now }: { connected: boolean; now: number }) {
-  return connected ? <ConnectedSchedule now={now} /> : <ScheduleView sheet={null} now={now} />;
+  return connected ? <ConnectedSchedule now={now} /> : <ScheduleView sheets={{}} now={now} />;
 }
 
 function ConnectedSchedule({ now }: { now: number }) {
-  const sheet = useQuery(prizes.published);
-  return <ScheduleView now={now} sheet={sheet ?? null} />;
+  const sheets = useQuery(prizes.publishedWeeks);
+  const draft = useLocalDraft();
+  return <ScheduleView now={now} sheets={{ ...sheets, ...draft }} />;
 }
 
-export function ScheduleView({ now, sheet }: { now: number; sheet: PrizeSheet | null }) {
-  const states = weekStates(SCHEDULE_WEEKS, now);
+// Local dev only: ?preview=week-2,week-3 shows the private sheet in prds/private/ as if it were published.
+// Production builds drop this branch, so the private file never ships in the bundle.
+function useLocalDraft(): PrizeSheets {
+  const [draft, setDraft] = useState<PrizeSheets>({});
+  useEffect(() => {
+    if (!import.meta.env.DEV) return;
+    const weeks = (new URLSearchParams(window.location.search).get("preview") ?? "")
+      .split(",")
+      .filter((week) => /^week-\d$/.test(week));
+    for (const week of weeks) {
+      void fetch(`/prds/private/${week}.json`)
+        .then((response) => (response.ok ? response.json() : null))
+        .then((sheet) => sheet && setDraft((current) => ({ ...current, [week]: sheet })));
+    }
+  }, []);
+  return draft;
+}
+
+export function ScheduleView({ now, sheets }: { now: number; sheets: PrizeSheets }) {
+  // Week 1's list ships in the bundle. Later weeks stay locked until their sheet is published.
+  const states = weekStates(SCHEDULE_WEEKS, now).map((state, i) =>
+    i > 0 && !sheets[SCHEDULE_WEEKS[i].id] ? "locked" : state,
+  );
   // Remount on rollover so a manual toggle from last week cannot suppress the reveal.
-  const active = sheet && states[1] === "live" ? 1 : states[0] === "live" ? 0 : -1;
-  return <Boxes key={active} states={states} active={active} sheet={sheet} />;
+  const active = states.lastIndexOf("live");
+  return <Boxes key={active} states={states} active={active} sheets={sheets} />;
 }
 
-function Boxes({ states, active, sheet }: { states: WeekState[]; active: number; sheet: PrizeSheet | null }) {
-  const [openableIndex, select] = useState(Math.max(0, active));
+function Boxes({ states, active, sheets }: { states: WeekState[]; active: number; sheets: PrizeSheets }) {
+  // With no live week (a reveal still pending), the closed panel points at the latest week with prizes.
+  const latest = Math.max(0, states.reduce((last, state, i) => (state === "locked" ? last : i), 0));
+  const [openableIndex, select] = useState(active >= 0 ? active : latest);
   const openableState = states[openableIndex];
   const [open, setOpen] = useState(active >= 0);
   const toggled = useRef(false);
@@ -108,8 +131,8 @@ function Boxes({ states, active, sheet }: { states: WeekState[]; active: number;
     <>
       <section className="schedule-band" aria-label="Five week prize schedule">
         {SCHEDULE_WEEKS.map((week, i) => {
-          const state = i === 1 && !sheet ? "locked" : states[i];
-          const openable = state !== "locked" && i <= 1;
+          const state = states[i];
+          const openable = state !== "locked";
           const expanded = i === openableIndex && open;
           const content = (
             <>
@@ -163,7 +186,7 @@ function Boxes({ states, active, sheet }: { states: WeekState[]; active: number;
       </section>
       {openableIndex >= 0 && (
         <PrizePanel
-          sheet={sheet}
+          sheet={sheets[SCHEDULE_WEEKS[openableIndex].id] ?? null}
           id={panelId}
           week={SCHEDULE_WEEKS[openableIndex]}
           state={openableState}

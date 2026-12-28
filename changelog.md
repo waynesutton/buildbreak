@@ -6,6 +6,9 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- Week 3 prizes release the same way as Week 2: a private sheet loaded in Admin > Prizes, previewed, then queued for Monday 9 AM PT. Admin > Prizes has a Week 2 and Week 3 switch, and each week sets its own prize and offer counts. Any week with a published sheet can open on the homepage. Week 3 leads with Sentry's Alpha Industries jacket, which twirls around to its back print when tapped or dragged, beside Convex's Marshall Willen II speaker.
+- Local dev can preview an unpublished week with `?preview=week-3`, which reads the private sheet in `prds/private/`. Production builds leave that code out.
+
 - `/gallery` cards show the time each app was added as well as the date, in the visitor's own time zone, like "Added Dec 27 at 8:05 PM PST". A later edit gets its own Updated line, now including edits made the same day.
 - The "How do I submit?" FAQ answer and the Build Break agent skill now mention the optional app image and demo video, with the suggested limit of 3 minutes. The skill never reports a missing image or video as a problem.
 - `/gallery` has search. The search icon beside Sort opens a field that finds submissions by app name, description, builder, teammate, handle, partner or link, with results as you type. It starts on a new All weeks tab, and the tabs narrow it to one week or to Winners. Results put app name matches first, work with the sort and stack filters, and have a link you can share, like `/gallery?week=all&q=voice`.

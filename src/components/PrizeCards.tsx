@@ -12,7 +12,19 @@ interface FeaturedPrize {
   href?: string;
   teamLimit?: boolean;
   artwork?: string;
+  // A photo of the other side turns the still artwork into a card that twirls when tapped.
+  backArtwork?: string;
   draw?: (angle: number) => string;
+}
+
+// Shows whichever side faces the viewer. The back is pre-turned so its print never reads mirrored.
+function TurningArtwork({ front, back, angle }: { front: string; back: string; angle: number }) {
+  const showsFront = Math.cos((angle * Math.PI) / 180) >= 0;
+  return (
+    <span className="prize-turn" style={{ transform: `perspective(900px) rotateY(${showsFront ? angle : angle + 180}deg)` }}>
+      <img src={showsFront ? front : back} alt="" draggable={false} />
+    </span>
+  );
 }
 
 interface PrizeCardsProps extends PrizePreviewProps {
@@ -28,7 +40,10 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
   const drag = useRef({ x: 0, angle: 0, moved: false });
   const frame = useRef(0);
 
-  if (!prize.draw) return <div className="prize-spin prize-still"><img src={prize.artwork} alt="" /></div>;
+  const back = prize.artwork && prize.backArtwork;
+  if (!prize.draw && !back) return <div className="prize-spin prize-still"><img src={prize.artwork} alt="" /></div>;
+  // One and a half turns, so a tap twirls the prize and lands on its other side.
+  const tapTurn = back ? 540 : 360;
 
   function turn(degrees: number) {
     cancelAnimationFrame(frame.current);
@@ -36,13 +51,14 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
   }
 
   function spin(button: HTMLButtonElement) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return turn(45);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return turn(back ? 180 : 45);
     cancelAnimationFrame(frame.current);
     const start = performance.now();
+    const duration = back ? 1300 : 1000;
     const step = (now: number) => {
       if (!button.isConnected || button.closest("[inert]")) return;
-      const t = Math.min(1, Math.max(0, now - start) / 1000);
-      setAngle(angle + 360 * (1 - (1 - t) ** 2));
+      const t = Math.min(1, Math.max(0, now - start) / duration);
+      setAngle(angle + tapTurn * (1 - (1 - t) ** 2));
       if (t < 1) frame.current = requestAnimationFrame(step);
     };
     frame.current = requestAnimationFrame(step);
@@ -52,8 +68,8 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
     <button
       type="button"
       className="prize-spin"
-      aria-label={`Spin ${prize.name}. Drag or use the arrow keys.`}
-      title="Drag to spin"
+      aria-label={back ? `Turn ${prize.name} around. Tap, drag or use the arrow keys.` : `Spin ${prize.name}. Drag or use the arrow keys.`}
+      title={back ? "Tap to turn it around" : "Drag to spin"}
       onPointerDown={(event) => {
         if (!event.isPrimary || event.button !== 0) return;
         cancelAnimationFrame(frame.current);
@@ -76,7 +92,11 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
         turn(event.key === "ArrowLeft" ? -45 : 45);
       }}
     >
-      <img src={prize.draw(angle)} alt="" draggable={false} />
+      {back ? (
+        <TurningArtwork front={prize.artwork!} back={back} angle={angle} />
+      ) : (
+        <img src={prize.draw!(angle)} alt="" draggable={false} />
+      )}
     </button>
   );
 }
@@ -96,7 +116,7 @@ export function PrizeCards({ spotlight, week, onClose, featured, offers, partici
         <button type="button" onClick={onClose}>Close the box <ChevronUp size={15} /></button>
       </header>
       {featured.length > 0 && (
-        <div className={spotlight ? "prize-featured spotlight" : "prize-featured"}>
+        <div className={spotlight ? "prize-featured spotlight" : "prize-featured"} data-count={featured.length}>
           {featured.map((item) => {
             const partner = partnerFor(item.partner);
             return (
