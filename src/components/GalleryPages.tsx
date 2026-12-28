@@ -16,11 +16,12 @@ import { arrangeGallery, searchGallery, searchTerms } from "../lib/gallerySearch
 import { draftForWeek, type DraftFields, type SubmissionDraft, writeDraft } from "../lib/submissionDraft";
 import {
   GALLERY_SORT_OPTIONS,
-  galleryCardDateLine,
+  galleryCardTimes,
   isGallerySort,
   isKnownStackId,
   stackNameById,
   stackOptionsFor,
+  type GalleryCardTime,
   type GallerySort,
 } from "../lib/submissionFilters";
 import { useWeekCards } from "../lib/useWeekCards";
@@ -534,7 +535,7 @@ function GalleryBody() {
               key={card.id}
               project={card}
               eyebrow={isAllTab ? weekLabel(card.weekId) : undefined}
-              meta={galleryCardDateLine(card.createdAt, card.updatedAt)}
+              times={galleryCardTimes(card.createdAt, card.updatedAt)}
               winnerBadge={
                 card.isGrandWinner
                   ? "Grand Prize Winner"
@@ -592,8 +593,8 @@ interface ProjectCardProps {
   project: ProjectCardProject;
   // Small line above the title, such as the week on a profile.
   eyebrow?: string;
-  // Optional date metadata shown under the stack line.
-  meta?: string;
+  // When it was added and last updated, shown under the stack line.
+  times?: ReadonlyArray<GalleryCardTime>;
   // Optional published winner label shown in star gold.
   winnerBadge?: string;
   // Who built it: the builder on the gallery, the teammate on a profile.
@@ -601,7 +602,7 @@ interface ProjectCardProps {
 }
 
 /** One approved project. Shared by the gallery and public profiles so both stay in step. */
-export function ProjectCard({ project, eyebrow, meta, winnerBadge, byline }: ProjectCardProps) {
+export function ProjectCard({ project, eyebrow, times, winnerBadge, byline }: ProjectCardProps) {
   return (
     <li className={"gallery-card" + (winnerBadge ? " gallery-card-winner" : "")}>
       {project.screenshotUrl ? (
@@ -619,7 +620,15 @@ export function ProjectCard({ project, eyebrow, meta, winnerBadge, byline }: Pro
       {project.stack.length > 0 ? (
         <p className="gallery-card-stack">Built with {stackNames(project.stack).join(", ")}</p>
       ) : null}
-      {meta ? <p className="gallery-card-meta">{meta}</p> : null}
+      {times && times.length > 0 ? (
+        <p className="gallery-card-meta">
+          {times.map((time) => (
+            <span key={time.label}>
+              {time.label} <time dateTime={new Date(time.at).toISOString()}>{time.text}</time>
+            </span>
+          ))}
+        </p>
+      ) : null}
       <p className="gallery-card-links">
         <a href={project.demoUrl} target="_blank" rel="noreferrer">Live app</a>
         {project.videoUrl ? (

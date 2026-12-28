@@ -6,6 +6,7 @@ All notable changes to Build Break are documented here.
 
 ### Added
 
+- `/gallery` cards show the time each app was added as well as the date, in the visitor's own time zone, like "Added Dec 27 at 8:05 PM PST". A later edit gets its own Updated line, now including edits made the same day.
 - The "How do I submit?" FAQ answer and the Build Break agent skill now mention the optional app image and demo video, with the suggested limit of 3 minutes. The skill never reports a missing image or video as a problem.
 - `/gallery` has search. The search icon beside Sort opens a field that finds submissions by app name, description, builder, teammate, handle, partner or link, with results as you type. It starts on a new All weeks tab, and the tabs narrow it to one week or to Winners. Results put app name matches first, work with the sort and stack filters, and have a link you can share, like `/gallery?week=all&q=voice`.
 - `/submit` keeps what a builder types in their browser until it's submitted, so a refresh or the weekly deadline no longer wipes it. If the week closes first, the closed page shows the text with a Copy button, and an app that was never submitted is waiting in the next week's form. The deadline itself hasn't changed: nothing is submitted for the builder. Images have to be added again.

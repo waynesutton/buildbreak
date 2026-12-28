@@ -173,27 +173,50 @@ export function compareAdminSubmissions<T extends AdminSortable>(
   return compareByStack(a, b);
 }
 
-const PT_SHORT_DATE = new Intl.DateTimeFormat("en-US", {
-  timeZone: "America/Los_Angeles",
-  month: "short",
-  day: "numeric",
-});
-
-/** Short Pacific date for public gallery cards, e.g. "Dec 18". */
-export function formatGalleryDate(ms: number): string {
-  if (!Number.isFinite(ms)) return "";
-  return PT_SHORT_DATE.format(new Date(ms));
+export interface GalleryCardTime {
+  label: "Added" | "Updated";
+  at: number;
+  text: string;
 }
 
-/** Date line for a gallery card, showing updates only when edited on a later day. */
-export function galleryCardDateLine(createdAt?: number, updatedAt?: number): string {
-  const created = typeof createdAt === "number" && Number.isFinite(createdAt) ? createdAt : null;
-  const updated = typeof updatedAt === "number" && Number.isFinite(updatedAt) ? updatedAt : null;
-  if (created === null) {
-    return updated !== null ? `Updated ${formatGalleryDate(updated)}` : "";
+// Kept between cards: building a formatter costs far more than using it.
+const timeFormats = new Map<string, Array<Intl.DateTimeFormat>>();
+
+function timeFormatsFor(timeZone: string | undefined): Array<Intl.DateTimeFormat> {
+  const key = timeZone ?? "";
+  let formats = timeFormats.get(key);
+  if (!formats) {
+    formats = [
+      new Intl.DateTimeFormat("en-US", { timeZone, month: "short", day: "numeric" }),
+      new Intl.DateTimeFormat("en-US", { timeZone, hour: "numeric", minute: "2-digit", timeZoneName: "short" }),
+    ];
+    timeFormats.set(key, formats);
   }
-  const addedText = formatGalleryDate(created);
-  if (updated === null || updated <= created) return `Added ${addedText}`;
-  const updatedText = formatGalleryDate(updated);
-  return updatedText !== addedText ? `Added ${addedText} · Updated ${updatedText}` : `Added ${addedText}`;
+  return formats;
+}
+
+/**
+ * Date and time for a gallery card, e.g. "Dec 18 at 3:42 PM EST".
+ * Uses the visitor's own time zone unless one is given.
+ */
+export function formatGalleryTime(ms: number, timeZone?: string): string {
+  // Joined by hand because browsers disagree on "," or "at" between date and time.
+  return timeFormatsFor(timeZone)
+    .map((format) => format.format(ms))
+    .join(" at ");
+}
+
+/** When a card was added and, if the builder edited it later, when it was last updated. */
+export function galleryCardTimes(createdAt?: number, updatedAt?: number, timeZone?: string): Array<GalleryCardTime> {
+  const times: Array<GalleryCardTime> = [];
+  const add = (label: GalleryCardTime["label"], at: number | undefined) => {
+    if (typeof at !== "number" || !Number.isFinite(at)) return;
+    const text = formatGalleryTime(at, timeZone);
+    // An edit within the same minute would only repeat the line above.
+    if (times.some((time) => time.text === text || time.at >= at)) return;
+    times.push({ label, at, text });
+  };
+  add("Added", createdAt);
+  add("Updated", updatedAt);
+  return times;
 }

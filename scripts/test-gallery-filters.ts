@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {
   compareAdminSubmissions,
   filterAndSortGallery,
-  galleryCardDateLine,
+  galleryCardTimes,
   isGallerySort,
   isKnownStackId,
   matchesStack,
@@ -146,10 +146,27 @@ assert.deepEqual(sortAdmin("added_desc"), ["b", "c", "a"]);
 assert.deepEqual(sortAdmin("added_asc"), ["a", "c", "b"]);
 assert.deepEqual(sortAdmin("stack"), ["b", "c", "a"]);
 
-// Gallery date lines in PT (including safe fallback if timestamps are absent).
-assert.equal(galleryCardDateLine(dec16, dec16), "Added Dec 16");
-assert.equal(galleryCardDateLine(dec16, dec19), "Added Dec 16 · Updated Dec 19");
-assert.equal(galleryCardDateLine(undefined, dec19), "Updated Dec 19");
-assert.equal(galleryCardDateLine(undefined, undefined), "");
+// Card times read in the visitor's own time zone, with the zone named.
+const lines = (created?: number, updated?: number, timeZone = "America/Los_Angeles") =>
+  galleryCardTimes(created, updated, timeZone).map((time) => `${time.label} ${time.text.replace(/\u202f/g, " ")}`);
+
+assert.deepEqual(lines(dec16, dec16), ["Added Dec 16 at 12:00 PM PST"]);
+assert.deepEqual(lines(dec16, dec19), ["Added Dec 16 at 12:00 PM PST", "Updated Dec 19 at 12:00 PM PST"]);
+assert.deepEqual(lines(dec16, dec16 + 45 * 60_000), ["Added Dec 16 at 12:00 PM PST", "Updated Dec 16 at 12:45 PM PST"]);
+assert.deepEqual(lines(dec16, dec16 + 30_000), ["Added Dec 16 at 12:00 PM PST"], "same minute isn't an update");
+assert.deepEqual(lines(dec16, dec15), ["Added Dec 16 at 12:00 PM PST"], "an update can't come first");
+assert.deepEqual(lines(undefined, dec19), ["Updated Dec 19 at 12:00 PM PST"]);
+assert.deepEqual(lines(undefined, undefined), []);
+assert.deepEqual(lines(Number.NaN, undefined), []);
+
+// The same moment lands on the next day further east.
+const lateSunday = Date.UTC(2026, 11, 28, 7, 30);
+assert.deepEqual(lines(lateSunday, lateSunday), ["Added Dec 27 at 11:30 PM PST"]);
+assert.deepEqual(lines(lateSunday, lateSunday, "America/New_York"), ["Added Dec 28 at 2:30 AM EST"]);
+assert.deepEqual(lines(lateSunday, lateSunday, "Asia/Kolkata"), ["Added Dec 28 at 1:00 PM GMT+5:30"]);
+
+// With no zone given, it follows the device.
+const device = Intl.DateTimeFormat().resolvedOptions().timeZone;
+assert.equal(galleryCardTimes(dec16, dec16)[0].text, galleryCardTimes(dec16, dec16, device)[0].text);
 
 console.log("Passed gallery and admin filter/sort tests.");
