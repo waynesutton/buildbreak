@@ -5,15 +5,16 @@ import { AuthBar } from "./AuthBar";
 import { ProfileSettings } from "./ProfileSettings";
 import { CommunityBar, CommunityNavLink } from "./Community";
 import { DeadlineTimer } from "./DeadlineTimer";
+import { GallerySearch } from "./GallerySearch";
 import { Starfield } from "./Starfield";
 import { ClosedDraft, useSubmissionDraft } from "./SubmissionDraft";
 import { PARTNERS } from "../data/partners";
 import { SCHEDULE_WEEKS } from "../data/schedule";
 import { clockNow } from "../lib/clock";
 import { closingStartsAt, deadlineLabelMs, isClosing } from "../lib/deadline";
+import { arrangeGallery, searchGallery, searchTerms } from "../lib/gallerySearch";
 import { draftForWeek, type DraftFields, type SubmissionDraft, writeDraft } from "../lib/submissionDraft";
 import {
-  filterAndSortGallery,
   GALLERY_SORT_OPTIONS,
   galleryCardDateLine,
   isGallerySort,
@@ -22,12 +23,11 @@ import {
   stackOptionsFor,
   type GallerySort,
 } from "../lib/submissionFilters";
+import { useWeekCards } from "../lib/useWeekCards";
 import {
   convexHttpUrl,
   deleteMySubmissionRef,
   generateUploadUrlRef,
-  approvedCountRef,
-  listByWeekRef,
   listPublishedWinnersRef,
   meRef,
   mySubmissionsRef,
@@ -133,11 +133,17 @@ export function GalleryPage({ convexConnected }: { convexConnected: boolean }) {
   );
 }
 
+// The gallery tab that covers every week that has opened.
+const ALL_WEEKS = "all";
+
 function initialGalleryWeek(): string | null {
   if (typeof window === "undefined") return null;
-  const param = new URLSearchParams(window.location.search).get("week");
-  if (param === "winners") return "winners";
-  return param && SCHEDULE_WEEKS.some((w) => w.id === param) ? param : null;
+  const params = new URLSearchParams(window.location.search);
+  const param = params.get("week");
+  if (param === "winners" || param === ALL_WEEKS) return param;
+  if (param && SCHEDULE_WEEKS.some((w) => w.id === param)) return param;
+  // A search link without a week looks everywhere.
+  return params.get("q") ? ALL_WEEKS : null;
 }
 
 function initialGallerySort(): GallerySort {
@@ -152,10 +158,20 @@ function initialGalleryStack(): string {
   return isKnownStackId(param) ? param : "";
 }
 
-function updateGalleryUrl(patch: { week?: string; sort?: GallerySort; stack?: string }) {
+function initialGalleryQuery(): string {
+  if (typeof window === "undefined") return "";
+  return new URLSearchParams(window.location.search).get("q")?.trim().slice(0, 120) ?? "";
+}
+
+function updateGalleryUrl(patch: { week?: string | null; sort?: GallerySort; stack?: string; q?: string }) {
   if (typeof window === "undefined") return;
   const url = new URL(window.location.href);
-  if (patch.week !== undefined) url.searchParams.set("week", patch.week);
+  if (patch.week === null) url.searchParams.delete("week");
+  else if (patch.week !== undefined) url.searchParams.set("week", patch.week);
+  if (patch.q !== undefined) {
+    if (!patch.q) url.searchParams.delete("q");
+    else url.searchParams.set("q", patch.q);
+  }
   if (patch.sort !== undefined) {
     if (patch.sort === "recent") url.searchParams.delete("sort");
     else url.searchParams.set("sort", patch.sort);
@@ -214,25 +230,65 @@ function GalleryBody() {
   const [picked, setPicked] = useState<string | null>(initialGalleryWeek);
   const [sort, setSort] = useState<GallerySort>(initialGallerySort);
   const [stackFilter, setStackFilter] = useState<string>(initialGalleryStack);
+  const [query, setQuery] = useState<string>(initialGalleryQuery);
+  const [searchOpen, setSearchOpen] = useState(query !== "");
+  // The tab to go back to when search closes. Undefined once the visitor picks another tab.
+  const tabBeforeSearch = useRef<string | null | undefined>(undefined);
   const publishedWinners = useQuery(listPublishedWinnersRef, {});
   const isWinnersTab = picked === "winners";
-  const weekId = isWinnersTab ? null : (picked ?? (windows ? latestStartedWeekId(windows, now) : null));
-  const cards = useQuery(listByWeekRef, weekId ? { weekId } : "skip");
+  const isAllTab = picked === ALL_WEEKS;
+  const latestWeekId = windows ? latestStartedWeekId(windows, now) : null;
+  const weekId = isWinnersTab || isAllTab ? null : (picked ?? latestWeekId);
+  const openedWeekIds = (windows?.weeks ?? [])
+    .filter((w) => now >= w.opensAt || w.weekId === windows?.testOpenWeek)
+    .map((w) => w.weekId);
+  const { cards, total: count } = useWeekCards(isAllTab ? openedWeekIds : weekId ? [weekId] : []);
 
-  const total = useQuery(approvedCountRef, weekId && cards && cards.length >= 200 ? { weekId } : "skip");
-  const count = cards && cards.length >= 200 ? total : cards?.length;
-
-  const stackOptions = useMemo(() => stackOptionsFor(cards ?? []), [cards]);
+  const terms = useMemo(() => searchTerms(query), [query]);
+  const searching = terms.length > 0;
+  const matches = useMemo(() => (cards ? searchGallery(cards, terms) : undefined), [cards, terms]);
+  const stackOptions = useMemo(() => stackOptionsFor(matches ?? []), [matches]);
   const visibleCards = useMemo(
-    () => (cards ? filterAndSortGallery(cards, { sort, stackId: stackFilter }) : undefined),
-    [cards, sort, stackFilter],
+    () => (matches ? arrangeGallery(matches, { terms, sort, stackId: stackFilter }) : undefined),
+    [matches, terms, sort, stackFilter],
+  );
+  const visibleWinners = useMemo(
+    () => (publishedWinners ? searchGallery(publishedWinners, terms) : undefined),
+    [publishedWinners, terms],
   );
   const activeStackName = stackFilter ? stackNameById(stackFilter) : null;
   const hasFilters = sort !== "recent" || stackFilter !== "";
+  const scopeLabel = isWinnersTab ? "Winners" : weekId ? weekLabel(weekId) : "All weeks";
+
+  // Wait for a pause in typing: Safari blocks pages that rewrite the URL on every key.
+  useEffect(() => {
+    const timer = window.setTimeout(() => updateGalleryUrl({ q: query.trim() }), 300);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   function selectWeek(id: string) {
+    tabBeforeSearch.current = undefined;
     setPicked(id);
     updateGalleryUrl({ week: id });
+  }
+
+  // Search starts across every week. The tabs narrow it from there.
+  function openSearch() {
+    setSearchOpen(true);
+    if (isAllTab) return;
+    tabBeforeSearch.current = picked;
+    setPicked(ALL_WEEKS);
+    updateGalleryUrl({ week: ALL_WEEKS });
+  }
+
+  function closeSearch() {
+    setSearchOpen(false);
+    setQuery("");
+    const previous = tabBeforeSearch.current;
+    if (previous === undefined) return;
+    tabBeforeSearch.current = undefined;
+    setPicked(previous);
+    updateGalleryUrl({ week: previous });
   }
 
   function changeSort(next: GallerySort) {
@@ -251,7 +307,7 @@ function GalleryBody() {
     updateGalleryUrl({ sort: "recent", stack: "" });
   }
 
-  if (!windows || (!isWinnersTab && weekId === null)) return <LoadingLine />;
+  if (!windows || latestWeekId === null) return <LoadingLine />;
 
   const hasPublishedWinners = (publishedWinners?.length ?? 0) > 0;
 
@@ -276,13 +332,22 @@ function GalleryBody() {
               Winners
             </button>
           ) : null}
+          <button
+            type="button"
+            role="tab"
+            aria-selected={isAllTab}
+            className={"week-tab" + (isAllTab ? " week-tab-active" : "")}
+            onClick={() => selectWeek(ALL_WEEKS)}
+          >
+            All weeks
+          </button>
           {SCHEDULE_WEEKS.map((week) => (
             <button
               key={week.id}
               type="button"
               role="tab"
-              aria-selected={!isWinnersTab && week.id === weekId}
-              className={"week-tab" + (!isWinnersTab && week.id === weekId ? " week-tab-active" : "")}
+              aria-selected={week.id === weekId}
+              className={"week-tab" + (week.id === weekId ? " week-tab-active" : "")}
               onClick={() => selectWeek(week.id)}
             >
               {week.label}
@@ -292,22 +357,23 @@ function GalleryBody() {
         <output className="gallery-count" aria-live="polite" aria-atomic="true">
           {isWinnersTab ? (
             <>
-              Winners · <strong>{publishedWinners?.length ?? "…"}</strong> announced
+              Winners · <strong>{visibleWinners?.length ?? "…"}</strong>{" "}
+              {searching && publishedWinners ? `of ${publishedWinners.length} ` : ""}announced
             </>
-          ) : stackFilter && cards !== undefined && visibleCards !== undefined ? (
+          ) : (searching || stackFilter) && visibleCards !== undefined && count ? (
             <>
-              {weekLabel(weekId!)} · <strong>{visibleCards.length}</strong> of {count ?? cards.length}{" "}
-              {(count ?? cards.length) === 1 ? "submission" : "submissions"}
+              {scopeLabel} · <strong>{visibleCards.length}</strong> of {count}{" "}
+              {count === 1 ? "submission" : "submissions"}
             </>
           ) : (
             <>
-              {weekLabel(weekId!)} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
+              {scopeLabel} · <strong>{count ?? "…"}</strong> {count === 1 ? "submission" : "submissions"}
             </>
           )}
         </output>
         <a
           className="footer-link gallery-markdown-link"
-          href={convexHttpUrl(isWinnersTab ? "/gallery.md" : `/gallery/${weekId}.md`)}
+          href={convexHttpUrl(weekId ? `/gallery/${weekId}.md` : "/gallery.md")}
           target="_blank"
           rel="noreferrer"
         >
@@ -315,52 +381,63 @@ function GalleryBody() {
         </a>
       </div>
 
-      {!isWinnersTab && cards && cards.length > 0 ? (
-        <div className="gallery-filters" role="region" aria-label="Filter and sort submissions">
-          <label className="gallery-filter">
-            <span className="gallery-filter-label">Sort</span>
-            <select
-              className="gallery-select"
-              aria-label="Sort submissions"
-              value={sort}
-              onChange={(event) => changeSort(event.target.value as GallerySort)}
-            >
-              {GALLERY_SORT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="gallery-filter">
-            <span className="gallery-filter-label">Stack</span>
-            <select
-              className="gallery-select"
-              aria-label="Filter by stack used"
-              value={stackFilter}
-              onChange={(event) => changeStack(event.target.value)}
-            >
-              <option value="">All stacks</option>
-              {stackFilter && activeStackName && !stackOptions.some((o) => o.id === stackFilter) ? (
-                <option value={stackFilter}>{activeStackName} (0)</option>
-              ) : null}
-              {stackOptions.map((option) => (
-                <option key={option.id} value={option.id}>
-                  {option.name} ({option.count})
-                </option>
-              ))}
-            </select>
-          </label>
-          {hasFilters ? (
-            <button type="button" className="auth-button gallery-filter-reset" onClick={resetFilters}>
-              Reset
-            </button>
-          ) : null}
-        </div>
-      ) : null}
+      <div className="gallery-filters" role="region" aria-label="Search, filter and sort submissions">
+        <GallerySearch
+          open={searchOpen}
+          query={query}
+          scope={scopeLabel}
+          onOpen={openSearch}
+          onClose={closeSearch}
+          onChange={setQuery}
+        />
+        {/* Kept while a week loads, so the controls don't jump when switching tabs. */}
+        {!isWinnersTab && (cards === undefined || cards.length > 0) ? (
+          <>
+            <label className="gallery-filter">
+              <span className="gallery-filter-label">Sort</span>
+              <select
+                className="gallery-select"
+                aria-label="Sort submissions"
+                value={sort}
+                onChange={(event) => changeSort(event.target.value as GallerySort)}
+              >
+                {GALLERY_SORT_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {searching && option.value === "recent" ? "Best match" : option.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="gallery-filter">
+              <span className="gallery-filter-label">Stack</span>
+              <select
+                className="gallery-select"
+                aria-label="Filter by stack used"
+                value={stackFilter}
+                onChange={(event) => changeStack(event.target.value)}
+              >
+                <option value="">All stacks</option>
+                {stackFilter && activeStackName && !stackOptions.some((o) => o.id === stackFilter) ? (
+                  <option value={stackFilter}>{activeStackName} (0)</option>
+                ) : null}
+                {stackOptions.map((option) => (
+                  <option key={option.id} value={option.id}>
+                    {option.name} ({option.count})
+                  </option>
+                ))}
+              </select>
+            </label>
+            {hasFilters ? (
+              <button type="button" className="auth-button gallery-filter-reset" onClick={resetFilters}>
+                Reset
+              </button>
+            ) : null}
+          </>
+        ) : null}
+      </div>
 
       {isWinnersTab ? (
-        publishedWinners === undefined ? (
+        publishedWinners === undefined || visibleWinners === undefined ? (
           <LoadingLine />
         ) : publishedWinners.length === 0 ? (
           <div className="gallery-empty">
@@ -369,9 +446,15 @@ function GalleryBody() {
               Published weekly winners and the Grand Prize winner will appear here.
             </p>
           </div>
+        ) : visibleWinners.length === 0 ? (
+          <NoMatches query={query} within=" in Winners">
+            <button type="button" className="auth-button auth-button-primary" onClick={() => selectWeek(ALL_WEEKS)}>
+              Search all weeks
+            </button>
+          </NoMatches>
         ) : (
           <ul className="gallery-grid">
-            {publishedWinners.map((winner) => (
+            {visibleWinners.map((winner) => (
               <ProjectCard
                 key={winner.slotKey + "-" + winner.id}
                 project={winner}
@@ -412,20 +495,36 @@ function GalleryBody() {
         <LoadingLine />
       ) : cards.length === 0 ? (
         <GalleryEmpty
-          weekId={weekId!}
-          opensAt={windows.weeks.find((w) => w.weekId === weekId)?.opensAt ?? null}
-          testOpen={windows.testOpenWeek === weekId}
+          weekId={weekId ?? latestWeekId}
+          opensAt={windows.weeks.find((w) => w.weekId === (weekId ?? latestWeekId))?.opensAt ?? null}
+          testOpen={windows.testOpenWeek === (weekId ?? latestWeekId)}
         />
+      ) : visibleCards.length === 0 && searching ? (
+        <NoMatches
+          query={query}
+          within={(weekId ? ` in ${weekLabel(weekId)}` : "") + (activeStackName ? ` with ${activeStackName}` : "")}
+        >
+          {matches && matches.length > 0 ? (
+            <button type="button" className="auth-button auth-button-primary" onClick={() => changeStack("")}>
+              Search all stacks
+            </button>
+          ) : weekId ? (
+            <button type="button" className="auth-button auth-button-primary" onClick={() => selectWeek(ALL_WEEKS)}>
+              Search all weeks
+            </button>
+          ) : null}
+        </NoMatches>
       ) : visibleCards.length === 0 ? (
         <div className="gallery-empty">
           <p className="gallery-empty-title">
-            No {weekLabel(weekId!)} submissions match {activeStackName ?? "that stack"}
+            No {weekId ? weekLabel(weekId) + " " : ""}submissions match {activeStackName ?? "that stack"}
           </p>
           <p className="gallery-empty-copy">
-            Try another partner stack or view every approved project in {weekLabel(weekId!)}.
+            Try another partner stack or view every approved project
+            {weekId ? ` in ${weekLabel(weekId)}` : ""}.
           </p>
           <button type="button" className="auth-button auth-button-primary" onClick={() => changeStack("")}>
-            Show all {weekLabel(weekId!)} projects
+            Show all {weekId ? weekLabel(weekId) + " " : ""}projects
           </button>
         </div>
       ) : (
@@ -434,12 +533,13 @@ function GalleryBody() {
             <ProjectCard
               key={card.id}
               project={card}
+              eyebrow={isAllTab ? weekLabel(card.weekId) : undefined}
               meta={galleryCardDateLine(card.createdAt, card.updatedAt)}
               winnerBadge={
                 card.isGrandWinner
                   ? "Grand Prize Winner"
                   : card.isWeeklyWinner
-                    ? `${weekLabel(weekId!)} Winner`
+                    ? `${weekLabel(card.weekId)} Winner`
                     : undefined
               }
               byline={
@@ -546,6 +646,27 @@ export function XLink({ handle }: { handle: string }) {
     <a className="handle-link" href={"https://x.com/" + handle} target="_blank" rel="noreferrer">
       @{handle}
     </a>
+  );
+}
+
+interface NoMatchesProps {
+  query: string;
+  // Ends the heading with where the search looked, such as " in Week 2".
+  within: string;
+  children: ReactNode;
+}
+
+function NoMatches({ query, within, children }: NoMatchesProps) {
+  return (
+    <div className="gallery-empty">
+      <p className="gallery-empty-title gallery-no-match">
+        No matches for “{query.trim()}”{within}
+      </p>
+      <p className="gallery-empty-copy">
+        Search looks at app names, descriptions, builders, teammates, handles, links and partners.
+      </p>
+      {children}
+    </div>
   );
 }
 

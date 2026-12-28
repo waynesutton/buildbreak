@@ -1996,6 +1996,86 @@ a.partner-tile:focus-visible {
   min-height: 40px;
 }
 
+/* The search icon opens into a field in the same spot, ahead of Sort and Stack. */
+.gallery-filters .gallery-search-toggle {
+  justify-content: center;
+  width: 40px;
+  min-height: 40px;
+  padding: 0;
+  flex: none;
+}
+
+.gallery-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 0 1 380px;
+  min-width: 0;
+}
+
+.gallery-search-icon {
+  position: absolute;
+  left: 12px;
+  color: var(--ink-tertiary);
+  pointer-events: none;
+}
+
+.gallery-search-input {
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  padding: 0 44px 0 40px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background-color: var(--sky-inset);
+  color: var(--ink-primary);
+  font: 14px var(--font-mono);
+  appearance: none;
+}
+
+.gallery-search-input::placeholder {
+  color: var(--ink-tertiary);
+  opacity: 1;
+}
+
+.gallery-search-input:focus {
+  outline: none;
+  border-color: var(--border-focus);
+}
+
+/* The field has its own clear button. */
+.gallery-search-input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.gallery-search-close {
+  position: absolute;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 100%;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+
+.gallery-search-close:hover {
+  color: var(--terminal-green);
+}
+
+.gallery-search-close:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: -4px;
+}
+
+.gallery-no-match {
+  overflow-wrap: anywhere;
+}
+
 .gallery-card-meta {
   margin: 0;
   font-family: var(--font-mono);
@@ -2123,9 +2203,13 @@ a.partner-tile:focus-visible {
     align-items: flex-start;
   }
 
+  /* Four across keeps the last week from wrapping onto a line by itself. */
   .gallery-page .week-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
     gap: 0;
     justify-content: space-between;
+    justify-items: start;
   }
 
   .gallery-page .week-tab {
@@ -2136,8 +2220,28 @@ a.partner-tile:focus-visible {
     gap: 8px;
   }
 
+  /* The selects carry their own names, so the labels make way for the search icon. */
   .gallery-filter {
-    flex: 1 1 150px;
+    flex: 1 1 130px;
+  }
+
+  .gallery-filter-label {
+    display: none;
+  }
+
+  .gallery-filters .gallery-search-toggle {
+    width: 44px;
+    min-height: 44px;
+  }
+
+  .gallery-search {
+    flex: 1 0 100%;
+  }
+
+  /* 16px keeps iOS from zooming the page when the field takes focus. */
+  .gallery-search-input {
+    height: 44px;
+    font-size: 16px;
   }
 
   .gallery-select {

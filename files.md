@@ -14,6 +14,7 @@
 - `scripts/test-admin-ranking.ts` checks ranking order, ties and missing values with Bun or Node 24.
 - `scripts/test-deadline.ts` checks that the countdown matches the server's close times for all five weeks, plus time zone labels, with Bun.
 - `scripts/test-submission-draft.ts` checks which week a draft shows in, damaged drafts, separate accounts and refused storage with Bun.
+- `scripts/test-gallery-search.ts` checks which gallery fields search finds, short words, pasted links, accents and best match order with Bun.
 - `scripts/test-gallery-filters.ts` checks public gallery and admin submission sort modes, stack counts, stack filters and card dates with Bun or Node 24.
 - `scripts/test-prizes.ts` checks access, revisions and scheduling with Bun and convex-test.
 - `prds/week-two-release.md` describes the Week 2 handoff.
@@ -128,6 +129,8 @@
 - `clock.ts` current time, with a local-only `?now=<ISO>` start for previews
 - `submissionDraft.ts` unsubmitted `/submit` text kept in the browser per account, and which week it belongs to
 - `submissionFilters.ts` shared sort modes, partner stack counts, stack filters and card date helpers for `/gallery` and Admin > Submissions
+- `gallerySearch.ts` matches and ranks `/gallery` cards for a search
+- `useWeekCards.ts` live gallery cards and approved count for one week or all of them
 - `useAdminLocation.ts` admin section, week, ranking and open record in the URL
 - `usePageTracker.tsx` non blocking anonymous per tab page view and 30 second presence heartbeat hook
 
@@ -152,7 +155,8 @@
 ## src/components/
 - `AuthBar.tsx` header Submit, Log in, Sign up, and signed-in navigation bar plus GitHub/Google sign-in chooser modal
 - `Community.tsx` Convex Discord links: the Community navbar link, the gallery bar and the Join the Discord link in How to enter
-- `GalleryPages.tsx` responsive public `/gallery` grid with live weekly counts and project initials for missing screenshots, authenticated `/submit` form with optional app image and demo video link, partner stack checklist and collapsible teammate fields, private `/profile` page, a View Markdown link to the live gallery Markdown for the open tab, and the `ProjectCard` shared with public profiles
+- `GallerySearch.tsx` search icon on `/gallery` that opens into a search field
+- `GalleryPages.tsx` responsive public `/gallery` grid with week, All weeks and Winners tabs, live counts and project initials for missing screenshots, authenticated `/submit` form with optional app image and demo video link, partner stack checklist and collapsible teammate fields, private `/profile` page, a View Markdown link to the live gallery Markdown for the open tab, and the `ProjectCard` shared with public profiles
 - `ProfilePages.tsx` public `/profile/<username>` page: avatar, GitHub, X and LinkedIn links, and approved projects
 - `ProfileSettings.tsx` profile URL, X and LinkedIn form on `/profile`
 - `AdminEmail.tsx` super admin Email section: weekly prize and perks emails, welcome email and backfill, perks editor and delivery log
