@@ -129,9 +129,11 @@ the user to commit and push it themselves when they are ready, so the public
 repository shows the log.
 
 Then tell the user how to enter: sign in on https://buildbreak.sh and submit
-the app with its live URL and public GitHub repository. One submission per
-person or team per week. A committed `hackathon.md` is recommended, not
-required.
+the app with its live URL and public GitHub repository. The form also takes an
+app image, which becomes the gallery picture, and a link to a demo video. Both
+are optional, so never report a missing one as `warning` or as a blocker.
+Suggest keeping the video to 3 minutes or less. One submission per person or
+team per week. A committed `hackathon.md` is recommended, not required.
 
 ## Use evidence carefully
 

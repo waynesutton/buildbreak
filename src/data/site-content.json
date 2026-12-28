@@ -308,7 +308,7 @@
     },
     {
       "question": "How do I submit?",
-      "answer": "Sign in on buildbreak.sh and submit your app. Include a live URL and a public GitHub repo. One submission per person or team per week. You can edit it until that week closes."
+      "answer": "Sign in on buildbreak.sh and submit your app. Include a live URL and a public GitHub repo. You can also add an app image, which becomes your gallery picture, and a link to a demo video. Both are optional. Keep the video to 3 minutes or less. One submission per person or team per week. You can edit it until that week closes."
     },
     {
       "question": "How many projects can I submit?",
