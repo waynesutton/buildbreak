@@ -1244,6 +1244,28 @@ a.partner-tile:focus-visible {
   color: var(--ink-primary);
 }
 
+.week-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 2px;
+  vertical-align: middle;
+  border-radius: var(--radius-sm, 4px);
+  color: var(--ink-tertiary);
+  transition: color 0.15s ease;
+}
+
+.week-anchor:hover {
+  color: var(--terminal-green);
+}
+
+.week-anchor:focus-visible {
+  outline: 2px solid var(--star-gold);
+  outline-offset: 2px;
+}
+
 .prize-panel-meta {
   margin: 4px 0 12px;
   font-size: 12px;

@@ -1,5 +1,5 @@
 import type { PrizeSheet } from "../../convex/prizeModel";
-import { PrizeCards } from "./PrizeCards";
+import { PrizeCards, WeekLink } from "./PrizeCards";
 import { draw } from "../data/prizes/art";
 import type { ComponentType } from "react";
 import LaterWeekPrizes from "../data/prizes/later-weeks";
@@ -78,7 +78,7 @@ function UpcomingPrizes({ id, week, state }: Pick<PrizePanelProps, "id" | "week"
     <section className="prize-panel" aria-labelledby={titleId}>
       <div className="prize-panel-side">
         <h2 id={titleId} className="prize-panel-title">
-          {week.label} prizes
+          {week.label} prizes <WeekLink week={week} />
         </h2>
         <p className="prize-panel-meta">
           <b>{STATUS[state]}</b> · {week.dates}

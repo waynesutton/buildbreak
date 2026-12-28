@@ -61,6 +61,17 @@ function useLidAngle(open: boolean, rest: number): number {
   return angle;
 }
 
+// Scrolls the prize panel into view. Without force, it stays put when the panel is already on screen.
+function scrollToPanel(id: string, force = false) {
+  const panel = document.getElementById(id);
+  if (!panel) return;
+  const rect = panel.getBoundingClientRect();
+  if (force || rect.top < 0 || rect.top > window.innerHeight * 0.6) {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+  }
+}
+
 export function WeekSchedule({ connected, now }: { connected: boolean; now: number }) {
   return connected ? <ConnectedSchedule now={now} /> : <ScheduleView sheets={{}} now={now} />;
 }
@@ -115,17 +126,30 @@ function Boxes({ states, active, sheets }: { states: WeekState[]; active: number
   // Skip the first render so an already open panel doesn't scroll the page on load.
   useEffect(() => {
     if (!open || !toggled.current) return;
-    const timer = window.setTimeout(() => {
-      const panel = document.getElementById(panelId);
-      if (!panel) return;
-      const rect = panel.getBoundingClientRect();
-      if (rect.top < 0 || rect.top > window.innerHeight * 0.6) {
-        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        panel.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-      }
-    }, 480);
+    const timer = window.setTimeout(() => scrollToPanel(panelId), 480);
     return () => window.clearTimeout(timer);
   }, [open, openableIndex]);
+
+  // A link like /#week-2 opens that week's box. Sheets arrive after the first render, so
+  // check again whenever a week unlocks. Locked weeks ignore the link.
+  const stateKey = states.join();
+  useEffect(() => {
+    let timer = 0;
+    const openFromHash = () => {
+      const i = SCHEDULE_WEEKS.findIndex((week) => `#${week.id}` === window.location.hash);
+      if (i < 0 || states[i] === "locked") return;
+      select(i);
+      setOpen(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => scrollToPanel(panelId, true), 480);
+    };
+    openFromHash();
+    window.addEventListener("hashchange", openFromHash);
+    return () => {
+      window.removeEventListener("hashchange", openFromHash);
+      window.clearTimeout(timer);
+    };
+  }, [stateKey]);
 
   return (
     <>

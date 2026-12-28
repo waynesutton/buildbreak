@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowUpRight, ChevronUp } from "lucide-react";
+import { ArrowUpRight, ChevronUp, Link2 } from "lucide-react";
 import { PARTNERS } from "../data/partners";
 import { renderPartnerMark } from "./PartnerLogos";
 import type { PrizePreviewProps } from "./PrizePanel";
@@ -101,6 +101,15 @@ function SpinningPrize({ prize }: { prize: FeaturedPrize }) {
   );
 }
 
+// Shareable link, such as buildbreak.sh/#week-3, that opens this week's box on the homepage.
+export function WeekLink({ week }: { week: PrizePreviewProps["week"] }) {
+  return (
+    <a className="week-anchor" href={`#${week.id}`} aria-label={`Link to ${week.label} prizes`} title={`Link to ${week.label}`}>
+      <Link2 size={14} aria-hidden="true" />
+    </a>
+  );
+}
+
 function partnerFor(id: string) {
   const partner = PARTNERS.find((entry) => entry.id === id);
   if (!partner) throw new Error(`Unknown prize partner: ${id}`);
@@ -111,7 +120,7 @@ export function PrizeCards({ spotlight, week, onClose, featured, offers, partici
   return (
     <section className="prize-panel prize-cards" aria-label={`${week.label} prizes`}>
       <header>
-        <h2 className="prize-panel-title"><span aria-hidden="true">*</span> {week.label} prizes</h2>
+        <h2 className="prize-panel-title"><span aria-hidden="true">*</span> {week.label} prizes <WeekLink week={week} /></h2>
         <span>{week.dates}</span>
         <button type="button" onClick={onClose}>Close the box <ChevronUp size={15} /></button>
       </header>
